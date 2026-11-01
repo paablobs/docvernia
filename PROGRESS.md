@@ -1,20 +1,22 @@
 # Progreso de Docvernia
 
-- Última tarea completada: 00.1
-- Tarea en curso: 00.2 (bloqueada; preflight y selección de versiones registrados)
-- Próxima tarea: retomar 00.2 para verificar uv; no iniciar 00.3
-- Estado: bloqueado — uv no encontrado
-- Último commit: commit que contiene este registro, asunto `chore: record task 00.2 preflight and uv blocker`; consultar `git log -1 --oneline`. Si hubo una interrupción antes del commit, inspeccionar el estado real antes de asumir que existe.
+- Última tarea completada: 00.2
+- Tarea en curso: ninguna; sesión detenida tras cerrar 00.2
+- Próxima tarea: 00.3, pendiente de autorización; no iniciada
+- Estado: preflight completado; uv instalado y bloqueo resuelto
+- Último commit: commit que contiene este registro, asunto `chore: complete task 00.2 with user-local uv`; consultar `git log -1 --oneline`. Si hubo una interrupción antes del commit, inspeccionar el estado real antes de asumir que existe.
 
 ## Estado para retomar
+
+Reanudación 2026-11-01 UTC: el usuario autorizó instalar uv para finalizar exclusivamente 00.2. Intención guardada antes de instalar: usar uv 0.13.6 en ámbito del usuario, sin cambiar perfiles de shell ni configuración global; verificar ruta y versión, reconciliar el preflight y actualizar el cierre. El PATH actual ya incluye `/home/pablo/.local/bin`. Inspección inicial: commit `7b550f1`, árbol limpio, sin remotos; uv y uvx estaban ausentes antes de instalar. No iniciar 00.3.
 
 00.1 se verificó al inicio: commit `05602af`, tres archivos de continuidad guardados, árbol limpio, sin diffs preparados ni sin preparar y sin remotos. No se rehízo esa tarea.
 
 Inicio de 00.2 registrado en disco el 2026-11-01 UTC antes del preflight: comprobar herramientas, servidor y modelos sin generar contenido ni descargarlos; consultar documentación oficial, elegir versiones y documentar resultados y faltantes. Solo se autorizó 00.2.
 
-Hecho: inspección local, consultas de metadatos de Ollama, documentación oficial y registros PyPI/npm; selección exacta y comprobación de restricciones declaradas. Archivos modificados: este registro y la nota de bloqueo de 00.2 en `DOCVERNIA_CODEX_PLAN.md`. `AGENTS.md` no necesitó cambios. No se crearon backend, frontend, entornos, manifests, lockfiles ni índices.
+Hecho: inspección local, consultas de metadatos de Ollama, documentación oficial y registros PyPI/npm; selección exacta y comprobación de restricciones declaradas. Tras la autorización adicional se instaló uv 0.13.6 en `/home/pablo/.local/bin` y se verificaron sus comandos y el Python existente (sección 8). El bloqueo quedó resuelto y 00.2 marcada. Archivos modificados: este registro y el cierre de 00.2 en `DOCVERNIA_CODEX_PLAN.md`. `AGENTS.md` no necesitó cambios. No se crearon backend, frontend, entornos, manifests, lockfiles ni índices.
 
-Falta: el usuario debe instalar uv o facilitar su ubicación si existe fuera de las rutas comprobadas. Después, con autorización, retomar únicamente 00.2: leer la continuidad, inspeccionar Git, ejecutar `command -v uv` y `uv --version`, reconciliar la versión con la seleccionada y repetir las comprobaciones pertinentes. Solo entonces cerrar el bloqueo y marcar 00.2. No iniciar 00.3 en esta sesión.
+Para retomar: leer los tres archivos de continuidad e inspeccionar Git. El siguiente ID es 00.3, pero requiere autorización del usuario. No quedan bloqueos de herramientas conocidos para el preflight; la instalación y ejecución del stack de aplicación siguen sin probarse y corresponden a las siguientes tareas.
 
 ## Verificaciones
 
@@ -37,14 +39,14 @@ Se ejecutó `command -v` para cada herramienta y su `--version` con timeout de 1
 | --- | --- | --- |
 | Python | `/usr/bin/python3`, 3.12.3 | PASS; coincide con Python 3.12 del plan |
 | Python explícito | `/usr/bin/python3.12`, 3.12.3 | PASS |
-| uv | No encontrado en PATH | **BLOQUEO** |
+| uv | `/home/pablo/.local/bin/uv`, 0.13.6 (x86_64-unknown-linux-gnu) | PASS tras instalación autorizada; sección 8 |
 | Node | `/home/pablo/.nvm/versions/node/v24.11.1/bin/node`, v24.11.1 | PASS |
 | npm | `/home/pablo/.nvm/versions/node/v24.11.1/bin/npm`, 11.6.2 | PASS |
 | Ollama CLI | `/usr/local/bin/ollama`, 0.40.13 | PASS |
 | Git | `/usr/bin/git`, 2.43.0 | PASS |
 | curl | `/usr/bin/curl`, 8.5.0; paquete 8.5.0-2ubuntu10.16 | PASS |
 
-uv también ausente en `/home/pablo/.local/bin/uv`, `/home/pablo/.cargo/bin/uv`, `/usr/local/bin/uv`, `/usr/bin/uv` y `/snap/bin/uv`, comprobados con `Path.exists()`. No se afirma haber inspeccionado todos los discos.
+Diagnóstico histórico previo a la instalación: uv estaba ausente en PATH y en `/home/pablo/.local/bin/uv`, `/home/pablo/.cargo/bin/uv`, `/usr/local/bin/uv`, `/usr/bin/uv` y `/snap/bin/uv`, comprobados con `Path.exists()`. Bloqueo resuelto según sección 8; no se afirma haber inspeccionado todos los discos.
 
 `find /home/pablo/.nvm/versions/node -maxdepth 3 -type f -name node` encontró instalaciones v24.11.1, v22.16.0, v22.14.0 y v20.17.0. Se usó la activa v24.11.1, sin activar ni instalar otras. v20.17.0 no satisface el mínimo de Vite seleccionado. `sqlite3.sqlite_version` desde Python: 3.45.1.
 
@@ -69,7 +71,7 @@ El alias `embeddinggemma` puede usarse como `embeddinggemma:latest`, conservando
 
 **Selección documental exacta, no paquetes instalados en Docvernia.** Las versiones siguientes existen en los registros consultados. No confundir compatibilidad declarada con resolución transitiva, importaciones o funcionamiento real. Se fijarán en manifests/lockfiles cuando se autorice 00.3; no se generaron ahora.
 
-Python objetivo: **3.12**, usando el **3.12.3** ya disponible. Node/npm objetivo: los locales **24.11.1 / 11.6.2**. uv seleccionado para desbloquear: **0.13.6**.
+Python objetivo: **3.12**, usando el **3.12.3** ya disponible. Node/npm objetivo: los locales **24.11.1 / 11.6.2**. uv seleccionado e instalado para desbloquear: **0.13.6**.
 
 | Paquete Python | Versión elegida | Requires-Python observado |
 | --- | --- | --- |
@@ -102,7 +104,7 @@ No se instala el metapaquete `llama-index`, que incluye integraciones OpenAI: so
 
 La selección evita asumir que todos los `latest` funcionan juntos: TypeScript `latest` era **7.0.2**, incompatible con el peer de typescript-eslint `>=4.8.4 <6.1.0`. Se eligió **6.0.3**, la mayor versión estable consultada bajo 6.1.0. No añadir automáticamente peers opcionales del plugin React ni React Compiler.
 
-### 5. Compatibilidad declarada comprobada (sin instalaciones)
+### 5. Compatibilidad declarada comprobada (sin instalar dependencias de aplicación)
 
 Se consultaron mediante HTTPS/JSON los registros de los publicadores:
 
@@ -113,7 +115,7 @@ Se consultaron mediante HTTPS/JSON los registros de los publicadores:
 - Resultado Node: **10 paquetes** (las distribuciones de la tabla y npm), Node **24.11.1** aceptado por todos los `engines.node` declarados; **5 peers entre seleccionados, 0 conflictos**. Los peers que no están en esta selección no constituyen una resolución completa.
 - Vite y plugin React requieren Node `^20.19.0 || >=22.12.0`; plugin React admite Vite `^8.0.0`. ESLint exige `^20.19.0 || ^22.13.0 || >=24`. npm 11.6.2 exige `^20.17.0 || >=22.9.0`. Node activo satisface todos.
 
-**No ejecutadas:** instalación de paquetes, solver transitivo de uv/npm, generación de lockfiles, importaciones del backend, build/lint/typecheck de frontend, generación de texto, embeddings reales, prueba de GPU, transporte MCP y pruebas de aplicación. No pertenecen a este preflight o requieren etapas aún no implementadas. No afirmar que el stack está validado en ejecución.
+**No ejecutadas:** instalación de paquetes de aplicación, solver transitivo de uv/npm, generación de lockfiles, importaciones del backend, build/lint/typecheck de frontend, generación de texto, embeddings reales, prueba de GPU, transporte MCP y pruebas de aplicación. No pertenecen a este preflight o requieren etapas aún no implementadas. No afirmar que el stack está validado en ejecución.
 
 ### 6. Fuentes oficiales consultadas
 
@@ -132,7 +134,7 @@ Consultadas el 2026-11-01; las versiones exactas proceden de los JSON de PyPI/np
 
 Incidencias de documentación: `/api/version` y `/api/show` como páginas web en docs.ollama.com devolvieron HTTP 404; se usaron las páginas api-reference correctas del índice oficial. La ruta web Chroma `/docs/run-chroma/persistent-client` devolvió 404; se sustituyó por `clients.md` del índice oficial. Son URLs de documentación, no fallos de la API local, que devolvió 200.
 
-### 7. Verificación del alcance guardado
+### 7. Verificación histórica del diagnóstico guardado en `7b550f1`
 
 - `git diff --check`: sin errores.
 - Comparación automática del plan con `git show HEAD:DOCVERNIA_CODEX_PLAN.md`: el único cambio es la nota de diagnóstico/bloqueo de 00.2; casillas sin cambios (00.1 completa, 00.2 y 00.3 pendientes).
@@ -140,29 +142,31 @@ Incidencias de documentación: `/api/version` y `/api/show` como páginas web en
 - `git diff --cached`: vacío antes de preparar los cambios; `git remote`: vacío. Identidad de autor y committer existente confirmada sin modificar configuración.
 - Para reconciliar tras el commit de diagnóstico: `git status --short --branch`, `git log -1 --oneline`, `git show --stat --oneline HEAD` y `git remote -v`. El commit guarda un diagnóstico bloqueado, no declara 00.2 completada.
 
+### 8. Instalación autorizada y cierre de 00.2
+
+Ejecutado el **2026-11-01 UTC**, tras la petición del usuario de instalar uv y finalizar 00.2:
+
+- Descarga GET con `curl --proto '=https' --tlsv1.2 -fLsS` desde `https://astral.sh/uv/0.13.6/install.sh` a un directorio temporal, sin pipe a shell. Script completo revisado antes de ejecutar: 2191 líneas, 71300 bytes, SHA-256 `f7a56e7afaec49a3bcbc3ac3cdbe917e7c6ce30e0d815308a12e531aa5ef23b7`. Este hash identifica el script obtenido, no una firma independiente.
+- Instalador oficial ejecutado con `UV_UNMANAGED_INSTALL=/home/pablo/.local/bin UV_NO_MODIFY_PATH=1 sh <script>`. Se eliminaron del entorno de ese proceso overrides de URL, token y ruta de instalación; no se alteró el entorno persistente. La instalación no gestionada evita crear recibos de autoactualización/configuración y modificar perfiles.
+- Binario seleccionado: `uv-x86_64-unknown-linux-gnu.tar.gz`, con comprobación SHA-256 incorporada en el instalador (`f29c3e94ffabd7e6f3ba521dba169a9b7ec12100bf3257087f0f24f6123f3645`). `sha256sum` disponible; instalación terminó con exit 0.
+- `command -v uv`: `/home/pablo/.local/bin/uv`; `uv --version`: **uv 0.13.6 (x86_64-unknown-linux-gnu)**, exit 0. `uvx`, incluido por el instalador, quedó en `/home/pablo/.local/bin/uvx`; `uvx --version`: **uvx 0.13.6 (x86_64-unknown-linux-gnu)**, exit 0. No se ejecutaron herramientas mediante uvx.
+- `UV_PYTHON_DOWNLOADS=never uv --no-config --no-cache --offline python find /usr/bin/python3.12`: devolvió **`/usr/bin/python3.12`**, exit 0. Verifica funcionamiento con el intérprete existente, sin crear entornos ni descargar Python.
+- Comparación de hashes/existencia antes y después: perfiles `.profile`, `.bashrc`, `.bash_profile`, `.bash_login`, `.zshrc`, `.zshenv`, configuración fish de uv, scripts `.local/bin/env` y `env.fish`, y recibo `.config/uv/uv-receipt.json` sin cambios. No se necesitó editar PATH: ya incluía `/home/pablo/.local/bin`.
+- Revalidación a las **17:41:05 UTC**: Python 3.12.3, Node v24.11.1, npm 11.6.2, Ollama CLI/servidor 0.40.13. `/api/version`, `/api/tags` y ambos `/api/show` devolvieron HTTP 200; digests de modelos y capacidades sin cambios. No se ejecutaron inferencias ni embeddings.
+- Comprobación automática del directorio: conserva únicamente `AGENTS.md`, `DOCVERNIA_CODEX_PLAN.md`, `PROGRESS.md` y `.git/`; no hay artefactos de 00.3. La selección documental de dependencias de las secciones 4–6 sigue vigente; no se volvió a resolver ni instalar el stack.
+
+Verificación final previa al commit: `git diff --check` sin errores; comparación automática con HEAD confirma que el plan solo cambia el cierre de 00.2 y su nota, manteniendo 00.3 pendiente. Solo plan y PROGRESS.md modificados; `AGENTS.md` intacto, sin archivos no rastreados, cambios preparados previos ni remotos. `command -v uv` y `uv --version` también funcionaron en otro proceso sin exportar PATH. Tras guardar, reconciliar con `git status --short --branch` y `git log -1 --oneline`.
+
+Incidencia histórica: el HEAD anterior con urllib devolvió **HTTP Error 403: Forbidden**. El GET posterior con curl sí funcionó y permitió completar la instalación oficial; no se necesitó pipx ni una fuente alternativa. No reinstalar uv solo por aquel fallo histórico.
+
 ## Decisiones y bloqueos
 
-**Bloqueo único confirmado de herramientas: uv ausente.** 00.2 permanece `[ ]`, con nota en el plan. No se instaló nada ni se pasó a 00.3. Las dependencias de aplicación no se consideran herramientas faltantes: se instalarán en los entornos del proyecto durante la tarea correspondiente.
+**Sin bloqueos pendientes de herramientas para 00.2.** uv instalado en la versión seleccionada, verificación real completada y casilla 00.2 marcada. Las dependencias de aplicación aún no se instalaron: se instalarán en los entornos del proyecto durante la tarea correspondiente. No se afirma compatibilidad transitiva o de ejecución del stack.
 
-### Instalación sugerida de uv (para el usuario; NO ejecutada)
-
-Método oficial versionado, sin modificar perfiles de shell ni configuración global. Descargar y revisar el script antes de ejecutarlo:
-
-```bash
-curl -LsSf https://astral.sh/uv/0.13.6/install.sh -o /tmp/docvernia-uv-install.sh
-less /tmp/docvernia-uv-install.sh
-# Solo si la descarga terminó bien y se revisó el contenido:
-env UV_NO_MODIFY_PATH=1 UV_INSTALL_DIR="$HOME/.local/bin" sh /tmp/docvernia-uv-install.sh
-export PATH="$HOME/.local/bin:$PATH"
-command -v uv
-uv --version
-```
-
-Se probó únicamente **HEAD** a `https://astral.sh/uv/0.13.6/install.sh` con `urllib.request`: **HTTP Error 403: Forbidden** en este entorno. No se descargó ni ejecutó el instalador y no se comprobó si un GET desde la terminal del usuario funciona. Si persiste la restricción de red, no reintentar instalando desde fuentes desconocidas: la documentación oficial también admite `pipx install uv==0.13.6` si el usuario ya dispone de pipx. No se verificó ni instaló pipx. La instalación alternativa tampoco se ejecutó. PyPI sí respondió correctamente a las consultas de metadatos de uv.
-
-No hace falta reinstalar Python, Node, npm, Ollama ni modelos para resolver el bloqueo detectado. No se modificaron drivers, configuración global, perfiles de shell ni servicio Ollama. No se crearon remotos ni se hizo push. El preflight usó solo el servidor local y fuentes públicas de documentación/metadatos, sin cuentas ni servicios pagos.
+No se reinstalaron Python, Node, npm, Ollama ni modelos. No se modificaron drivers, configuración global, perfiles de shell ni servicio Ollama. No se crearon remotos ni se hizo push. Se usaron el servidor local y fuentes públicas oficiales, sin cuentas ni servicios pagos. **00.3 no iniciada.**
 
 ## Registro
 
 - 2026-11-01 — 00.1 completada, commit `05602af`: espacio de trabajo, plan y continuidad guardados; Git inicializado e inspeccionado, sin remotos. La comparación del plan contra el original verificó que el único cambio era marcar 00.1; tres archivos guardados; árbol limpio tras el commit.
-- 2026-11-01 — 00.2 iniciada con intención guardada antes de comprobar el entorno. Preflight y selección documental realizados; **no completada por uv ausente**. Herramientas, endpoints, modelos, digests, restricciones y fuentes documentados arriba. Cambios limitados al plan y a PROGRESS.md. Se detiene sin iniciar 00.3; siguiente ID que retomar: **00.2**.
+- 2026-11-01 — 00.2 iniciada con intención guardada antes de comprobar el entorno. Preflight y selección documental realizados; **no completada por uv ausente**. Herramientas, endpoints, modelos, digests, restricciones y fuentes documentados arriba. Cambios limitados al plan y a PROGRESS.md. En ese punto se detuvo sin iniciar 00.3; quedó guardado en `7b550f1` para retomar 00.2.
+- 2026-11-01 — 00.2 reanudada por autorización explícita para instalar uv. Intención guardada antes de instalar; uv y uvx 0.13.6 instalados en ámbito del usuario, versiones y Python existente comprobados, resto del preflight reconciliado. Bloqueo resuelto y 00.2 completada; cambios limitados al plan y a PROGRESS.md. Se detiene sin iniciar 00.3; siguiente ID: **00.3**.
