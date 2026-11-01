@@ -1,12 +1,18 @@
 # Progreso de Docvernia
 
-- Última tarea completada: 01.1
+- Última tarea completada: 01.2
 - Tarea en curso: ninguna
-- Próxima tarea: 01.2 — documentación ficticia; no iniciada
-- Estado: listo — 01.1 completada y verificada, sin bloqueos
-- Último commit: commit que contiene este registro, asunto `feat: complete task 01.1 typed local configuration`; consultar `git log -1 --oneline`. Si hubo una interrupción antes del commit, inspeccionar el estado real antes de asumir que existe.
+- Próxima tarea: 01.3 — diagnóstico Ollama; no iniciada
+- Estado: listo — 01.2 completada y verificada, sin bloqueos
+- Último commit: commit que contiene este registro, asunto `docs: complete task 01.2 fictional Markdown corpus`; consultar `git log -1 --oneline`. Si hubo una interrupción antes del commit, inspeccionar el estado real antes de asumir que existe.
 
 ## Estado para retomar
+
+Inicio de 01.2, 2026-11-01 UTC: leídos completos AGENTS, plan y progreso, reconciliado HEAD `39817b8`, árbol limpio, diffs vacíos y sin remotos. No hay tarea interrumpida. Intención: crear 10 Markdown UTF-8 sintéticos y públicos en `examples/docs/` para un proyecto inventado, con instalación, configuración, API, arquitectura, errores, límites, código y español/inglés; preguntas demo trazables y temas deliberadamente sin respaldo. Verificar cantidad/formato, enlaces y referencias internas, coherencia de valores/ejemplos, ausencia de secretos y checks existentes. Archivos previstos: corpus, enlace mínimo desde README, plan y progreso. No implementar doctor, ingesta, RAG, dataset JSONL ni otra etapa. Siguiente acción: redactar y verificar únicamente 01.2.
+
+Cierre de 01.2, 2026-11-01 UTC: creados y verificados 10 Markdown públicos sintéticos Brisal 0.4, 8 preguntas demo respondibles con fuentes y 4 sin respaldo. README enlaza el corpus y diferencia ficción de capacidades reales. Validación estructural/sintaxis PASS, 40 enlaces resueltos y 22543 bytes; checks completos PASS con 76 tests. Verificación independiente read-only PASS sobre requisitos, coherencia y cobertura. Plan y progreso cerrados, registrar solo los 13 archivos propios en commit local. No se ejecutaron ejemplos ni se implementó Brisal, doctor, ingesta, RAG o dataset. Siguiente acción: esperar autorización y reconciliar Git antes de 01.3; evidencia en sección 11.
+
+### Contexto histórico de 01.1
 
 Inicio de 01.1, 2026-11-01 UTC: leídos completos AGENTS, plan y progreso; HEAD `ff05e79`, árbol limpio, diffs vacíos, sin remotos. No hay tarea interrumpida. Intención: implementar Settings tipados, rutas relativas a la raíz del proyecto independientes del cwd, defaults/validación, `.env.example` y construcción explícita de clientes LlamaIndex exclusivamente locales, sin inferencia, descargas ni configuración global de LlamaIndex. Archivos previstos: backend/src/docvernia/config.py y adaptador local, tests, .env.example, README y continuidad. Verificación: defaults, dotenv y precedencia, cwd alternativo, configuración inválida, construcción local sin red ni credenciales externas, checks completos del proyecto. No implementar corpus, doctor, ingesta, generación ni endpoints de etapas posteriores. Siguiente acción: inspeccionar APIs instaladas, implementar y probar únicamente 01.1.
 
@@ -226,9 +232,38 @@ Fuentes de soporte consultadas: https://docs.astral.sh/uv/concepts/build-backend
 
 **No ejecutado:** requests reales a Ollama, inferencia, embeddings/dimensión, GPU, corpus/ingesta, MCP ni nuevo smoke visual (frontend intacto). No se descargaron paquetes/modelos ni se reinstalaron herramientas en 01.1; los builds y el test wheel usaron lo disponible localmente. No se afirma que RAG funcione todavía.
 
+### 11. Corpus público ficticio y cierre de 01.2
+
+**2026-11-01 UTC**, única tarea ejecutada tras reconciliar HEAD `39817b8`, árbol limpio y ambos diffs vacíos. Inicio e intención guardados antes de crear archivos. El corpus `examples/docs/` no existía y ahora contiene exactamente 10 Markdown UTF-8 redactados desde cero, sin importar materiales del usuario ni fuentes externas:
+
+- `00-overview.md`: propósito inventado Brisal 0.4, contrato y mapa de lectura.
+- `01-installation.md`: entorno supuesto e instalación/arranque ficticios.
+- `02-configuration.md`: TOML, defaults, precedencia y rutas relativas al TOML.
+- `03-http-api.md`: rutas, payloads, paginación y cierre idempotente.
+- `04-architecture.md`: flujo local, SQLite y transacciones.
+- `05-errors.md`: códigos HTTP y fallos de arranque con acciones.
+- `06-limits.md`: cuotas, unidades, alcance y temas sin respaldo.
+- `07-operations.md`: copia parada y restauración sin sobrescribir originales.
+- `08-python-client.md`: cliente ilustrativo en inglés y biblioteca estándar.
+- `09-demo-questions.md`: 8 preguntas respondibles con fuentes/respuesta manual y 4 deliberadamente sin evidencia (precio, SAML, rendimiento y Kubernetes).
+
+Archivos adicionales: README con enlace/advertencias y actualización del estado; plan y este progreso. No se modificaron código, tests, locks, dependencias, scripts, frontend, `.env.example` ni AGENTS. Brisal es un contrato documental **no implementado**, distinto de Docvernia: sus comandos, puerto 7310, límites de avisos y base SQLite no son funcionalidades ni configuración de Docvernia. No se añadió dataset JSONL ni evaluación RAG.
+
+**Verificación real:**
+
+- Validador Python efímero desde la raíz: **PASS**, 10 archivos regulares `.md`, prefijos 00–09, UTF-8 estricto sin BOM/NUL ni symlinks; **22543 bytes** totales (cada archivo entre 1668 y 2847 bytes). Dentro de las cuotas actuales de corpus Docvernia.
+- **40 enlaces Markdown internos resueltos**, todos a archivos existentes dentro del corpus; fences balanceadas. **17 bloques**: 5 JSON parseados con `json.loads`, 2 TOML con `tomllib.loads`, 2 Python con `ast.parse`, 5 bash comprobados con `bash -n`; 2 text y 1 SQL revisados documentalmente, no ejecutados. Los ejemplos no hicieron peticiones ni cambios de archivos/datos.
+- Revisión manual de procedencia y contenido: todo sintético, IDs 17/18, timestamps y request_id ficticios; sin datos personales/privados ni credenciales. Búsqueda de patrones básicos PEM private-key, AWS key, tokens GitHub/OpenAI y asignaciones de secretos: **sin coincidencias**. Esta búsqueda no certifica ausencia absoluta de cualquier dato sensible; la autoría sintética y la inspección semántica complementan el check.
+- Preguntas/fuentes contrastadas manualmente y estructura verificada por script: **8 respondibles y 4 sin respaldo**. Valores repetidos coherentes: versión 0.4, loopback 7310, estados open/closed, cuota 500 incluyendo cerrados, límites de caracteres/bytes y precedencia entorno > TOML > defaults. La lista de temas ausentes no contiene su implementación ni valores inventados como respuesta.
+- `./scripts/check.sh`: **PASS**, Ruff check/formato (10 archivos), **76 tests**, ESLint sin warnings, typecheck y build Vite. Son regresiones de la aplicación existente, no pruebas de un servicio Brisal ni de calidad RAG. No se añadieron dependencias ni necesitaron modelos.
+- Verificador independiente de usuario, contexto fresco, herramientas read-only: **PASS** en requisitos documentales, coherencia semántica y cobertura de preguntas; sin fallos. No ejecutó shell/Git/tests ni ejemplos y no reemplaza los checks del padre. Revisó corpus/README y evidencia sobre diff preparado verificado SHA256 `0d6b4493fedd5a1c5c48c07225a14055ad79cec5fd09473d37316ca4eedd7fef` (11 archivos antes del cierre documental), sin modificaciones posteriores a esos archivos.
+- `git diff --check` y `git diff --cached --check`: **PASS**. Preparación por rutas explícitas, identidad Git existente, sin cambios ajenos ni remotos. Solo se marca 01.2 en el plan; 01.3 queda pendiente. El commit local se identifica por asunto arriba; comprobar `git log -1 --oneline` y árbol limpio tras crearlo.
+
+**No ejecutado / fuera de alcance:** instalación o ejecución de Brisal (no existe aquí), requests a su API, doctor/Ollama real, inferencia, embeddings, ingesta, índice, consultas, medición RAG, dataset de evaluación, MCP o smoke visual nuevo. No se descargaron modelos, documentos ni paquetes para esta tarea. Las pruebas solo validan estructura/cobertura documental y regresiones existentes. La limitación histórica de instalación limpia offline de dependencias de 01.1 sigue registrada, no se reintentó ni bloquea este ID documental.
+
 ## Decisiones y bloqueos
 
-**Sin bloqueos para 01.1.** Criterios de configuración cumplidos; instalación de todas las dependencias en venv vacío/offline no validada por caché incompleta, registrada arriba y no requerida para este ID. Aplicación aún sin corpus, consultas ni MCP. Próximo ID: **01.2**, no iniciado y pendiente de autorización.
+**Sin bloqueos para 01.2.** Corpus público sintético completo y verificado. Aplicación aún sin ingesta, índice, consultas ni MCP. Próximo ID: **01.3**, no iniciado y pendiente de autorización.
 
 No se modificaron Ollama, modelos, drivers, configuración global ni perfiles del usuario. No se crearon remotos ni se hizo push.
 
@@ -238,4 +273,5 @@ No se modificaron Ollama, modelos, drivers, configuración global ni perfiles de
 - 2026-11-01 — 00.2 iniciada con intención guardada antes de comprobar el entorno. Preflight y selección documental realizados; **no completada por uv ausente**. Herramientas, endpoints, modelos, digests, restricciones y fuentes documentados arriba. Cambios limitados al plan y a PROGRESS.md. En ese punto se detuvo sin iniciar 00.3; quedó guardado en `7b550f1` para retomar 00.2.
 - 2026-11-01 — 00.2 reanudada por autorización explícita para instalar uv. Intención guardada antes de instalar; uv y uvx 0.13.6 instalados en ámbito del usuario, versiones y Python existente comprobados, resto del preflight reconciliado. Bloqueo resuelto y 00.2 completada; cambios limitados al plan y a PROGRESS.md. Se detuvo sin iniciar 00.3; commit `d0d48b0`.
 - 2026-11-01 — 00.3 iniciada tras reconciliar el estado y guardar intención. Esqueletos backend/frontend, locks, ignore, scripts y README mínimo creados; imports/13 tests/lint/typecheck/build y smoke React real PASS. Plan y progreso actualizados; commit `ff05e79`. Se detuvo sin iniciar 01.1, sin bloqueos.
-- 2026-11-01 — 01.1 iniciada con intención guardada tras reconciliar `ff05e79`. Settings, rutas/defaults/validación, .env.example y adaptadores locales explícitos implementados; 76 tests y checks/build PASS. Consulta arquitectónica y revisión independiente completadas. Plan/progreso cerrados, commit local identificado por asunto arriba. Se detiene sin iniciar 01.2; próximo ID **01.2**, sin bloqueos.
+- 2026-11-01 — 01.1 iniciada con intención guardada tras reconciliar `ff05e79`. Settings, rutas/defaults/validación, .env.example y adaptadores locales explícitos implementados; 76 tests y checks/build PASS. Consulta arquitectónica y revisión independiente completadas. Plan/progreso cerrados, commit `39817b8`. Se detuvo sin iniciar 01.2, sin bloqueos.
+- 2026-11-01 — 01.2 iniciada con intención guardada tras reconciliar `39817b8`. Corpus sintético Brisal 0.4 de 10 Markdown, código/bilingüismo, 8 preguntas demo respondibles y 4 ausentes guardados; enlaces, sintaxis, revisión independiente y checks/76 tests PASS. README/plan/progreso actualizados, commit local identificado por asunto arriba. Se detiene sin iniciar 01.3; próximo ID **01.3**, sin bloqueos.

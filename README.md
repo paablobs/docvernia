@@ -1,8 +1,8 @@
 # Docvernia
 
 Asistente local de documentación Markdown, **en construcción**. Estado actual:
-configuración local tipada (01.1) y esqueletos ejecutables, sin indexación,
-consultas RAG ni herramientas MCP.
+configuración local tipada y corpus ficticio (01.2), con esqueletos ejecutables,
+sin indexación, consultas RAG ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -90,7 +90,8 @@ sobre `DOCVERNIA_ROOT`; `Settings()` solo lee entorno/defaults, no dotenv.
 
 Cargar configuración valida y resuelve rutas, pero no crea carpetas, comprueba
 modelos, escanea documentos ni aplica aún límites de ingesta/preguntas. El corpus
-por defecto se creará en 01.2; las etapas de ingesta/API aplicarán estos límites.
+público por defecto está en `examples/docs/`; las etapas de ingesta/API aplicarán
+estos límites.
 La fábrica FastAPI carga Settings al iniciar sin construir clientes ni modelos.
 
 `docvernia.local_models.create_llm(settings)` y `create_embed_model(settings)`
@@ -110,13 +111,26 @@ locales: la validación de nombres no certifica aliases/configuración del servi
 `metadata.num_output` de LlamaIndex no refleja `num_predict` en esta versión;
 el futuro constructor de contexto debe usar Settings como presupuesto de salida.
 
+## Corpus público de ejemplo (01.2)
+
+[Brisal 0.4](examples/docs/00-overview.md) es un proyecto **inventado**, distinto
+de Docvernia. Sus 10 Markdown UTF-8 cubren instalación, configuración, API,
+arquitectura, errores, límites y operación, con código y español/inglés. No incluyen
+secretos ni datos de usuarios. Los comandos Brisal son ejemplos de un contrato
+ficticio, **no** software instalado ni instrucciones para ejecutar Docvernia.
+
+[Preguntas demo](examples/docs/09-demo-questions.md) incluye 8 preguntas con
+respuestas/fuentes manuales y 4 sin evidencia deliberadamente. Esto comprueba la
+cobertura documental, no la calidad RAG; todavía no hay indexación ni consultas.
+No sustituye el dataset de evaluación de una etapa posterior.
+
 ## Archivos locales y privacidad
 
 Git ignora `.env` (conservando `.env.example`), entornos, dependencias,
 builds, `data/`, índices, `models/` y pesos conocidos. Si necesitas ubicar documentos
 externos dentro del checkout, usa `external-docs/`, `private-docs/` o `documents/`
 (ignorados); preferiblemente mantenlos fuera. No pongas documentos privados en
-`examples/docs/`: ese directorio se reservará para ejemplos públicos versionados.
+`examples/docs/`: ese directorio contiene solo ejemplos públicos versionados.
 No se puede inferir si un Markdown arbitrario contiene información privada: revisar
 siempre `git status` antes de preparar archivos.
 
