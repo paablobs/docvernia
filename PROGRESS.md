@@ -1,12 +1,18 @@
 # Progreso de Docvernia
 
-- Última tarea completada: 00.2
-- Tarea en curso: ninguna; sesión detenida tras cerrar 00.2
-- Próxima tarea: 00.3, pendiente de autorización; no iniciada
-- Estado: preflight completado; uv instalado y bloqueo resuelto
-- Último commit: commit que contiene este registro, asunto `chore: complete task 00.2 with user-local uv`; consultar `git log -1 --oneline`. Si hubo una interrupción antes del commit, inspeccionar el estado real antes de asumir que existe.
+- Última tarea completada: 00.3
+- Tarea en curso: ninguna
+- Próxima tarea: 01.1 — configuración tipada; no iniciada
+- Estado: listo — 00.3 completada y verificada, sin bloqueos
+- Último commit: commit que contiene este registro, asunto `chore: complete task 00.3 executable skeletons`; consultar `git log -1 --oneline`. Si hubo una interrupción antes del commit, inspeccionar el estado real antes de asumir que existe.
 
 ## Estado para retomar
+
+Inicio de 00.3, 2026-11-01 UTC: leídos completos AGENTS, plan y progreso; `git status` limpio, ambos diffs vacíos, sin remotos; HEAD `d0d48b0` confirma 00.2 completada. No hay tarea interrumpida. Intención guardada antes de implementar: backend Python instalable con CLI/API mínimos, frontend React/TypeScript/Vite, manifests y lockfiles con las versiones elegidas en 00.2, exclusiones y comandos básicos. Verificación prevista: instalación/imports, pruebas smoke/lint backend, typecheck/lint/build frontend y arranques loopback. No implementar configuración tipada, corpus, diagnóstico Ollama, RAG ni endpoints funcionales de etapas posteriores. Archivos previstos: backend/, frontend/, scripts/check.sh, .gitignore, README.md y continuidad. Si el resolvedor contradice los metadatos previos, registrar el error y ajustar solo lo necesario.
+
+Cierre de 00.3, 2026-11-01 UTC: backend instalado en `backend/.venv`, importaciones y 13 pruebas smoke correctas; CLI `api`, `--help` y `--version` disponibles. API mínima sin endpoints funcionales; React monta en Chromium real y build funciona. Guardados `backend/pyproject.toml`, `.python-version`, `uv.lock`, paquete `backend/src/docvernia/`, tests, `frontend/` con manifest/lock/configuración/src, `.gitignore`, `scripts/check.sh`, README y continuidad. Dependencias solo en el entorno del proyecto; artefactos ignorados. Fuera de alcance y no implementados: 01.1, corpus, doctor, RAG y MCP. Siguiente acción: esperar autorización, releer continuidad y comprobar Git antes de iniciar 01.1. Evidencia y decisiones en sección 9; no quedan procesos de prueba escuchando en 8000/5173.
+
+### Contexto histórico de 00.1–00.2 (no describe el estado actual)
 
 Reanudación 2026-11-01 UTC: el usuario autorizó instalar uv para finalizar exclusivamente 00.2. Intención guardada antes de instalar: usar uv 0.13.6 en ámbito del usuario, sin cambiar perfiles de shell ni configuración global; verificar ruta y versión, reconciliar el preflight y actualizar el cierre. El PATH actual ya incluye `/home/pablo/.local/bin`. Inspección inicial: commit `7b550f1`, árbol limpio, sin remotos; uv y uvx estaban ausentes antes de instalar. No iniciar 00.3.
 
@@ -159,14 +165,46 @@ Verificación final previa al commit: `git diff --check` sin errores; comparaci�
 
 Incidencia histórica: el HEAD anterior con urllib devolvió **HTTP Error 403: Forbidden**. El GET posterior con curl sí funcionó y permitió completar la instalación oficial; no se necesitó pipx ni una fuente alternativa. No reinstalar uv solo por aquel fallo histórico.
 
+### 9. Esqueletos ejecutables y cierre de 00.3
+
+Ejecutado el **2026-11-01 UTC**, únicamente tras el prompt de continuidad que autoriza la siguiente tarea pendiente. La reconciliación inicial confirmó HEAD `d0d48b0`, árbol limpio, diffs vacíos y ningún remoto. Intención guardada al inicio antes de crear archivos. Las secciones 1–8 son evidencia histórica de 00.2, no una afirmación de que el stack siga sin instalarse.
+
+**Implementación y versiones:**
+
+- Backend Python `>=3.12,<3.13`, layout `src`, build backend `uv_build==0.13.6`, script instalable `docvernia`, fábrica FastAPI sin rutas funcionales. `api` usa loopback `127.0.0.1:8000`; no instancia LlamaIndex, Chroma, modelos ni clientes remotos. Desactivados `/docs` y `/redoc` para evitar los assets de CDN de las páginas por defecto; `/openapi.json` es local y tiene `paths={}`.
+- Versiones directas de 00.2 conservadas. El cliente Python `ollama==0.6.3` queda fijado transitivamente en `uv.lock`; no es una instalación/reinstalación del servidor Ollama. MCP 2.3.0 y sus dependencias se instalan pero no se implementa aún el servidor MCP.
+- Frontend React/TypeScript/Vite estático, sin llamadas a API/Ollama. Vite y preview escuchan en `127.0.0.1`, puertos estrictos 5173/4173. ESLint flat config, TypeScript estricto; `build` incluye typecheck.
+- Soporte adicional fijado desde metadatos oficiales npm/PyPI: `@eslint/js==10.0.1`, `@types/node==24.19.2`, `eslint-plugin-react-hooks==7.1.1`, `eslint-plugin-react-refresh==0.5.7`, `globals==17.14.0`, `uv_build==0.13.6`. No se añadieron frameworks ni React Compiler.
+- `scripts/check.sh` ejecutable y usable desde otro cwd; pytest bloquea conexiones socket en las pruebas. Configuración explícita del scope asyncio elimina el aviso inicial del plugin transitivo. `.gitignore` protege secretos, entornos, builds, índices/pesos y carpetas de documentos externos, manteniendo la futura `.env.example` y ejemplos públicos versionables.
+- Nombres finales fijados en README: `doctor`, `index`, `search`, `ask`, `api`, `mcp`. Solo `api` está implementado; los otros no tienen stubs que simulen éxito. README limitado a instalar/ejecutar/verificar el esqueleto; no declara completada la entrega documental 09.2.
+
+**Comandos y resultados reales:**
+
+- `UV_PYTHON_DOWNLOADS=never uv sync --project backend --python /usr/bin/python3.12`: PASS; Python existente 3.12.3, entorno `backend/.venv`, resolución de 139 paquetes, 137 instalados en este entorno. `uv.lock` generado; sin conflictos transitivos observados ni paquetes OpenAI/metapaquete `llama-index` en el lock.
+- `npm --prefix frontend install --no-fund --no-audit`: PASS; generó `package-lock.json`. Tras ajustar `engines.node` al rango conjunto de Vite/ESLint, `npm --prefix frontend install --package-lock-only --no-fund --no-audit` y `npm --prefix frontend ci --no-fund --no-audit`: PASS. Rango documentado `^20.19.0 || ^22.13.0 || >=24.0.0`; entorno real Node 24.11.1/npm 11.6.2. El lock coincide con los manifests.
+- `UV_PYTHON_DOWNLOADS=never uv sync --locked --offline --project backend`: PASS; lock actual y entorno sincronizado sin red.
+- `UV_PYTHON_DOWNLOADS=never uv build --project backend --out-dir backend/dist`: PASS; wheel y sdist `docvernia-0.1.0` generados, ignorados por Git. Repetido tras el ajuste final de FastAPI.
+- `./scripts/check.sh`: PASS, incluyendo Ruff check, formato (6 archivos), **13 tests**, ESLint sin warnings, typecheck y build Vite. Repetido desde `/tmp` mediante ruta absoluta: PASS. Repetido tras desactivar docs CDN: PASS. Build genera HTML, CSS y bundle JS en `frontend/dist/` ignorado.
+- `uv run --locked --project backend docvernia --help` y `--version`: PASS; ayuda solo ofrece `api` y versión `docvernia 0.1.0`. Pruebas verifican imports de Settings, HTTPX, Uvicorn, core/integraciones Ollama/Chroma y MCP; API OpenAPI vacía, 404 de endpoints no implementados/docs CDN y bind loopback.
+- Smoke de procesos reales: arrancados ambos comandos documentados; HTTP **200** en `http://127.0.0.1:8000/openapi.json` y `http://127.0.0.1:5173/`. Chromium headless existente, sin instalar navegadores, mediante Chrome DevTools Protocol verificó `<h1>Docvernia</h1>` y texto de App en el DOM real, **0 excepciones JavaScript observadas**. Repetido con la versión final: PASS. Servidores y navegador detenidos al terminar; conexiones a 8000/5173 rechazadas tras limpieza. No es una revisión visual móvil ni un smoke de RAG.
+- Incidencias del arnés, no ocultadas: el primer `--dump-dom --virtual-time-budget=5000` devolvió raíz vacía y falló el assert; se sustituyó por CDP con espera explícita del montaje real, sin cambiar la app ni debilitar el criterio. Un intento de comprobación previa con `bind` dio `OSError: [Errno 98] Address already in use`; `ss` mostró solo TIME-WAIT de HTTP, ningún listener. Se corrigió esa comprobación usando conexión en vez de bind. El Chromium temporal se ejecutó con `--no-sandbox` solo para el smoke loopback; no se alteró configuración persistente del navegador/sistema.
+- Script efímero de comprobación Git: **13 rutas ignoradas y 8 versionables** PASS, incluyendo `.env`, `.env.local`, `.venv`, dependencias, builds, índices, modelos y documentos privados; `.env.example`, ejemplos públicos, locks y continuidad no ignorados. No se añadieron estos fixtures al repo.
+- Revisión independiente de `critic` (read-only, agente de usuario, contexto fresco): **PASS**, sin defectos accionables sobre el diff de implementación/locks y evidencia suministrada. El padre añadió después la desactivación de docs CDN, actualizó README/tests y repitió checks/smoke. No se interpreta la revisión como ejecución independiente de tests ni aprobación humana.
+- `git diff --check` y `git diff --cached --check`: PASS antes del cierre. Rutas preparadas explícitamente, `AGENTS.md` intacto, sin remotos. El plan cambia solamente el cierre de 00.3; 01.1 permanece pendiente. Tras el commit, comprobar `git status --short --branch`, `git log -1 --oneline` y `git remote -v`.
+
+Fuentes de soporte consultadas: https://docs.astral.sh/uv/concepts/build-backend/ (layout src/backend de construcción), https://docs.astral.sh/uv/concepts/projects/config/, https://vite.dev/guide/, https://fastapi.tiangolo.com/deployment/manually/, https://typescript-eslint.io/getting-started/ y las configuraciones TS oficiales de create-vite en https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts. Algunas rutas antiguas de build-systems/eslint devolvieron 404; no se ejecutaron esos ejemplos.
+
+**No ejecutadas / fuera de alcance:** inferencia Ollama, embeddings reales, GPU, indexación, búsqueda/respuestas, transporte MCP, integración UI/API y evaluación. No se descargaron pesos ni otro Python, no se creó `.env.example` ni configuración tipada. No se hizo auditoría de seguridad exhaustiva de dependencias; compatibilidad de otros sistemas/versiones no probada.
+
 ## Decisiones y bloqueos
 
-**Sin bloqueos pendientes de herramientas para 00.2.** uv instalado en la versión seleccionada, verificación real completada y casilla 00.2 marcada. Las dependencias de aplicación aún no se instalaron: se instalarán en los entornos del proyecto durante la tarea correspondiente. No se afirma compatibilidad transitiva o de ejecución del stack.
+**Sin bloqueos para 00.3.** Backend instalable/importable, React iniciado y montado, build y checks correctos; las dependencias transitivas se resolvieron y quedaron bloqueadas. La aplicación sigue siendo un esqueleto: que sus imports pasen no demuestra todavía funcionamiento de RAG ni MCP. Próximo ID: **01.1**, pendiente de autorización.
 
-No se reinstalaron Python, Node, npm, Ollama ni modelos. No se modificaron drivers, configuración global, perfiles de shell ni servicio Ollama. No se crearon remotos ni se hizo push. Se usaron el servidor local y fuentes públicas oficiales, sin cuentas ni servicios pagos. **00.3 no iniciada.**
+No se reinstalaron Python, Node, npm, Ollama ni modelos. No se modificaron drivers, configuración global, perfiles de shell ni servicio Ollama. Las descargas de esta tarea fueron paquetes de desarrollo/aplicación en los entornos del proyecto, no modelos ni datos del usuario. No se crearon remotos ni se hizo push. **01.1 no iniciada.**
 
 ## Registro
 
 - 2026-11-01 — 00.1 completada, commit `05602af`: espacio de trabajo, plan y continuidad guardados; Git inicializado e inspeccionado, sin remotos. La comparación del plan contra el original verificó que el único cambio era marcar 00.1; tres archivos guardados; árbol limpio tras el commit.
 - 2026-11-01 — 00.2 iniciada con intención guardada antes de comprobar el entorno. Preflight y selección documental realizados; **no completada por uv ausente**. Herramientas, endpoints, modelos, digests, restricciones y fuentes documentados arriba. Cambios limitados al plan y a PROGRESS.md. En ese punto se detuvo sin iniciar 00.3; quedó guardado en `7b550f1` para retomar 00.2.
-- 2026-11-01 — 00.2 reanudada por autorización explícita para instalar uv. Intención guardada antes de instalar; uv y uvx 0.13.6 instalados en ámbito del usuario, versiones y Python existente comprobados, resto del preflight reconciliado. Bloqueo resuelto y 00.2 completada; cambios limitados al plan y a PROGRESS.md. Se detiene sin iniciar 00.3; siguiente ID: **00.3**.
+- 2026-11-01 — 00.2 reanudada por autorización explícita para instalar uv. Intención guardada antes de instalar; uv y uvx 0.13.6 instalados en ámbito del usuario, versiones y Python existente comprobados, resto del preflight reconciliado. Bloqueo resuelto y 00.2 completada; cambios limitados al plan y a PROGRESS.md. Se detuvo sin iniciar 00.3; commit `d0d48b0`.
+- 2026-11-01 — 00.3 iniciada tras reconciliar el estado y guardar intención. Esqueletos backend/frontend, locks, ignore, scripts y README mínimo creados; imports/13 tests/lint/typecheck/build y smoke React real PASS. Plan y progreso actualizados; commit local de esta tarea identificado por asunto arriba. Se detiene sin iniciar 01.1; siguiente ID: **01.1**; sin bloqueos.

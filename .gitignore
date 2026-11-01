@@ -1,0 +1,41 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Frontend dependencies and generated files
+node_modules/
+*.tsbuildinfo
+
+# Generated indices, downloaded models and external/private documents
+/data/
+/index/
+/indexes/
+/models/
+/.cache/
+/documents/
+/external-docs/
+/private-docs/
+*.gguf
+*.safetensors
+
+# Local editor/OS artifacts and logs
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

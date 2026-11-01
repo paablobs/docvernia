@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Checks del esqueleto; no requieren Ollama ni descargan modelos.
+set -euo pipefail
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+export UV_PYTHON_DOWNLOADS=never
+uv run --locked --project backend ruff check backend
+uv run --locked --project backend ruff format --check backend
+uv run --locked --project backend pytest backend/tests
+npm --prefix frontend run lint
+npm --prefix frontend run build

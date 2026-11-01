@@ -1,0 +1,66 @@
+"""Smoke tests sin Ollama, modelos ni descargas."""
+
+import importlib
+import subprocess
+import sys
+
+import pytest
+from fastapi.testclient import TestClient
+
+from docvernia import __version__
+from docvernia.api import create_app
+from docvernia.cli import main
+
+
+@pytest.mark.parametrize(
+    "module",
+    [
+        "pydantic_settings",
+        "httpx",
+        "uvicorn",
+        "llama_index.core",
+        "llama_index.llms.ollama",
+        "llama_index.embeddings.ollama",
+        "llama_index.vector_stores.chroma",
+        "chromadb",
+        "mcp",
+    ],
+)
+def test_dependencies_import(module: str) -> None:
+    importlib.import_module(module)
+
+
+def test_app_is_only_a_skeleton() -> None:
+    with TestClient(create_app()) as client:
+        response = client.get("/openapi.json")
+        assert response.status_code == 200
+        assert response.json()["info"]["title"] == "Docvernia"
+        assert response.json()["paths"] == {}
+        assert client.get("/health").status_code == 404
+        assert client.get("/docs").status_code == 404
+        assert client.get("/redoc").status_code == 404
+
+
+def test_cli_module_version() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "docvernia", "--version"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip() == f"docvernia {__version__}"
+
+
+def test_api_command_binds_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = []
+    monkeypatch.setattr("uvicorn.run", lambda *args, **kwargs: calls.append((args, kwargs)))
+    assert main(["api"]) == 0
+    assert calls == [
+        (("docvernia.api:create_app",), {"factory": True, "host": "127.0.0.1", "port": 8000})
+    ]
+
+
+def test_future_command_is_not_implemented() -> None:
+    with pytest.raises(SystemExit) as error:
+        main(["doctor"])
+    assert error.value.code == 2
