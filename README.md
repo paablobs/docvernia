@@ -1,7 +1,8 @@
 # Docvernia
 
 Asistente local de documentación Markdown, **en construcción**. Estado actual:
-esqueletos ejecutables (00.3), sin indexación, consultas RAG ni herramientas MCP.
+configuración local tipada (01.1) y esqueletos ejecutables, sin indexación,
+consultas RAG ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -58,9 +59,60 @@ Los nombres finales quedan fijados: `doctor`, `index`, `search`, `ask`, `api` y
 actualmente**, además de `--help` y `--version`. Los demás se incorporarán cuando
 se ejecuten sus tareas; no hay comandos simulados que declaren éxito.
 
+## Configuración local (01.1)
+
+Los defaults funcionan sin `.env` ni claves. Opcionalmente, copiar `.env.example`
+a `.env` **en la raíz del proyecto**, sin sobrescribir un archivo propio. Nunca
+poner secretos en `.env.example`. `load_settings()` usa el entorno del proceso
+por encima de ese `.env`, y después los defaults; claves desconocidas en dotenv
+producen error para detectar typos. No busca `.env` en el cwd ni sus ancestros.
+
+La raíz se descubre desde la ubicación del paquete en el checkout, no desde el
+directorio de ejecución. Para una instalación wheel fuera del checkout, definir
+`DOCVERNIA_ROOT` en el entorno del proceso con una **ruta absoluta existente**.
+Ese override se selecciona antes de dotenv (no definirlo dentro de `.env`). En
+Python, `load_settings(root_dir=Path(...))` permite una raíz explícita y prevalece
+sobre `DOCVERNIA_ROOT`; `Settings()` solo lee entorno/defaults, no dotenv.
+
+| Variable | Default / validación |
+| --- | --- |
+| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434`; HTTP(S) loopback, sin usuario, contraseña, query, fragmento ni path. `localhost` se normaliza a `127.0.0.1`; IPv6 `::1` admitido. |
+| `LLM_MODEL` / `EMBED_MODEL` | `qwen3:4b` / `embeddinggemma`; identificadores explícitos, no URL ni identificadores cloud. |
+| `LLM_CONTEXT_SIZE` | `4096`; entre 512 y 262144. |
+| `LLM_MAX_OUTPUT_TOKENS` | `512`; positivo y menor que el contexto. |
+| `RETRIEVAL_TOP_K` | `4`; entre 1 y 20. |
+| `DOCS_DIR` / `INDEX_DIR` | `examples/docs` / `data/index`; rutas relativas a la raíz seleccionada o absolutas. No pueden coincidir ni contenerse, tampoco mediante symlinks. |
+| `OLLAMA_TIMEOUT_SECONDS` | `120`; finito, mayor que 0 y hasta 600, por fase/inactividad HTTPX; **no** es un deadline total. |
+| `MAX_FILES` | `200`; positivo. |
+| `MAX_FILE_BYTES` | `1048576` (1 MiB); positivo y no mayor que el total. |
+| `MAX_TOTAL_BYTES` | `20971520` (20 MiB); positivo. |
+| `MAX_QUESTION_CHARS` | `2000`; positivo. |
+
+Cargar configuración valida y resuelve rutas, pero no crea carpetas, comprueba
+modelos, escanea documentos ni aplica aún límites de ingesta/preguntas. El corpus
+por defecto se creará en 01.2; las etapas de ingesta/API aplicarán estos límites.
+La fábrica FastAPI carga Settings al iniciar sin construir clientes ni modelos.
+
+`docvernia.local_models.create_llm(settings)` y `create_embed_model(settings)`
+construyen integraciones Ollama explícitas, sin peticiones, pull ni fallback a
+OpenAI u otro proveedor; no modifican `llama_index.core.Settings`. Los futuros
+servicios deben recibir estos objetos explícitamente. LLM: contexto y salida
+configurados (`num_ctx`/`num_predict`), temperatura 0, thinking desactivado;
+embeddings: batch 1, sin dimensión prefijada. Ambos usan `keep_alive=0` para no
+retener modelos tras peticiones futuras. No se implementa inferencia en 01.1.
+
+Los clientes ignoran proxies/netrc/TLS del entorno, no siguen redirects y eliminan
+Authorization antes de enviar, incluso si el SDK Ollama heredó `OLLAMA_API_KEY`.
+No se modifica el entorno del usuario; el SDK puede conservar esa clave en sus
+headers internos, por lo que no deben registrarse. No requieren credenciales.
+Se confía en que el servidor Ollama local y los modelos elegidos sean realmente
+locales: la validación de nombres no certifica aliases/configuración del servidor.
+`metadata.num_output` de LlamaIndex no refleja `num_predict` en esta versión;
+el futuro constructor de contexto debe usar Settings como presupuesto de salida.
+
 ## Archivos locales y privacidad
 
-Git ignora `.env` (conservando la futura `.env.example`), entornos, dependencias,
+Git ignora `.env` (conservando `.env.example`), entornos, dependencias,
 builds, `data/`, índices, `models/` y pesos conocidos. Si necesitas ubicar documentos
 externos dentro del checkout, usa `external-docs/`, `private-docs/` o `documents/`
 (ignorados); preferiblemente mantenlos fuera. No pongas documentos privados en
@@ -68,6 +120,5 @@ externos dentro del checkout, usa `external-docs/`, `private-docs/` o `documents
 No se puede inferir si un Markdown arbitrario contiene información privada: revisar
 siempre `git status` antes de preparar archivos.
 
-Todavía no hay configuración tipada ni `.env.example`; corresponden a 01.1.
 Las pruebas de consultas, embeddings reales y MCP quedan para sus etapas.
 No se crearon remotos ni se requiere publicar para ejecutar los esqueletos.

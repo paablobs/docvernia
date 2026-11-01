@@ -1,12 +1,18 @@
 # Progreso de Docvernia
 
-- Última tarea completada: 00.3
+- Última tarea completada: 01.1
 - Tarea en curso: ninguna
-- Próxima tarea: 01.1 — configuración tipada; no iniciada
-- Estado: listo — 00.3 completada y verificada, sin bloqueos
-- Último commit: commit que contiene este registro, asunto `chore: complete task 00.3 executable skeletons`; consultar `git log -1 --oneline`. Si hubo una interrupción antes del commit, inspeccionar el estado real antes de asumir que existe.
+- Próxima tarea: 01.2 — documentación ficticia; no iniciada
+- Estado: listo — 01.1 completada y verificada, sin bloqueos
+- Último commit: commit que contiene este registro, asunto `feat: complete task 01.1 typed local configuration`; consultar `git log -1 --oneline`. Si hubo una interrupción antes del commit, inspeccionar el estado real antes de asumir que existe.
 
 ## Estado para retomar
+
+Inicio de 01.1, 2026-11-01 UTC: leídos completos AGENTS, plan y progreso; HEAD `ff05e79`, árbol limpio, diffs vacíos, sin remotos. No hay tarea interrumpida. Intención: implementar Settings tipados, rutas relativas a la raíz del proyecto independientes del cwd, defaults/validación, `.env.example` y construcción explícita de clientes LlamaIndex exclusivamente locales, sin inferencia, descargas ni configuración global de LlamaIndex. Archivos previstos: backend/src/docvernia/config.py y adaptador local, tests, .env.example, README y continuidad. Verificación: defaults, dotenv y precedencia, cwd alternativo, configuración inválida, construcción local sin red ni credenciales externas, checks completos del proyecto. No implementar corpus, doctor, ingesta, generación ni endpoints de etapas posteriores. Siguiente acción: inspeccionar APIs instaladas, implementar y probar únicamente 01.1.
+
+Cierre de 01.1, 2026-11-01 UTC: implementados Settings, `.env.example` y factories locales; API valida solo Settings y README documenta defaults, límites y uso. Checks completos PASS (**76 tests**) desde raíz y /tmp; build wheel/sdist y sync locked/offline PASS. Rutas estables probadas desde raíz, backend y cwd temporal; código de wheel instalada temporalmente PASS con dependencias reutilizadas. `critic` read-only PASS sobre el diff de 9 archivos verificado SHA256 `7c05d7b757a7bed4336a62448030950971cfa174d9510e7ff2163b0ba92fc855`; consulta `architect` incorporada. Plan y progreso cerrados; registrar en commit local únicamente los 11 archivos propios. No hay inferencia, corpus ni endpoints nuevos. Siguiente acción: esperar autorización para 01.2 y reconciliar Git antes de empezar; detalles y limitaciones en sección 10.
+
+### Contexto histórico de 00.3
 
 Inicio de 00.3, 2026-11-01 UTC: leídos completos AGENTS, plan y progreso; `git status` limpio, ambos diffs vacíos, sin remotos; HEAD `d0d48b0` confirma 00.2 completada. No hay tarea interrumpida. Intención guardada antes de implementar: backend Python instalable con CLI/API mínimos, frontend React/TypeScript/Vite, manifests y lockfiles con las versiones elegidas en 00.2, exclusiones y comandos básicos. Verificación prevista: instalación/imports, pruebas smoke/lint backend, typecheck/lint/build frontend y arranques loopback. No implementar configuración tipada, corpus, diagnóstico Ollama, RAG ni endpoints funcionales de etapas posteriores. Archivos previstos: backend/, frontend/, scripts/check.sh, .gitignore, README.md y continuidad. Si el resolvedor contradice los metadatos previos, registrar el error y ajustar solo lo necesario.
 
@@ -196,15 +202,40 @@ Fuentes de soporte consultadas: https://docs.astral.sh/uv/concepts/build-backend
 
 **No ejecutadas / fuera de alcance:** inferencia Ollama, embeddings reales, GPU, indexación, búsqueda/respuestas, transporte MCP, integración UI/API y evaluación. No se descargaron pesos ni otro Python, no se creó `.env.example` ni configuración tipada. No se hizo auditoría de seguridad exhaustiva de dependencias; compatibilidad de otros sistemas/versiones no probada.
 
+### 10. Configuración tipada y cierre de 01.1
+
+**2026-11-01 UTC**, única tarea ejecutada tras reconciliar HEAD `ff05e79`, árbol limpio y diffs vacíos. Intención guardada antes de implementar. Archivos: `.env.example`, `README.md`, `backend/src/docvernia/config.py`, `backend/src/docvernia/local_models.py`, `backend/src/docvernia/api.py`, `backend/tests/conftest.py`, `backend/tests/test_config.py`, `backend/tests/test_local_models.py`, `backend/tests/test_skeleton.py`, plan y este progreso. Sin cambios de dependencias/locks, frontend, scripts ni AGENTS.
+
+**Decisiones implementadas:**
+
+- Settings Pydantic inmutables con defaults del plan, top-k 1–20, contexto 512–262144 y salida positiva menor que contexto, timeout HTTPX finito de 120 s (máximo 600), límites 200 archivos / 1048576 bytes por archivo / 20971520 bytes totales / pregunta de 2000 caracteres. La validación de límites está lista; su aplicación a ingesta/preguntas corresponde a sus etapas, no se simula aquí.
+- Raíz desde el módulo/checkout, independiente del cwd. `DOCVERNIA_ROOT` absoluto y existente en entorno para instalaciones fuera del checkout; `load_settings(root_dir=...)` prevalece. Dotenv solo en esa raíz; variables del proceso > dotenv > defaults, claves desconocidas en dotenv rechazadas. No crea dirs; admite corpus externo absoluto, normaliza symlinks y rechaza corpus/índice solapados o rutas que ya son archivos. Las defensas de lectura por archivo siguen reservadas a 02.1.
+- Endpoint HTTP(S) solo loopback numérico o localhost normalizado a 127.0.0.1, sin credenciales/path/query/fragmento. Identificadores Ollama explícitos; rechaza URL/cloud conocidos. No certifica aliases o configuración del servidor: se confía en el Ollama local del operador.
+- Factories retornan integraciones Ollama locales sin requests ni fallback ni cambios en `llama_index.core.Settings`. LLM con num_ctx/num_predict configurados, temperatura 0, thinking False; embeddings batch 1 sin dimensión prefijada. Ambos keep_alive=0 y clientes sync/async con timeout, trust_env=False y follow_redirects=False. Auth HTTPX público elimina Authorization antes de enviar: evita transmitir la API key que el SDK Ollama hereda del entorno, sin mutar os.environ ni acceder a privados del SDK en producción.
+- Riesgos documentados: el SDK puede conservar la clave heredada internamente, no registrar sus headers; timeout por fase/inactividad no es deadline total; `metadata.num_output` del adaptador no refleja num_predict, usar Settings en el futuro presupuesto de contexto. API carga solo Settings al crear la app, sin clientes/modelos ni endpoints nuevos.
+- Consulta `architect` read-only recomendó Auth público sobre limpiar atributos privados del SDK; incorporada. APIs verificadas contra las versiones instaladas y fijadas, no copiadas de memoria. `critic` read-only **PASS**, sin defectos accionables; no ejecutó tests ni Git. Diff revisado coincide byte a byte con el staged de implementación antes de añadir el cierre documental.
+
+**Verificación real:**
+
+- `./scripts/check.sh`: **PASS**, Ruff y formato (10 archivos), **76 tests**, ESLint sin warnings, typecheck y build. Repetido desde `/tmp` por ruta absoluta: **PASS**. Pruebas sin red con sockets bloqueados y MockTransport verifican defaults, inmutabilidad, dotenv/precedencia, cwd alternativo, rutas externas/solapadas, config inválida y arranque inválido, ausencia de claves requeridas, parámetros locales, estado global sin cambios, construcción sin peticiones y eliminación de credenciales/redirects en sync y async. Se probaron valores ficticios host/proxy/cert/API keys maliciosos sin contactar servicios.
+- Subprocess con el Python del proyecto: `load_settings()` desde raíz, `backend/` y cwd temporal: **PASS**, mismas rutas absolutas. CLI `python -m docvernia --help` y `--version`: **PASS**; sigue ofreciendo solo api, sin adelantar doctor.
+- `UV_PYTHON_DOWNLOADS=never uv build --project backend --out-dir backend/dist`: **PASS**, wheel y sdist. `UV_PYTHON_DOWNLOADS=never uv sync --locked --offline --project backend`: **PASS**, 139 paquetes resueltos / 137 comprobados.
+- Wheel instalada en venv temporal con `uv pip install --offline --no-deps`, reutilizando explícitamente dependencias del venv del proyecto mediante PYTHONPATH y priorizando/verificando el archivo de módulo instalado: **PASS** al resolver rutas desde cwd temporal con DOCVERNIA_ROOT; sin override falla con mensaje explícito en vez de usar cwd/site-packages como raíz. **No es una instalación limpia de todas las dependencias.** El intento previo de resolverlas todas en un venv vacío/offline falló: `Because chromadb==1.5.9 needs to be downloaded from a registry`; no se habilitó red ni alteraron pins para ocultarlo. No impide el cierre del criterio de configuración, ya probado con el entorno instalado; la reproducción limpia completa sigue sin validarse en esta tarea.
+- Primer ensayo de pytest desde raíz omitió `-c backend/pyproject.toml`, produjo warning asyncio y 5 errores de fixture: `No module named 'ollama._client.httpx'; 'ollama._client' is not a package`. `ollama._client` exportado oculta el módulo para el resolver de monkeypatch. Se corrigió el fixture para usar el objeto módulo HTTPX, manteniendo transporte/criterios; el script oficial usa la configuración pytest correcta. Resultado final 76 PASS sin ese warning/error.
+- `git diff --check` y `git diff --cached --check`: **PASS**; `.env` sigue ignorado y `.env.example` versionable. Sin archivos .env reales ni carpetas corpus/índice creados en el checkout (los fixtures se crean solo en temporales). Fuentes preparadas por rutas explícitas; Git con identidad existente. Solo 01.1 se marca en el plan; 01.2 sigue pendiente.
+
+**No ejecutado:** requests reales a Ollama, inferencia, embeddings/dimensión, GPU, corpus/ingesta, MCP ni nuevo smoke visual (frontend intacto). No se descargaron paquetes/modelos ni se reinstalaron herramientas en 01.1; los builds y el test wheel usaron lo disponible localmente. No se afirma que RAG funcione todavía.
+
 ## Decisiones y bloqueos
 
-**Sin bloqueos para 00.3.** Backend instalable/importable, React iniciado y montado, build y checks correctos; las dependencias transitivas se resolvieron y quedaron bloqueadas. La aplicación sigue siendo un esqueleto: que sus imports pasen no demuestra todavía funcionamiento de RAG ni MCP. Próximo ID: **01.1**, pendiente de autorización.
+**Sin bloqueos para 01.1.** Criterios de configuración cumplidos; instalación de todas las dependencias en venv vacío/offline no validada por caché incompleta, registrada arriba y no requerida para este ID. Aplicación aún sin corpus, consultas ni MCP. Próximo ID: **01.2**, no iniciado y pendiente de autorización.
 
-No se reinstalaron Python, Node, npm, Ollama ni modelos. No se modificaron drivers, configuración global, perfiles de shell ni servicio Ollama. Las descargas de esta tarea fueron paquetes de desarrollo/aplicación en los entornos del proyecto, no modelos ni datos del usuario. No se crearon remotos ni se hizo push. **01.1 no iniciada.**
+No se modificaron Ollama, modelos, drivers, configuración global ni perfiles del usuario. No se crearon remotos ni se hizo push.
 
 ## Registro
 
 - 2026-11-01 — 00.1 completada, commit `05602af`: espacio de trabajo, plan y continuidad guardados; Git inicializado e inspeccionado, sin remotos. La comparación del plan contra el original verificó que el único cambio era marcar 00.1; tres archivos guardados; árbol limpio tras el commit.
 - 2026-11-01 — 00.2 iniciada con intención guardada antes de comprobar el entorno. Preflight y selección documental realizados; **no completada por uv ausente**. Herramientas, endpoints, modelos, digests, restricciones y fuentes documentados arriba. Cambios limitados al plan y a PROGRESS.md. En ese punto se detuvo sin iniciar 00.3; quedó guardado en `7b550f1` para retomar 00.2.
 - 2026-11-01 — 00.2 reanudada por autorización explícita para instalar uv. Intención guardada antes de instalar; uv y uvx 0.13.6 instalados en ámbito del usuario, versiones y Python existente comprobados, resto del preflight reconciliado. Bloqueo resuelto y 00.2 completada; cambios limitados al plan y a PROGRESS.md. Se detuvo sin iniciar 00.3; commit `d0d48b0`.
-- 2026-11-01 — 00.3 iniciada tras reconciliar el estado y guardar intención. Esqueletos backend/frontend, locks, ignore, scripts y README mínimo creados; imports/13 tests/lint/typecheck/build y smoke React real PASS. Plan y progreso actualizados; commit local de esta tarea identificado por asunto arriba. Se detiene sin iniciar 01.1; siguiente ID: **01.1**; sin bloqueos.
+- 2026-11-01 — 00.3 iniciada tras reconciliar el estado y guardar intención. Esqueletos backend/frontend, locks, ignore, scripts y README mínimo creados; imports/13 tests/lint/typecheck/build y smoke React real PASS. Plan y progreso actualizados; commit `ff05e79`. Se detuvo sin iniciar 01.1, sin bloqueos.
+- 2026-11-01 — 01.1 iniciada con intención guardada tras reconciliar `ff05e79`. Settings, rutas/defaults/validación, .env.example y adaptadores locales explícitos implementados; 76 tests y checks/build PASS. Consulta arquitectónica y revisión independiente completadas. Plan/progreso cerrados, commit local identificado por asunto arriba. Se detiene sin iniciar 01.2; próximo ID **01.2**, sin bloqueos.

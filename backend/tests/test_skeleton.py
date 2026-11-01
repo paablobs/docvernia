@@ -3,6 +3,7 @@
 import importlib
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,6 +11,7 @@ from fastapi.testclient import TestClient
 from docvernia import __version__
 from docvernia.api import create_app
 from docvernia.cli import main
+from docvernia.config import Settings
 
 
 @pytest.mark.parametrize(
@@ -30,7 +32,8 @@ def test_dependencies_import(module: str) -> None:
     importlib.import_module(module)
 
 
-def test_app_is_only_a_skeleton() -> None:
+def test_app_is_only_a_skeleton(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("docvernia.api.load_settings", lambda: Settings(root_dir=tmp_path))
     with TestClient(create_app()) as client:
         response = client.get("/openapi.json")
         assert response.status_code == 200

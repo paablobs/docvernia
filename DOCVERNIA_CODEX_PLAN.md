@@ -149,7 +149,8 @@ Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea ante
 
 ### Etapa 01 — Configuración y corpus de ejemplo
 
-- [ ] **01.1 — Configuración tipada.** Implementar rutas, defaults, validación, .env.example y parámetros locales explícitos de LlamaIndex. Cierre: pruebas de rutas desde distinto cwd, configuración inválida y ausencia de credenciales externas.
+- [x] **01.1 — Configuración tipada.** Implementar rutas, defaults, validación, .env.example y parámetros locales explícitos de LlamaIndex. Cierre: pruebas de rutas desde distinto cwd, configuración inválida y ausencia de credenciales externas.
+  - 2026-11-01: Settings inmutables, rutas independientes del cwd, dotenv/defaults/límites, `.env.example` y factories Ollama explícitas guardados y documentados. 76 tests y checks completos PASS; rutas desde raíz/backend/cwd temporal y código wheel verificados, sin inferencia ni credenciales externas requeridas. Política HTTP local sync/async probada sin red; revisión independiente PASS. Detalles y limitaciones en `PROGRESS.md`, sección 10. 01.2 no iniciada.
 - [ ] **01.2 — Crear documentación ficticia.** Incluir 8–12 Markdown coherentes de un proyecto inventado: instalación, configuración, API, arquitectura, errores y límites. Incluir bloques de código y contenido español/inglés. Cierre: corpus público sin secretos; preguntas demo respondibles y temas deliberadamente ausentes.
 - [ ] **01.3 — Diagnóstico Ollama.** Crear comando `doctor` que compruebe conectividad y disponibilidad de ambos modelos sin generar respuestas ni descargarlos. Cierre: éxito local real y errores simulados de servidor/modelo ausente.
 
