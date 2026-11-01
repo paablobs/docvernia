@@ -1,8 +1,8 @@
 # Docvernia
 
 Asistente local de documentación Markdown, **en construcción**. Estado actual:
-configuración local tipada y corpus ficticio (01.2), con esqueletos ejecutables,
-sin indexación, consultas RAG ni herramientas MCP.
+configuración local tipada, corpus ficticio y diagnóstico Ollama (01.3), con
+esqueletos ejecutables, sin indexación, consultas RAG ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -55,9 +55,44 @@ desde otro directorio. Los servidores no se inician al importar el paquete.
 ### Contrato de comandos reservado por el plan
 
 Los nombres finales quedan fijados: `doctor`, `index`, `search`, `ask`, `api` y
-`mcp`, bajo `uv run --project backend docvernia ...`. **Solo `api` está disponible
-actualmente**, además de `--help` y `--version`. Los demás se incorporarán cuando
+`mcp`, bajo `uv run --project backend docvernia ...`. **Solo `api` y `doctor` están
+disponibles actualmente**, además de `--help` y `--version`. Los demás se incorporarán cuando
 se ejecuten sus tareas; no hay comandos simulados que declaren éxito.
+
+## Diagnóstico Ollama (01.3)
+
+```bash
+uv run --locked --project backend docvernia doctor
+```
+
+Carga la configuración local y consulta únicamente `GET /api/version` y
+`GET /api/tags` al endpoint loopback configurado. Comprueba los nombres de ambos
+modelos declarados disponibles por Ollama; un nombre sin tag equivale solo a
+`:latest`, no a otros tags ni namespaces. Rechaza modelos seleccionados con
+`remote_host` o `remote_model` no vacíos, incluso en entradas duplicadas. Ignora
+modelos remotos ajenos a la selección. No consulta ni contacta ningún upstream.
+
+No genera respuestas/vectores, carga modelos ni descarga pesos. Disponibilidad
+en la lista **no** demuestra inferencia correcta, capacidades, dimensión de
+embedding, residencia en memoria, uso de GPU ni calidad RAG. La ausencia de campos
+remotos tampoco certifica la configuración interna de un servidor arbitrario.
+El cliente directo HTTPX no usa el SDK Ollama, claves, netrc o proxies del entorno;
+no sigue redirecciones y usa `OLLAMA_TIMEOUT_SECONDS` por operación/inactividad
+HTTPX, no como deadline total de los dos GET. La versión se escapa al imprimir.
+
+- **Salida 0**, stdout: versión y ambos nombres disponibles.
+- **Salida 1**, stderr: `OLLAMA_UNREACHABLE` (comprobar servicio/URL),
+  `OLLAMA_TIMEOUT` (servicio/timeout), `OLLAMA_HTTP_ERROR` (puerto/respuesta HTTP),
+  `OLLAMA_INVALID_RESPONSE` (JSON/estructura no esperados), `MODEL_MISSING`
+  (revisar nombres y `ollama list`) o `MODEL_REMOTE` (usar modelos locales).
+  Los mensajes no imprimen cuerpos, upstreams, excepciones crudas ni secretos.
+- **Salida 2**, stderr: `CONFIG_INVALID`; revisar `.env` y variables, antes de
+  contactar Ollama. El comando no instala, arranca ni modifica servicios; no hace
+  `pull` automático ni cambia modelos para ocultar un fallo.
+
+Las pruebas de doctor usan transportes HTTPX simulados y red bloqueada; el éxito
+con Ollama real se registra aparte en `PROGRESS.md`. Un fallo simulado no detiene
+ni modifica el servidor real.
 
 ## Configuración local (01.1)
 

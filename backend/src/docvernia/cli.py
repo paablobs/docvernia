@@ -1,6 +1,8 @@
 """Entrada de consola mínima; los comandos de RAG se añadirán en sus tareas."""
 
 import argparse
+import json
+import sys
 from collections.abc import Sequence
 
 from docvernia import __version__
@@ -15,7 +17,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("api", help="Iniciar el esqueleto HTTP en 127.0.0.1:8000")
+    commands.add_parser("doctor", help="Comprobar Ollama y modelos sin cargarlos ni descargarlos")
     args = parser.parse_args(argv)
+
+    if args.command == "doctor":
+        from docvernia.config import load_settings
+        from docvernia.doctor import DoctorError, check_ollama
+
+        try:
+            settings = load_settings()
+        except (ValueError, OSError):
+            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            return 2
+        try:
+            report = check_ollama(settings)
+        except DoctorError as error:
+            print(f"{error.code}: {error}", file=sys.stderr)
+            return 1
+        # La versión viene del servidor: escapar controles antes de imprimir.
+        print(f"Ollama accesible, versión {json.dumps(report.version, ensure_ascii=True)}")
+        print(f"LLM disponible: {report.llm_model}")
+        print(f"Embeddings disponible: {report.embed_model}")
+        print("OK: solo metadatos; sin carga, generación, embeddings ni descargas.")
+        print("No verifica inferencia, capacidades, residencia en memoria ni GPU.")
+        return 0
 
     if args.command == "api":
         import uvicorn
