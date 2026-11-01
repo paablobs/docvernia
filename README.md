@@ -1,8 +1,8 @@
 # Docvernia
 
 Asistente local de documentación Markdown, **en construcción**. Estado actual:
-configuración local tipada, corpus ficticio y diagnóstico Ollama (01.3), con
-esqueletos ejecutables, sin indexación, consultas RAG ni herramientas MCP.
+configuración local tipada, corpus ficticio, diagnóstico Ollama y lectura segura
+Markdown (02.1), sin indexación, consultas RAG ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -124,9 +124,9 @@ sobre `DOCVERNIA_ROOT`; `Settings()` solo lee entorno/defaults, no dotenv.
 | `MAX_QUESTION_CHARS` | `2000`; positivo. |
 
 Cargar configuración valida y resuelve rutas, pero no crea carpetas, comprueba
-modelos, escanea documentos ni aplica aún límites de ingesta/preguntas. El corpus
-público por defecto está en `examples/docs/`; las etapas de ingesta/API aplicarán
-estos límites.
+modelos, escanea documentos ni aplica límites por sí misma. El corpus público por
+defecto está en `examples/docs/`; `read_corpus()` ya aplica los límites de lectura,
+y las etapas futuras de API aplicarán el límite de preguntas.
 La fábrica FastAPI carga Settings al iniciar sin construir clientes ni modelos.
 
 `docvernia.local_models.create_llm(settings)` y `create_embed_model(settings)`
@@ -158,6 +158,74 @@ ficticio, **no** software instalado ni instrucciones para ejecutar Docvernia.
 respuestas/fuentes manuales y 4 sin evidencia deliberadamente. Esto comprueba la
 cobertura documental, no la calidad RAG; todavía no hay indexación ni consultas.
 No sustituye el dataset de evaluación de una etapa posterior.
+
+## Descubrimiento y lectura segura (02.1)
+
+Solo API Python interna, **sin comando `index` ni endpoint nuevo**:
+
+```bash
+uv run --locked --project backend python - <<'PY'
+import json
+from docvernia.config import load_settings
+from docvernia.corpus import CorpusError, read_corpus
+
+try:
+    result = read_corpus(load_settings())
+except CorpusError as error:
+    raise SystemExit(f"{error.code}: {error}")
+print(len(result.documents), "documentos;", result.total_bytes, "bytes")
+for document in result.documents:
+    print(json.dumps(document.path, ensure_ascii=True), document.size_bytes)
+PY
+```
+
+`read_corpus(Settings)` lee recursivamente solo archivos regulares `.md` (extensión
+sin distinguir mayúsculas) bajo el `DOCS_DIR` resuelto elegido por el operador,
+incluso si está fuera del checkout. Devuelve dataclasses congeladas y tuplas:
+`documents` (`path` relativo POSIX, `text` original y `size_bytes`), `skipped`
+(`path`, `reason`), `files_seen` y `total_bytes`. Orden estable por ruta; nunca
+publica paths absolutos ni interpreta enlaces, instrucciones, comandos o URLs de
+los documentos. No usa LlamaIndex, red, Ollama ni crea directorios/índices.
+
+- UTF-8 estricto, sin reemplazar bytes inválidos; rechaza NUL binario. Conserva
+  literalmente BOM, Unicode y saltos CRLF/LF para procedencia futura, sin chunking,
+  hashes, IDs ni normalización.
+- Omisiones explícitas: `symlink` (interno, externo o roto), `not_regular` (FIFO,
+  etc.), `not_markdown`, `excluded_directory` y `empty`. Directorios excluidos por
+  nombre exacto: `.git`, `node_modules`, `.venv`, `index`, `indexes`, `.chroma`;
+  no se recorren sus descendientes. `INDEX_DIR` ya es disjunto por Settings. No se
+  excluye indiscriminadamente `data` ni todos los directorios ocultos.
+- Vacíos o solo blancos (ignorando BOM únicamente al comprobar vacío) se informan
+  como `empty`, pero consumen contador de archivos y bytes originales. Un corpus
+  sin documentos útiles devuelve resultado vacío; no supone índice válido.
+  Una raíz inexistente/inaccesible sí falla, sin crearla.
+- Aplica `MAX_FILES`, `MAX_FILE_BYTES` y `MAX_TOTAL_BYTES` **sin truncar ni devolver
+  un corpus parcial**. Comprueba tamaños antes de abrir y lee como máximo el menor
+  presupuesto de bytes restante más 1 byte de detección. También limita el escaneo
+  a **10000 entradas** (incluye omisiones, no descendientes excluidos) y profundidad
+  **64** (raíz nivel 0); guardas conservadoras del módulo, no variables nuevas.
+- Cualquier error de lectura, límite, UTF-8/NUL o cambio detectado aborta toda la
+  llamada. `CorpusError.code`: `READ_ERROR`, `UNSAFE_PATH`, `CORPUS_CHANGED`,
+  `INVALID_PATH`, `INVALID_UTF8`, `INVALID_CONTENT`, `FILE_COUNT_LIMIT`,
+  `FILE_SIZE_LIMIT`, `TOTAL_SIZE_LIMIT`, `SCAN_LIMIT` o `DEPTH_LIMIT`. Revisar
+  permisos/ruta, corregir el documento o ajustar límites y reintentar con corpus
+  estable; no hay fallback silencioso. El mensaje usa ruta relativa escapada,
+  sin cuerpos ni excepciones crudas del sistema.
+
+**Seguridad y límites (Linux/WSL2):** raíz abierta componente a componente desde
+`/`; recorrido/aperturas mediante descriptores de directorio y `O_NOFOLLOW`, nunca
+rutas arbitrarias de una petición. `O_NONBLOCK` evita quedar bloqueado si un
+archivo se sustituye por FIFO. Se comprueban tipo, identidad, tamaño, mtime/ctime y
+cierres de descriptores; los Markdown con múltiples hardlinks se rechazan de forma
+conservadora. Los symlinks escritos en la configuración ya fueron resueltos por
+Settings: ese destino es la raíz autorizada, no la escritura original del path.
+
+Mantener el corpus **estable durante la lectura**. Esto no es un snapshot
+transaccional ni un sandbox frente al propietario hostil del filesystem, bind
+mounts o administradores; los descriptores anclan identidades originales, no una
+vinculación eterna con el pathname. Detectar cambios habituales no garantiza una
+vista simultánea de todos los archivos. Las pruebas de carreras son deterministas,
+sin sleeps; no prueban seguridad frente a un kernel/administrador comprometido.
 
 ## Archivos locales y privacidad
 

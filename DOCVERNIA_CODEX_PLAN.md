@@ -158,7 +158,8 @@ Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea ante
 
 ### Etapa 02 — Ingesta segura
 
-- [ ] **02.1 — Descubrimiento y lectura.** Implementar escaneo, límites, filtros, UTF-8 y defensa frente a symlinks/path traversal. Cierre: pruebas con archivos válidos, vacíos, inválidos, sobredimensionados y escapes.
+- [x] **02.1 — Descubrimiento y lectura.** Implementar escaneo, límites, filtros, UTF-8 y defensa frente a symlinks/path traversal. Cierre: pruebas con archivos válidos, vacíos, inválidos, sobredimensionados y escapes.
+  - 2026-11-01: API Python `read_corpus` con lectura UTF-8 literal, filtros, límites sin truncamiento, omisiones explícitas y aperturas ancladas en descriptores sin symlinks/escapes. 63 pruebas nuevas y suite completa/200 tests, lint/typecheck/build/wheel/sdist PASS; corpus público exacto (10 documentos/22543 bytes) desde 3 cwd, revisión independiente PASS. README y `PROGRESS.md` sección 13 documentan decisiones, carrera corregida y límites. Sin CLI index ni avance a 02.2.
 - [ ] **02.2 — Chunking con procedencia.** Implementar secciones, chunks, overlap, hashes e IDs estables. Cierre: fixtures con encabezados repetidos, código, Unicode y líneas verificables contra el archivo original.
 - [ ] **02.3 — Embeddings locales.** Conectar embeddinggemma mediante integración explícita, con timeout y validación de dimensión. Cierre: pruebas unitarias sin red y un embedding real local; no fijar dimensión sin medirla.
 
