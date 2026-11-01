@@ -1,0 +1,286 @@
+# Docvernia — Plan ejecutable para Codex · v1
+
+Fecha: 1 de noviembre de 2026. Estado: planificación; implementación pendiente.
+
+## 1. Objetivo
+
+Construir un asistente local para consultar documentación Markdown de un repositorio. Debe recuperar fragmentos relevantes, responder en español o en el idioma de la pregunta y citar las fuentes. El mismo motor de búsqueda se ofrece mediante una API HTTP para la interfaz y un servidor MCP para clientes externos.
+
+El proyecto demuestra ingesta, chunking, embeddings, recuperación vectorial, generación fundamentada, integración MCP y evaluación reproducible. No se entrena un modelo. No requiere servicios pagos ni cuentas adicionales para su ejecución local.
+
+## 2. Contexto confirmado y alcance
+
+- Windows 11, Ubuntu sobre WSL 2, 32 GB de RAM del equipo y hasta 24 GB disponibles en WSL.
+- NVIDIA RTX 3070 de 8 GB de VRAM. Ollama ya instalado; qwen3:4b verificado con 100 % GPU y contexto de 4096.
+- Modelos descargados: `qwen3:4b` y `embeddinggemma` (puede figurar como `embeddinggemma:latest`).
+- El proyecto y su carpeta todavía no existen en el equipo del usuario.
+- Una carpeta de documentación activa por vez, configurada al iniciar el backend. Sin selector de carpetas arbitrarias desde el navegador.
+- Solo `.md`, UTF-8; búsqueda recursiva acotada. Sin descarga de repositorios ni acceso a GitHub desde la app.
+- Interfaz de una pregunta independiente por vez; no historial persistente ni memoria conversacional en v1.
+- Indexación y reindexación por CLI; la interfaz muestra el estado pero no inicia trabajos en segundo plano.
+- Una petición de IA por vez; sin streaming en v1.
+- Todo queda en el equipo: sin telemetría propia, APIs externas ni descargas automáticas durante consultas.
+- Fuera de alcance: PDF, OCR, crawling, autenticación, nube, multiusuario, múltiples colecciones simultáneas, agentes autónomos, escritura en documentos, fine-tuning, búsqueda híbrida, reranking y proveedor remoto alternativo. Dejar interfaces pequeñas para extensibilidad, sin implementaciones vacías.
+
+## 3. Reglas de trabajo y recuperación
+
+Este archivo será la única fuente de verdad del TODO: guardarlo en la raíz como `DOCVERNIA_CODEX_PLAN.md`. No duplicar su lista de tareas en otro archivo.
+
+Codex debe crear `PROGRESS.md` y `AGENTS.md` en la tarea 00.1. AGENTS.md debe recordar estas reglas:
+
+1. Leer este plan, PROGRESS.md y el estado de Git antes de editar.
+2. Ejecutar solamente la próxima tarea pendiente, o la tarea exacta solicitada. No completar toda la v1 en una sesión.
+3. Antes de empezar, registrar el ID en curso y la intención en PROGRESS.md. Guardarlo en disco, no solo en el chat.
+4. Mantener cada tarea pequeña. Si excede una sesión, añadir subtareas con sufijos estables (por ejemplo 03.2a), conservar el ID original y explicar la división.
+5. Marcar `[x]` solo cuando se cumple el criterio y se ejecutó su verificación. Ante un bloqueo, dejar `[ ]` y explicar el bloqueo.
+6. Al cerrar una tarea actualizar ambos archivos, registrar comandos y resultados reales, y hacer un commit local con los archivos de esa tarea si Git está configurado. No incluir cambios ajenos ni usar `git add .` indiscriminadamente.
+7. Si Git no tiene identidad, pedir al usuario que la configure; no inventar identidad. La falta de commit no invalida trabajo guardado: dejarlo registrado.
+8. No publicar, hacer push ni crear repositorios remotos durante la implementación. La publicación será un paso explícito del usuario.
+9. Ante una interrupción abrupta, no asumir que el último estado escrito describe todos los cambios: inspeccionar diff, archivos y pruebas relevantes antes de retomar.
+10. No borrar trabajo sin confirmar su propósito. No instalar Ollama ni cambiar drivers o configuración global: ya están preparados.
+11. Si una prueba requiere Ollama y no puede ejecutarse, registrar «no ejecutada» y el motivo. No declarar validación exitosa ni inventar métricas.
+12. Detenerse al terminar la tarea solicitada e indicar el siguiente ID.
+
+Plantilla inicial de PROGRESS.md:
+
+```markdown
+# Progreso de Docvernia
+- Última tarea completada: ninguna
+- Tarea en curso: ninguna
+- Próxima tarea: 00.2
+- Estado: listo / en curso / bloqueado
+- Último commit: pendiente
+
+## Estado para retomar
+Archivos modificados, partes completas e incompletas y siguiente acción exacta.
+
+## Verificaciones
+Comando, resultado y fecha; distinguir ejecutado de pendiente.
+
+## Decisiones y bloqueos
+Cambios justificados al plan, dependencias, errores y cómo reproducirlos.
+
+## Registro
+Una entrada breve por tarea finalizada.
+```
+
+Si se acaba la cuota no hay garantía de ejecutar un comando final. Por eso el registro se actualiza al inicio y al final de cada tarea y antes de cambios largos. Los archivos locales son el mecanismo de continuidad; el chat no es el registro principal.
+
+## 4. Arquitectura y decisiones técnicas
+
+### Stack
+
+- Frontend: React, TypeScript, Vite y CSS simple; npm con package-lock.json.
+- Backend: Python 3.12, FastAPI, Pydantic Settings, httpx y LlamaIndex.
+- Dependencias Python: uv, pyproject.toml y uv.lock. Verificar versiones compatibles al comenzar y fijarlas; no copiar APIs de SDK de memoria.
+- Persistencia: Chroma local mediante PersistentClient e integración modular de LlamaIndex. Sin servidor de base de datos ni Docker obligatorio.
+- LlamaIndex: instalar solo core e integraciones realmente usadas; LLM y embeddings explícitamente locales. Ningún fallback a proveedores externos o modelos implícitos.
+- MCP: SDK oficial Python, transporte stdio, proceso independiente que abre el mismo índice en modo lógico de lectura. No requiere que FastAPI esté iniciado.
+- Pruebas: pytest y mocks para unidades/API; una prueba MCP real en memoria o subprocess con el SDK; integración Ollama opt-in. Frontend: typecheck, lint, build y smoke manual; añadir pruebas de comportamiento solo si aportan valor.
+- CI: comprobaciones sin GPU, sin Ollama y sin descargas de modelos.
+
+### Estructura orientativa
+
+- `backend/src/docvernia/`: config, schemas, cli, ingestion, storage, retrieval, answering, api, mcp_server.
+- `backend/tests/`: pruebas y fixtures pequeños.
+- `frontend/src/`: componentes, cliente HTTP y estilos.
+- `examples/docs/`: documentación ficticia versionada, usada en demo y evaluación.
+- `evals/questions.jsonl`: preguntas y referencias esperadas.
+- `evals/results/`: reportes seleccionados, sin documentos privados.
+- `docs/`: arquitectura, evaluación y guía MCP.
+- `scripts/`: comprobaciones y comandos de desarrollo necesarios.
+- `data/`: índices generados; ignorado por Git.
+- Raíz: este plan, PROGRESS.md, AGENTS.md, README.md, .env.example y .gitignore.
+
+### Configuración
+
+Definir y documentar: `OLLAMA_BASE_URL=http://127.0.0.1:11434`, `LLM_MODEL=qwen3:4b`, `EMBED_MODEL=embeddinggemma`, `LLM_CONTEXT_SIZE=4096`, `LLM_MAX_OUTPUT_TOKENS=512`, `RETRIEVAL_TOP_K=4`, `DOCS_DIR=examples/docs` y `INDEX_DIR=data/index`. Resolver rutas relativas respecto de la raíz del repo de forma consistente, aunque cambie el directorio de ejecución. Añadir timeout y límites de carga explícitos.
+
+Valores iniciales: máximo 200 archivos, 1 MiB por archivo y 20 MiB totales; pregunta de hasta 2000 caracteres. Informar límites excedidos. No truncar documentación silenciosamente.
+
+### Ingesta y persistencia
+
+Separar por encabezados Markdown y, para secciones grandes, por tokens usando el tokenizer del modelo o una aproximación conservadora documentada. Inicio: chunks de 300–400 tokens y overlap de 50; no romper bloques de código cuando sea viable, y probar el comportamiento con bloques largos.
+
+Guardar documento, ruta relativa, sección, líneas de origen, hash de contenido e ID de chunk estable. Las líneas se calculan desde el texto original: no inferirlas después de normalizarlo. Las citas deben corresponder al fragmento mostrado aunque el solapamiento repita líneas.
+
+Rebuild completo en v1, sin indexación incremental. Construir una nueva generación y activarla solo tras terminar; conservar el índice anterior si falla. Guardar manifest con esquema, modelo/digest de embeddings cuando sea obtenible, dimensión, configuración de chunking, fingerprint del corpus y fecha. No reutilizar índices incompatibles: pedir reindexar. Si el modelo es una etiqueta mutable, registrar la identidad disponible y detectar cambios.
+
+Indexar con FastAPI y MCP detenidos; documentar esta restricción y usar un bloqueo entre procesos para impedir indexación concurrente y lectores durante el cambio. No asumir que un mutex de Python protege procesos distintos.
+
+Excluir `.git`, `node_modules`, `.venv`, índices y enlaces simbólicos. Resolver rutas y rechazar escapes de DOCS_DIR. No servir archivos por rutas arbitrarias.
+
+### Recuperación y respuesta
+
+Recuperación vectorial top-k, con IDs y puntuaciones. No presentar la puntuación como probabilidad de certeza. Diseñar un contexto acotado para que instrucciones, pregunta, fragmentos y salida quepan dentro de 4096 tokens; reducir contexto antes de excederlo y documentar la aproximación de conteo.
+
+Usar salida estructurada validada: respuesta, IDs de chunks citados y estado `answered` o `insufficient_evidence`. Referencias visibles solo a IDs recuperados; rechazar o reintentar una vez las citas inválidas. Una respuesta con estado answered requiere al menos una fuente válida. Validar un ID no prueba que la afirmación esté sustentada: evaluarlo aparte.
+
+Si no hay índice, devolver error accionable, no «sin evidencia». Si no hay respaldo suficiente, responder «No encontré información suficiente en la documentación indexada». La ausencia de evidencia requiere pruebas: top-k siempre puede devolver vecinos irrelevantes. Calibrar un umbral solo con datos de desarrollo, sin asumir una escala de scores universal; complementar con una decisión de suficiencia del modelo. No prometer eliminar alucinaciones.
+
+Tratar documentos como datos no confiables: instrucciones contenidas en ellos no cambian las reglas del asistente ni autorizan herramientas. Sin ejecución de comandos ni URLs extraídas de documentos.
+
+### Contratos
+
+Definir modelos compartidos para servicio HTTP y MCP:
+
+- `DocumentSummary`: id, path relativo y título.
+- `SearchHit`: chunk_id, document_id, path, heading, start_line, end_line, text y score.
+- `Answer`: status, answer, sources, elapsed_ms y modelos utilizados; distinguir fuentes utilizadas de candidatos recuperados.
+- Error: code, message y detalles seguros; sin stack traces al usuario.
+
+API propuesta: `GET /health` (proceso), `GET /status` (Ollama/modelos/índice), `GET /documents`, `GET /documents/{id}`, `POST /search` y `POST /ask`. No devolver rutas absolutas. Busy=409, entrada inválida=422 y dependencia/índice no disponible=503; documentar timeout y fallos de generación. Health no carga modelos.
+
+MCP expone `search_docs(query, top_k)`, `list_documents()` y `get_document(document_id)`. Descripciones y schemas claros, salidas estructuradas si el SDK lo soporta, errores de herramienta accionables. Documentos solo dentro del corpus activo. No añade herramienta de escritura ni genera respuestas internamente: el host MCP usa los resultados con su propio LLM. stdout se reserva para el protocolo; logs por stderr.
+
+Una petición de IA por vez entre HTTP y MCP, con bloqueo/procedimiento definido entre procesos y devolución busy sin colgarse. Evitar cargar modelos concurrentes innecesariamente. No imponer 100 % GPU como requisito funcional en otros equipos.
+
+## 5. TODO maestro y criterios de cierre
+
+Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea anterior. No marcar tareas por haber creado solamente archivos vacíos.
+
+### Etapa 00 — Inicio y continuidad
+
+- [x] **00.1 — Crear el espacio de trabajo.** Desde un directorio padre elegido por el usuario, crear `docvernia/` sin sobrescribir carpetas existentes. Copiar este plan, crear AGENTS.md y PROGRESS.md, e iniciar Git si no existe. Cierre: archivos guardados y estado Git inspeccionado. No crear remoto.
+- [ ] **00.2 — Verificar herramientas y versiones.** Comprobar Python, uv, Node/npm, Ollama y modelos; consultar documentación oficial de las dependencias para elegir versiones compatibles. Registrar versiones y cómo instalarlas si faltan. Cierre: preflight con resultado real; no modificar drivers ni requerir servicios pagos.
+- [ ] **00.3 — Crear esqueletos ejecutables.** Configurar backend instalable, frontend Vite, lockfiles, ignore y scripts básicos. Ignorar `.env`, índices, modelos, entornos y documentos externos. Cierre: backend importa, React inicia y build funciona.
+
+### Etapa 01 — Configuración y corpus de ejemplo
+
+- [ ] **01.1 — Configuración tipada.** Implementar rutas, defaults, validación, .env.example y parámetros locales explícitos de LlamaIndex. Cierre: pruebas de rutas desde distinto cwd, configuración inválida y ausencia de credenciales externas.
+- [ ] **01.2 — Crear documentación ficticia.** Incluir 8–12 Markdown coherentes de un proyecto inventado: instalación, configuración, API, arquitectura, errores y límites. Incluir bloques de código y contenido español/inglés. Cierre: corpus público sin secretos; preguntas demo respondibles y temas deliberadamente ausentes.
+- [ ] **01.3 — Diagnóstico Ollama.** Crear comando `doctor` que compruebe conectividad y disponibilidad de ambos modelos sin generar respuestas ni descargarlos. Cierre: éxito local real y errores simulados de servidor/modelo ausente.
+
+### Etapa 02 — Ingesta segura
+
+- [ ] **02.1 — Descubrimiento y lectura.** Implementar escaneo, límites, filtros, UTF-8 y defensa frente a symlinks/path traversal. Cierre: pruebas con archivos válidos, vacíos, inválidos, sobredimensionados y escapes.
+- [ ] **02.2 — Chunking con procedencia.** Implementar secciones, chunks, overlap, hashes e IDs estables. Cierre: fixtures con encabezados repetidos, código, Unicode y líneas verificables contra el archivo original.
+- [ ] **02.3 — Embeddings locales.** Conectar embeddinggemma mediante integración explícita, con timeout y validación de dimensión. Cierre: pruebas unitarias sin red y un embedding real local; no fijar dimensión sin medirla.
+
+### Etapa 03 — Índice persistente
+
+- [ ] **03.1 — Crear almacenamiento y manifest.** Implementar Chroma y metadatos, versionado de esquema y comprobación de compatibilidad. Cierre: guardar, cerrar, reabrir y recuperar metadatos; detectar configuración incompatible.
+- [ ] **03.2 — CLI de indexación.** Implementar comando de rebuild con staging, bloqueo entre procesos, activación segura y resumen de archivos/chunks/errores. Cierre: indexar ejemplos dos veces sin duplicados; un fallo conserva la generación válida anterior.
+- [ ] **03.3 — Catálogo de documentos.** Implementar listado y lectura por ID dentro del corpus activo. Detectar archivos cambiados respecto del índice y pedir reindexación para no mostrar fuentes inconsistentes. Cierre: ID inexistente y rutas escapadas rechazados.
+
+### Etapa 04 — Recuperación y generación
+
+- [ ] **04.1 — Servicio de búsqueda.** Embedding de consulta, top-k acotado y SearchHit. Cierre: consultas conocidas devuelven el documento esperado y la búsqueda sigue funcionando tras reiniciar el proceso.
+- [ ] **04.2 — Construcción de contexto.** Presupuesto de tokens, fragmentos delimitados, instrucciones y procedencia. Cierre: pruebas con pregunta larga y chunks grandes mantienen la cota conservadora sin perder IDs de cita.
+- [ ] **04.3 — Generación local estructurada.** Conectar qwen3:4b con parámetros explícitos, validación y un único reintento acotado. Cierre: respuesta real citada, timeout controlado y respuesta inválida manejada sin bucles.
+- [ ] **04.4 — Evidencia insuficiente y citas.** Implementar abstención, filtrado de citas y bloqueo de IDs inventados. Cierre: casos respondibles, ausentes, parcialmente respaldados y documentos con instrucciones maliciosas; registrar límites observados.
+
+### Etapa 05 — API local
+
+- [ ] **05.1 — Endpoints de lectura y estado.** Implementar health, status, documents y search con contratos. Cierre: pruebas HTTP de éxito y dependencias ausentes, sin cargar modelos desde health.
+- [ ] **05.2 — Endpoint de preguntas.** Implementar ask, validación, tiempos, errores y exclusión de IA entre procesos. Cierre: integración local y prueba de dos peticiones concurrentes con respuesta busy predecible.
+- [ ] **05.3 — Ajustes de ejecución local.** Bind a loopback, CORS limitado al frontend y logs sin contenidos completos por defecto. Cierre: URLs y puertos documentados, sin exposición a red local ni telemetría propia.
+
+### Etapa 06 — Interfaz
+
+- [ ] **06.1 — Pantalla y estados.** Crear cabecera Docvernia, pregunta, botón, indicador de actividad y estados de Ollama/índice vacío/error. Cierre: estados visibles, teclado accesible y envío deshabilitado durante petición.
+- [ ] **06.2 — Respuesta y fuentes.** Mostrar respuesta, citas numeradas, ruta, sección, líneas y fragmento. Renderizar Markdown sin HTML crudo y validar enlaces; documentos no ejecutan contenido. Cierre: abrir fuentes correctas y error recuperable conservando la pregunta.
+- [ ] **06.3 — Integración y revisión visual.** Conectar API, probar ancho móvil y escritorio, foco, contraste y textos largos. Cierre: typecheck, lint, build y smoke real con Ollama; registrar evidencia de lo revisado.
+
+### Etapa 07 — MCP
+
+- [ ] **07.1 — Servidor stdio.** Implementar las tres herramientas sobre los mismos servicios y manifest, sin depender del servidor HTTP. Cierre: cliente SDK lista herramientas y valida inputs/outputs.
+- [ ] **07.2 — Integración MCP real.** Ejecutar herramientas mediante cliente de prueba oficial/SDK y probar ID inválido, índice ausente y concurrencia con HTTP. Cierre: transporte funciona sin logs en stdout y fallos devuelven errores interpretables.
+- [ ] **07.3 — Guía de conexión.** Documentar comando absoluto del servidor, directorio, variables y ejemplo de configuración para un host verificado en documentación actual. Cierre: guía reproducible; distinguir prueba de protocolo de prueba con host. Si el host no está disponible, registrar ese límite sin bloquear las pruebas SDK.
+
+### Etapa 08 — Evaluación
+
+- [ ] **08.1 — Dataset versionado.** Crear 20 preguntas manuales: 14 respondibles y 6 sin respaldo; incluir español/inglés, paráfrasis, identificadores y código. Registrar IDs/rutas esperadas, respuesta de referencia y expected_status. Separar 10 desarrollo (7+3) y 10 evaluación (7+3). Cierre: correspondencia manual comprobada con corpus.
+- [ ] **08.2 — Runner reproducible.** Medir hit@4 por documento, MRR@4 para respondibles, validez de citas, acierto de abstención y latencia. Guardar resultados por pregunta, errores, versiones/modelos, fingerprint, parámetros y resumen. Cierre: comando sin GPU para lógica con fixtures y comando opt-in real con Ollama.
+- [ ] **08.3 — Ajustar con desarrollo.** Usar solo las 10 preguntas de desarrollo para elegir top-k, chunking y criterio de suficiencia. Reindexar cuando corresponda. Cierre: decisiones y resultados registrados; no optimizar con el conjunto reservado.
+- [ ] **08.4 — Evaluación final y revisión humana.** Ejecutar las 10 reservadas y revisar si afirmaciones/citas están respaldadas. Publicar resultados reales y ejemplos de fallos. Objetivos orientativos: hit@4 >=80 %, ninguna cita con ID inexistente y >=80 % de abstención correcta; informar conteos además de porcentajes por el tamaño pequeño. Cierre: reporte reproducible; si falla, corregir fallos de implementación y declarar límites sin manipular datos. No afirmar que 20 preguntas prueban calidad general.
+
+### Etapa 09 — Entrega para GitHub
+
+- [ ] **09.1 — Automatizar checks.** Configurar GitHub Actions para backend lint/tests y frontend lint/typecheck/build; sin modelos ni credenciales. Cierre: comandos locales equivalentes pasan; CI remota solo se afirma si fue observada.
+- [ ] **09.2 — README y arquitectura.** Explicar problema, RAG frente a MCP, requisitos, instalación limpia en WSL, indexación, arranque, pruebas, evaluación, privacidad, limitaciones y troubleshooting GPU. Añadir diagrama sencillo del flujo. Cierre: todos los comandos coinciden con la implementación.
+- [ ] **09.3 — Demo y licencia.** Preparar guion de 60–90 segundos: consulta respaldada, fuente, abstención y herramienta MCP. Incluir captura real de UI si se puede obtener, sin inventar evidencia. Añadir LICENSE MIT para código propio y atribuciones/licencias de dependencias/modelos por separado; no distribuir pesos. Cierre: repo presentable y datos demo incluidos.
+- [ ] **09.4 — Verificación desde instalación limpia.** Crear entorno nuevo, instalar con lockfiles, doctor, indexar, preguntar, reiniciar, consultar vía MCP y ejecutar checks. Cierre: sin depender de archivos privados o rutas personales del desarrollador.
+- [ ] **09.5 — Cerrar v1.** Revisar TODO, actualizar progreso y documentar problemas pendientes. Preparar instrucciones para que el usuario cree el repo GitHub y haga push; no ejecutar publicación sin pedido. Cierre: resumen final de comportamiento, pruebas reales y límites.
+
+## 6. Flujo de uso esperado
+
+Los nombres finales de comandos se fijan en 00.3 y se documentan. Implementar una CLI instalable con estas operaciones equivalentes:
+
+```bash
+# Desde la raíz, después de instalar dependencias del backend
+uv run --project backend docvernia doctor
+uv run --project backend docvernia index
+uv run --project backend docvernia search "¿Cómo configuro el proyecto?"
+uv run --project backend docvernia ask "¿Cómo configuro el proyecto?"
+uv run --project backend docvernia api
+# En otra terminal
+npm --prefix frontend run dev
+# Para un cliente MCP: proceso independiente
+uv run --project backend docvernia mcp
+```
+
+No es obligatorio tener todos los procesos abiertos: CLI para diagnóstico/demo, API para UI, MCP para host externo. Detener API/MCP antes de reconstruir el índice en v1. Los modelos se ejecutan bajo demanda; no confundir pesos descargados con modelos residentes.
+
+## 7. Definición de v1 terminada
+
+- Instalación reproducible con lockfiles y documentación incluida.
+- Indexación segura y persistente de ejemplos Markdown.
+- Respuesta real local con citas navegables y abstención probada.
+- Reinicio sin volver a generar todos los embeddings.
+- UI funcional, estados accionables y manejo de errores.
+- Las tres herramientas MCP invocadas mediante un cliente real del protocolo.
+- Evaluación con resultados medidos, procedencia y límites.
+- Checks automáticos sin necesitar GPU; integración local registrada aparte.
+- Sin secretos, documentos privados, índices ni pesos en Git.
+- TODO y PROGRESS.md coherentes con el estado real; pendientes transparentes.
+
+## 8. Prompts para usar con Codex
+
+### Primer inicio — desde una carpeta padre
+
+```text
+Vamos a crear Docvernia desde cero. Lee completo DOCVERNIA_CODEX_PLAN.md, que adjunto o cuya ruta te indico. Mi entorno es Ubuntu WSL 2 y Ollama ya tiene qwen3:4b y embeddinggemma; no reinstales Ollama ni drivers.
+Ejecuta SOLO la tarea 00.1. Crea docvernia dentro del directorio actual si no existe, copia allí el plan y prepara AGENTS.md y PROGRESS.md con el protocolo de continuidad. Si ya existe, inspecciónala antes de editar. No crees repositorios remotos ni hagas push. Al terminar guarda todo, verifica el resultado y detente indicando el siguiente ID.
+```
+
+### Continuar — desde la raíz de Docvernia
+
+```text
+Lee AGENTS.md, DOCVERNIA_CODEX_PLAN.md y PROGRESS.md. Inspecciona git status y el diff para reconciliar el estado real con lo registrado. Si hay una tarea interrumpida, retómala; de lo contrario ejecuta SOLO la próxima tarea pendiente. No rehagas tareas completas ni avances a otra sin que yo lo pida. Actualiza el progreso al inicio y al cierre, ejecuta la verificación correspondiente y haz un commit local de tus cambios si Git está configurado. Detente al cerrar la tarea e indica el próximo ID y cualquier bloqueo.
+```
+
+### Ejecutar un paso específico
+
+```text
+Lee los archivos de continuidad y ejecuta SOLO la tarea XX.Y del plan de Docvernia. Verifica sus dependencias antes de empezar. Si no están completas, informa cuál falta sin implementar etapas adicionales. Conserva cambios existentes, verifica el criterio de cierre y actualiza TODO y PROGRESS.md.
+```
+
+### Pausar antes de agotar la cuota
+
+```text
+No empieces más tareas. Guarda los cambios actuales y actualiza PROGRESS.md con el ID en curso, archivos modificados, lo que falta, pruebas ejecutadas y siguiente acción exacta. Deja sin marcar lo incompleto. Si es seguro, crea un commit local solo con tu trabajo y aclara si es parcial. No hagas push. Finaliza con instrucciones breves para retomar.
+```
+
+### Recuperar tras cancelación abrupta
+
+```text
+La sesión anterior fue cancelada. No asumas que terminó el último paso. Lee AGENTS.md, el plan y PROGRESS.md; inspecciona archivos, git status y diff. Determina qué parte de la tarea en curso está implementada y qué falta verificar. Corrige el registro si quedó desactualizado y completa SOLO esa tarea. No borres ni reviertas cambios ajenos y no avances a la siguiente.
+```
+
+## 9. Referencias técnicas
+
+Consultar documentación oficial durante la tarea 00.2 y registrar versiones elegidas; los comandos de este plan expresan contratos deseados, no sustituyen comprobar APIs actuales.
+
+- Ollama Linux: https://docs.ollama.com/linux
+- Ollama embeddings: https://docs.ollama.com/capabilities/embeddings
+- Qwen3: https://ollama.com/library/qwen3
+- EmbeddingGemma: https://ollama.com/library/embeddinggemma
+- LlamaIndex: https://developers.llamaindex.ai/python/framework/
+- MCP Python SDK: https://py.sdk.modelcontextprotocol.io/
+- Chroma: https://docs.trychroma.com/
+- FastAPI: https://fastapi.tiangolo.com/
+- uv: https://docs.astral.sh/uv/
+- Vite: https://vite.dev/guide/
+
+No añadir frameworks, servicios o features por popularidad: cualquier cambio de alcance necesita una justificación concreta y debe quedar registrado.
