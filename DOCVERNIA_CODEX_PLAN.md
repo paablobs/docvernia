@@ -167,7 +167,8 @@ Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea ante
 
 ### Etapa 03 — Índice persistente
 
-- [ ] **03.1 — Crear almacenamiento y manifest.** Implementar Chroma y metadatos, versionado de esquema y comprobación de compatibilidad. Cierre: guardar, cerrar, reabrir y recuperar metadatos; detectar configuración incompatible.
+- [x] **03.1 — Crear almacenamiento y manifest.** Implementar Chroma y metadatos, versionado de esquema y comprobación de compatibilidad. Cierre: guardar, cerrar, reabrir y recuperar metadatos; detectar configuración incompatible.
+  - 2026-11-03: API Python PersistentClient + integración modular local, manifest esquema 1 con spec completo/fingerprint y compatibilidad fail-closed. Guardar/cerrar/reabrir/recuperar procedencia incluso desde otro proceso PASS; 135 pruebas nuevas/562 totales, lint/typecheck/build/wheel/sdist/sync offline PASS. Corregidos dos hallazgos con regresiones: representación float32 y tipos enteros estrictos antes de escribir; critic final PASS. README y `PROGRESS.md` sección 16 guardan contratos, evidencia y límites. Sin índice real del corpus, CLI rebuild/staging/activación/locks ni avance a 03.2.
 - [ ] **03.2 — CLI de indexación.** Implementar comando de rebuild con staging, bloqueo entre procesos, activación segura y resumen de archivos/chunks/errores. Cierre: indexar ejemplos dos veces sin duplicados; un fallo conserva la generación válida anterior.
 - [ ] **03.3 — Catálogo de documentos.** Implementar listado y lectura por ID dentro del corpus activo. Detectar archivos cambiados respecto del índice y pedir reindexación para no mostrar fuentes inconsistentes. Cierre: ID inexistente y rutas escapadas rechazados.
 

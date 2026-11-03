@@ -2,8 +2,9 @@
 
 Asistente local de documentación Markdown, **en construcción**. Estado actual:
 configuración local tipada, corpus ficticio, diagnóstico Ollama, lectura segura
-Markdown, chunking con procedencia y embeddings locales validados (02.3), sin
-indexación, consultas RAG ni herramientas MCP.
+Markdown, chunking con procedencia, embeddings locales validados y almacenamiento
+persistente con manifest compatible (03.1). Sin CLI de indexación, corpus indexado,
+consultas RAG ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -299,8 +300,9 @@ módulo: **10000 secciones y 10000 chunks por documento**, con `ValueError`
 `SECTION_LIMIT`/`CHUNK_LIMIT` explícito y sin resultado parcial; piezas/cores se
 recorren como iteradores. No son variables de entorno ni garantía de RAM para
 acumular documentos ilimitados. En el flujo normal `read_corpus()` ya aplica sus
-límites y omite vacíos con motivo explícito. No existe persistencia,
-comando `index` ni endpoint de chunking; la integración con almacenamiento sigue pendiente.
+límites y omite vacíos con motivo explícito. El módulo de chunking no hace I/O;
+la persistencia explícita de 03.1 se describe abajo. No existe todavía comando
+`index`, pipeline de rebuild ni endpoint de chunking.
 
 ## Embeddings locales (02.3)
 
@@ -371,6 +373,102 @@ Pruebas offline con MockTransport y sockets bloqueados; medición real separada
 en PROGRESS. Fuentes: <https://docs.ollama.com/api/embed.md> (truncate por defecto
 true) y <https://ollama.com/library/embeddinggemma>. No se ha probado todavía
 calidad de recuperación, similitud semántica, GPU, indexación ni RAG.
+
+## Almacenamiento y manifest (03.1)
+
+API Python de bajo nivel, **sin comando `index`, rebuild, activación ni consultas**.
+Este ejemplo usa vectores **sintéticos de 3 componentes**, no Ollama ni una dimensión
+real de embeddinggemma; crea y elimina únicamente un directorio temporal:
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from docvernia.chunking import chunk_document
+from docvernia.corpus import SourceDocument
+from docvernia.embeddings import EmbeddingBatch
+from docvernia.manifest import IndexSpec, corpus_fingerprint
+from docvernia.storage import IndexStore
+
+text = "# Demo\nDocumento público sintético.\n"
+source = SourceDocument("demo.md", text, len(text.encode("utf-8")))
+document = chunk_document(source)
+batch = EmbeddingBatch("embeddinggemma", 3, ((0.1, 0.4, 0.9),) * len(document.chunks))
+spec = IndexSpec(
+    embedding_model=batch.model_name,
+    embedding_digest=None,  # En producción, pasar el digest cuando esté disponible.
+    dimension=batch.dimension,
+    corpus_fingerprint=corpus_fingerprint([source]),
+)
+with TemporaryDirectory() as temporary:
+    path = Path(temporary) / "generation"
+    with IndexStore.create(path, spec) as store:
+        ids = store.add(document, batch)
+    with IndexStore.open(path, spec) as store:
+        nodes = store.get_nodes(ids)
+        print(store.count, nodes[0].metadata["path"], nodes[0].metadata["start_line"])
+```
+
+- `create` exige **ruta absoluta nueva**, nunca reemplaza ni borra contenido previo.
+  Escribe `manifest.json` y `chroma/chroma.sqlite3`; Chroma persiste automáticamente.
+  `open` exige manifest válido y BD existente: no crea colección ni BD vacía al
+  detectar un índice ausente. Manifest JSON acotado a 65536 bytes, sin claves
+  duplicadas, esquema **1**, campos extra prohibidos, tipos estrictos y fecha UTC.
+- `IndexSpec` completo es obligatorio al abrir. Compara modelo canónico (tag ausente
+  equivale a `:latest`), digest SHA-256 opcional, dimensión **medida por el caller**,
+  algoritmo/estimador/presupuestos de chunking, fingerprint del corpus y métrica
+  `cosine`. No compara fecha de creación, rutas de máquina, LLM, top-k ni timeouts.
+  Cambios incompatibles fallan pidiendo reindexar; no migran/reparan silenciosamente.
+- El almacenamiento **no llama a Ollama para descubrir identidad/dimensión**. El
+  caller debe pasar identidad actual cuando sea obtenible. Digest distinto o
+  conocido/desconocido falla; ambos `None` permiten abrir, pero significan
+  **identidad de pesos no verificada**, no prueba de que un tag mutable no cambió.
+  Cambiar instrucciones/representación de embeddings requiere versionar la
+  identidad de compatibilidad, no reutilizar un índice como si fueran iguales.
+- Fingerprint `corpus-v1`: JSON inequívoco con rutas relativas canónicas ordenadas
+  y SHA-256 de bytes UTF-8 exactos; rechaza duplicados/tamaños inconsistentes. No
+  depende del cwd/mtime/orden ni del chunking. Incluye documentos vacíos que se le
+  pasen explícitamente; el lector normal los omite con motivo. SHA del manifest
+  canónico enlaza archivo y colección; detecta mezclas accidentales, **no autentica
+  datos ni acredita que el corpus se escribió completo**.
+- `PersistentClient` posee un cliente Rust local con defaults explícitos sin leer
+  env/`.env` para su configuración; telemetry/exporters desactivados. Colección
+  creada/abierta con `embedding_function=None`, adaptador modular
+  `ChromaVectorStore(chroma_collection=...)`. No hay modelos/defaults implícitos,
+  descargas, servidor Chroma, claves externas ni proveedor LlamaIndex global.
+- `add(document, batch)` valida **todo antes del primer write**: reconstruye el
+  original por cores y compara su chunking/procedencia, modelo/dimensión;
+  exige enteros exactos en coordenadas, secciones y tamaño (no bool/float
+  equivalentes por igualdad de dataclasses), y comprueba
+  cardinalidad y vectores finitos/no nulos **también tras convertir a float32**,
+  representación de Chroma. Rechaza overflow y underflow a vector nulo antes de
+  escribir; envía exactamente los valores redondeados, sin depender de una
+  conversión posterior no validada. Conserva texto exacto, headings,
+  sección/offsets/líneas/IDs/hashes y SOURCE documental; evita colisión de claves
+  reservadas del adaptador. Rechaza IDs existentes, nunca upsert. No normaliza
+  vectores ni genera embeddings; memoria/límites de entrada corresponden al caller.
+- `get_nodes(ids)` recupera solo IDs explícitos, en el orden solicitado; `[]` da
+  vacío, no todo el índice. Rechaza duplicados/ausentes y metadatos inconsistentes,
+  sin fallback legacy del adaptador. `manifest` es de solo lectura y sus modelos
+  están congelados. Usar `with`: cierre público `Client.close()` idempotente y
+  refcounted; no detiene sistemas privados ni clientes compartidos ajenos.
+- **No hay transacción de generación, staging/activación ni locks entre procesos**
+  en esta capa. `add` puede escribir parcialmente si falla el backend; el handle
+  queda inutilizable salvo para cerrar. Reabrir no prueba completitud: el futuro
+  rebuild (03.2) debe descartar staging fallido y no activarlo, preservando el índice
+  válido previo. Usar secuencialmente, con directorio confiable; no hay sandbox
+  contra propietario hostil, montajes o carreras de filesystem. No se borra una
+  creación fallida: queda para inspección/limpieza explícita del caller.
+
+`StorageError.code` distingue `INDEX_PATH`, `INDEX_CREATE`, `INDEX_INVALID`,
+`INDEX_INCOMPATIBLE`, `INDEX_INPUT`, `INDEX_DUPLICATE`, `INDEX_WRITE`, `INDEX_READ`,
+`INDEX_RECORD` e `INDEX_CLOSED`, con mensajes controlados sin contenido documental
+ni errores internos. Pruebas con Chroma real local/vectores sintéticos, sockets
+Python bloqueados y reapertura incluso desde otro proceso; sin inferencia.
+Fuentes: [cliente persistente](https://docs.trychroma.com/docs/run-chroma/clients.md),
+[configuración cosine](https://docs.trychroma.com/docs/collections/configure.md) y
+[telemetría](https://docs.trychroma.com/docs/overview/oss.md). El SDK fijado 1.5.9
+no recoge product telemetry (desde 1.5.4); no se habilitan exporters externos.
 
 ## Archivos locales y privacidad
 
