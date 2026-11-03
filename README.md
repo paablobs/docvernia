@@ -1,8 +1,9 @@
 # Docvernia
 
 Asistente local de documentación Markdown, **en construcción**. Estado actual:
-configuración local tipada, corpus ficticio, diagnóstico Ollama y lectura segura
-Markdown (02.1), sin indexación, consultas RAG ni herramientas MCP.
+configuración local tipada, corpus ficticio, diagnóstico Ollama, lectura segura
+Markdown y chunking con procedencia (02.2), sin embeddings, indexación, consultas
+RAG ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -226,6 +227,80 @@ mounts o administradores; los descriptores anclan identidades originales, no una
 vinculación eterna con el pathname. Detectar cambios habituales no garantiza una
 vista simultánea de todos los archivos. Las pruebas de carreras son deterministas,
 sin sleeps; no prueban seguridad frente a un kernel/administrador comprometido.
+
+## Secciones y chunks con procedencia (02.2)
+
+Transformación Python en memoria de los `SourceDocument` ya leídos; no reabre
+archivos, escribe índices, instancia modelos ni ejecuta su contenido:
+
+```bash
+uv run --locked --project backend python - <<'PY'
+from docvernia.chunking import chunk_document
+from docvernia.config import load_settings
+from docvernia.corpus import read_corpus
+
+corpus = read_corpus(load_settings())
+documents = tuple(chunk_document(source) for source in corpus.documents)
+print(len(documents), "documentos;", sum(len(d.chunks) for d in documents), "chunks")
+for source, result in zip(corpus.documents, documents, strict=True):
+    for chunk in result.chunks:
+        assert chunk.text == source.text[chunk.start_offset:chunk.end_offset]
+PY
+```
+
+- **Subset Markdown explícito:** ATX de 1–6 `#` con separador, hasta 3 espacios de
+  indentación, y Setext de una línea (solo la inmediatamente anterior al underline).
+  Preámbulo sin encabezado es una sección propia. Encabezados repetidos conservan
+  ocurrencias separadas; el título documental es el primer heading no vacío o el
+  nombre de archivo sin extensión. No es un parser CommonMark completo: no analiza
+  containers anidados, HTML ni Setext multilínea como una sola cabecera.
+- Fences de backticks o tildes con cierre del mismo carácter y longitud suficiente
+  ocultan encabezados interiores; sin cierre continúan hasta EOF. Si la fence cabe
+  en el máximo, permanece íntegra en cada chunk que la incluya. Si es mayor, se
+  divide por líneas y, si una línea tampoco cabe, por puntos de código Unicode.
+  **No** se añaden cierres, cabeceras ni otro texto sintético; fragmentos de código
+  largos pueden quedar sin fence equilibrada. Se pueden separar grafemas, pero
+  nunca un carácter UTF-8 ni la pareja CRLF.
+- `ChunkingConfig()` fija objetivo **350**, máximo **400** y overlap **hasta 50**.
+  Se usa la aproximación offline conservadora `utf8-bytes-v1`: `estimated_tokens`
+  es **el número de bytes UTF-8**, no tokens medidos de qwen3/embeddinggemma. Suele
+  sobreestimar mucho y generar fragmentos reales más cortos; no es garantía universal
+  del tokenizer ni incluye tokens especiales/prompt. Evita descargas y tokenizadores
+  globales implícitos. No se ha medido aún la dimensión de embedding.
+- Cores disjuntos cubren cada sección; se agrupan preferentemente líneas hasta el
+  objetivo, permitiendo una línea/fence indivisible de hasta el máximo. Se antepone
+  overlap del chunk anterior, **sin cruzar sección**, limitado también por espacio
+  hasta el máximo y progreso estricto. Prefiere líneas completas; si no cabe una,
+  puede empezar en mitad de una línea para aplicar overlap también a prosa normal,
+  sin cortar fences protegidas ni CRLF. `overlap_tokens` registra la cantidad real
+  (0–50 por defecto); límites, fences y secciones pequeñas pueden reducirla a cero.
+  Secciones pequeñas y finales pueden producir chunks menores de 300 unidades.
+- Dataclasses congeladas/tuplas: `ChunkedDocument` con ruta, título, tamaño, hash,
+  ID, fingerprint de configuración, `sections` y `chunks`. Cada chunk conserva
+  `path`, `heading`, `section_index`, IDs, hash del fragmento y texto literal.
+  `start_offset`/`end_offset` son índices de caracteres Python **[inicio, fin)**;
+  `core_start_offset` permite reconstruir el original sin duplicar overlap.
+  `start_line`/`end_line` son líneas físicas CRLF/LF/CR **1-based inclusivas** que
+  contienen el fragmento, no necesariamente líneas completas. U+2028/VT no suman
+  líneas. BOM, Unicode, espacios y terminadores originales no se normalizan.
+- `content_hash` documental y de chunk: SHA-256 de sus bytes UTF-8 exactos.
+  `document_id`: `doc_` + SHA-256 de ruta POSIX relativa canónica, identidad dentro
+  del corpus, sin raíz absoluta. `chunk_id`: `chk_` + SHA-256 de JSON versionado con
+  fingerprint de algoritmo/estimador/presupuestos, documento, ocurrencia/heading,
+  offsets y hash del fragmento. No depende de cwd, orden de entrada, mtime ni hash
+  aleatorio de Python. Renombrar, cambiar configuración o desplazar offsets puede
+  cambiar IDs; no se promete estabilidad ante ediciones arbitrarias. No incluye el
+  hash de todo el documento: un cambio posterior no invalida prefijos idénticos.
+
+La API rechaza rutas no canónicas, UTF-8/NUL/tamaños inválidos y presupuestos no
+enteros o sin progreso (`4 <= target <= max`, `0 <= overlap < target`). Entrada
+vacía directa produce cero chunks; blancos directos no se descartan. Guardas del
+módulo: **10000 secciones y 10000 chunks por documento**, con `ValueError`
+`SECTION_LIMIT`/`CHUNK_LIMIT` explícito y sin resultado parcial; piezas/cores se
+recorren como iteradores. No son variables de entorno ni garantía de RAM para
+acumular documentos ilimitados. En el flujo normal `read_corpus()` ya aplica sus
+límites y omite vacíos con motivo explícito. No existe persistencia,
+comando `index` ni endpoint de chunking; integración e inferencia siguen pendientes.
 
 ## Archivos locales y privacidad
 
