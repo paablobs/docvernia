@@ -2,8 +2,8 @@
 
 Asistente local de documentación Markdown, **en construcción**. Estado actual:
 configuración local tipada, corpus ficticio, diagnóstico Ollama, lectura segura
-Markdown y chunking con procedencia (02.2), sin embeddings, indexación, consultas
-RAG ni herramientas MCP.
+Markdown, chunking con procedencia y embeddings locales validados (02.3), sin
+indexación, consultas RAG ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -266,7 +266,7 @@ PY
   es **el número de bytes UTF-8**, no tokens medidos de qwen3/embeddinggemma. Suele
   sobreestimar mucho y generar fragmentos reales más cortos; no es garantía universal
   del tokenizer ni incluye tokens especiales/prompt. Evita descargas y tokenizadores
-  globales implícitos. No se ha medido aún la dimensión de embedding.
+  globales implícitos. La dimensión se mide por separado mediante el servicio de embeddings.
 - Cores disjuntos cubren cada sección; se agrupan preferentemente líneas hasta el
   objetivo, permitiendo una línea/fence indivisible de hasta el máximo. Se antepone
   overlap del chunk anterior, **sin cruzar sección**, limitado también por espacio
@@ -300,7 +300,77 @@ módulo: **10000 secciones y 10000 chunks por documento**, con `ValueError`
 recorren como iteradores. No son variables de entorno ni garantía de RAM para
 acumular documentos ilimitados. En el flujo normal `read_corpus()` ya aplica sus
 límites y omite vacíos con motivo explícito. No existe persistencia,
-comando `index` ni endpoint de chunking; integración e inferencia siguen pendientes.
+comando `index` ni endpoint de chunking; la integración con almacenamiento sigue pendiente.
+
+## Embeddings locales (02.3)
+
+API Python síncrona, sin CLI/endpoints nuevos ni almacenamiento. **Este ejemplo sí
+carga el modelo existente y genera dos vectores**, pero no descarga pesos ni usa
+el LLM. Ejecutar voluntariamente con Ollama disponible:
+
+```python
+from docvernia.config import load_settings
+from docvernia.embeddings import EmbeddingService
+from docvernia.local_models import create_embed_model
+
+with EmbeddingService(create_embed_model(load_settings())) as embeddings:
+    assert embeddings.dimension is None  # Sin probe ni inferencia en el constructor.
+    documents = embeddings.embed_texts(["Docvernia organiza documentación Markdown local."])
+    question = embeddings.embed_query("¿Qué documentación organiza Docvernia?")
+    assert documents.dimension == question.dimension == embeddings.dimension
+    print(documents.model_name, documents.dimension, len(documents.vectors))
+```
+
+- Integración LlamaIndex Ollama explícita, batch **1**, requests secuenciales,
+  `keep_alive=0`, timeout de Settings, sin proveedor global, claves, proxy, retries,
+  fallback, pull ni generación LLM. `truncate=false` es parámetro **de nivel
+  superior** de `/api/embed`: una entrada que excede contexto falla en vez de
+  cortarse silenciosamente. No se solicita `dimensions` ni se reduce la salida.
+- `EmbeddingBatch` congelado contiene `model_name`, `dimension` y vectores como
+  tuplas. Se exige un vector por entrada, componentes JSON numéricos (no bool ni
+  strings), finitos, no vacíos/nulos y dimensión consistente. No se normalizan ni
+  persisten. La política HTTPX Auth específica de embeddings también valida la
+  respuesta cruda antes de la coerción del SDK, conservando eliminación de
+  credenciales en sync/async; la política del LLM no valida embeddings.
+- La dimensión se observa al recibir un vector válido y se publica solo tras el
+  éxito **completo** de la operación; ante fallo no se devuelve resultado parcial.
+  Empieza en `None`, incluso con `expected_dimension=N`: ese entero positivo
+  opcional verifica compatibilidad con un valor conocido por el caller, sin
+  prefijar dimensión del modelo ni forzarla en Ollama. Las llamadas posteriores
+  deben coincidir con la primera dimensión observada. El smoke local del
+  **2026-11-03** midió **768** con el modelo instalado; no es un default del código
+  ni una garantía para cualquier tag/modelo futuro.
+- No modificar/reutilizar el modelo fuera del servicio que lo posee. Usar `with`
+  para cerrar el cliente sync también al fallar; `close()` es idempotente. No
+  compartir la instancia concurrentemente: falla con `EMBED_BUSY`, sin requests.
+  El servicio no usa async ni abre conexiones del cliente async que construye la
+  integración. Quien use directamente los métodos async del adaptador debe
+  ejecutar `await model.aclose()` en el mismo event loop; cierra ambos clientes
+  mediante métodos públicos del SDK, sin `asyncio.run()` interno.
+- Queries usan `get_query_embedding`, no el método de documentos. Se conserva el
+  formato del adaptador instalado: `.strip()` en los extremos y sin instrucciones
+  extra por defecto. Los originales/procedencia permanecen intactos en los chunks;
+  esta representación de entrada no reemplaza su texto para citas. Un cambio de
+  instrucciones/modelo requerirá tratar su compatibilidad en etapas de índice.
+- Rechaza lote vacío, entradas no-string, blancos, NUL o UTF-8 inválido antes de
+  HTTP. Para corpus, usar los chunks acotados de 02.2; no hay tokenizer descargado
+  ni un límite de tokens cliente. El timeout es por fase/inactividad, no deadline
+  total de un lote; acumular un lote arbitrariamente grande puede consumir RAM.
+  Se confía en el servidor local y no se imponen límites al cuerpo HTTP recibido.
+
+`EmbeddingError.code` y su mensaje son controlados, sin texto, vectores, cuerpos
+remotos ni excepciones crudas: `EMBED_INPUT_INVALID`, `EMBED_TIMEOUT`,
+`EMBED_UNAVAILABLE`, `EMBED_MODEL_MISSING` (404), `EMBED_HTTP_ERROR` (incluye límites
+rechazados por el servidor), `EMBED_INVALID_RESPONSE`, `EMBED_DIMENSION_MISMATCH`,
+`EMBED_CLOSED` y `EMBED_BUSY`. Revisar configuración/modelo/servicio sin reparaciones
+ni cambio automático de proveedor. La extensión de cuatro métodos y cleanup
+queda aislada en `local_models.py`; depende de los clientes privados de la
+integración fijada, cubiertos por regresiones, no de privados HTTPX del SDK.
+
+Pruebas offline con MockTransport y sockets bloqueados; medición real separada
+en PROGRESS. Fuentes: <https://docs.ollama.com/api/embed.md> (truncate por defecto
+true) y <https://ollama.com/library/embeddinggemma>. No se ha probado todavía
+calidad de recuperación, similitud semántica, GPU, indexación ni RAG.
 
 ## Archivos locales y privacidad
 
@@ -312,5 +382,5 @@ externos dentro del checkout, usa `external-docs/`, `private-docs/` o `documents
 No se puede inferir si un Markdown arbitrario contiene información privada: revisar
 siempre `git status` antes de preparar archivos.
 
-Las pruebas de consultas, embeddings reales y MCP quedan para sus etapas.
-No se crearon remotos ni se requiere publicar para ejecutar los esqueletos.
+Las pruebas de consultas RAG y MCP quedan para sus etapas; pytest no ejecuta
+embeddings reales. No se requiere publicar el repo para ejecutar la aplicación.
