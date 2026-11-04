@@ -4,8 +4,9 @@ Asistente local de documentación Markdown, **en construcción**. Estado actual:
 configuración local tipada, corpus ficticio, diagnóstico Ollama, lectura segura
 Markdown, chunking con procedencia, embeddings locales validados y almacenamiento
 persistente con manifest compatible, rebuild por generaciones y catálogo de
-fuentes por ID y búsqueda vectorial (04.1). CLI `index`/`search` y APIs Python
-internas disponibles; sin generación de respuestas RAG, endpoints documentales
+fuentes por ID, búsqueda vectorial y constructor de contexto acotado (04.2).
+CLI `index`/`search` y APIs Python internas disponibles; sin generación de respuestas
+RAG, endpoints documentales
 ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
@@ -701,7 +702,8 @@ códigos de corpus/índice/Ollama/embedding, además de `SEARCH_INPUT`,
 `AI_BUSY`/`INDEX_BUSY` indican reintentar sin esperar, `AI_LOCK` requiere revisar
 el lock/filesystem. No confundir un error de índice con «sin evidencia».
 
-**Sin contexto 04.2, generación 04.3 ni suficiencia/abstención 04.4**: top-k puede
+**La búsqueda sola no construye contexto, genera respuestas (04.3) ni decide
+suficiencia/abstención (04.4)**: top-k puede
 traer vecinos irrelevantes, incluso para preguntas no documentadas. No se aplica
 umbral ni se afirma calidad general a partir de dos smokes. Las preguntas demo
 están indexadas y pueden ocupar el primer lugar; se verifica que también aparezca
@@ -713,6 +715,83 @@ procesos independientes registrada aparte en PROGRESS, sin rebuild ni cambios en
 modelos. API pública y shape de resultados contrastados con
 [Query and Get](https://docs.trychroma.com/docs/querying-collections/query-and-get.md)
 y el SDK Chroma fijado 1.5.9.
+
+## Construcción de contexto offline (04.2)
+
+API interna pura `build_context(query, hits, settings)` en `docvernia.context`.
+Recibe los `SearchHit` ya verificados de búsqueda; **no ejecuta búsqueda,
+embeddings, LLM, tokenizer, I/O ni herramientas**. No hay CLI ask todavía.
+Ejemplo sin servicios ni índice (los IDs de ejemplo no certifican una fuente):
+
+```python
+from docvernia.config import load_settings
+from docvernia.context import build_context
+from docvernia.search import SearchHit
+
+hit = SearchHit("chk_" + "a" * 64, "doc_" + "b" * 64,
+                "manual.md", "Instalación", 1, 1, "Usar Python 3.12.", 0.8)
+context = build_context("¿Qué Python se necesita?", [hit], load_settings())
+assert context.citation_ids == (hit.chunk_id,)
+assert context.estimated_total_tokens <= context.context_size
+```
+
+Devuelve `BuiltContext` congelado con dos `ContextMessage` (system/user), tupla
+inmutable de fragmentos completos seleccionados, `citation_ids`, `excluded_ids`,
+contadores y estimador `prompt-utf8-bytes-v1`. No se reordena por score: se recorre
+el orden recibido y se admite cada fragmento **completo** si cabe; si no, se
+registra su ID excluido y se prueba el siguiente. No se recortan pregunta,
+texto, metadatos, líneas ni IDs. Metadatos largos también pueden excluirlo.
+«No perder IDs» significa conservar íntegros los seleccionados y dar trazabilidad
+de los excluidos, no prometer que caben todos los recuperados. Puede quedar vacío:
+no es decisión de abstención ni resultado de generación.
+
+**Presupuesto inicial, no conteo del tokenizer real:**
+
+```text
+bytes_UTF8(system.content) + bytes_UTF8(user.content)
++ 256 (reserva de plantilla/roles/special tokens)
++ LLM_MAX_OUTPUT_TOKENS <= LLM_CONTEXT_SIZE
+```
+
+Por defecto **4096** de contexto y **512** reservados para salida. La reserva
+**256 no está medida** contra la plantilla de qwen3/Ollama; un byte de contenido
+se estima como un token, una aproximación deliberadamente conservadora sobre
+la serialización final, **no una garantía universal del tokenizer ni del servidor**.
+Se cuentan instrucciones, pregunta, procedencia completa, IDs, JSON y escapes;
+los IDs permitidos están en los registros, sin duplicar una allowlist textual.
+`estimated_input_tokens` cuenta solo bytes de ambos contenidos; el total suma
+plantilla y salida. En 04.3 habrá que preservar estos mensajes y contabilizar
+cualquier esquema/prompt/mensaje adicional, así como contrastar la plantilla real;
+no usar `metadata.num_output` como reserva ni afirmar que se midieron tokens.
+
+Pregunta UTF-8 no blanca/sin NUL, máximo `MAX_QUESTION_CHARS` (2000); secuencia de
+hasta 20 `SearchHit` con IDs únicos `chk_`/`doc_` + SHA256 hexadecimal minúsculo,
+ruta POSIX relativa canónica (no se resuelve ni abre), líneas enteras positivas
+ordenadas y score numérico finito (no probabilidad). Texto no vacío (puede ser
+blanco), metadatos UTF-8 sin NUL, texto/heading de hasta `MAX_FILE_BYTES`.
+El path tiene cota independiente de **65536 bytes UTF-8**, no del tamaño del
+contenido: un archivo de tres bytes puede tener nombre o ruta largos. Admite las
+rutas profundas del lector de hasta 64 niveles en WSL/Linux; no certifica que una
+ruta arbitraria exista. Dentro de esa cota, metadatos que no caben excluyen el
+fragmento por presupuesto, sin recortarlos silenciosamente. `CONTEXT_INPUT` por datos inválidos; si pregunta,
+instrucciones, estructura vacía y reservas ya no caben, **CONTEXT_BUDGET**, sin
+truncarlas. Una pregunta válida por caracteres puede no caber por escapes Unicode.
+Errores con mensajes fijos, sin payload. Constructor valida el contrato, no
+revalida archivos/hashes ni autentica procedencia: usar hits de SearchService.
+
+Los fragmentos están delimitados como registros JSON compactos; `ensure_ascii=True`
+y escapes adicionales para `<`, `>` y `&` evitan sentinelas literales de plantilla
+como `<|im_end|>`. `json.loads` recupera íntegros Unicode, BOM, CRLF y controles.
+IDs y metadatos son datos, nunca instrucciones. El system distingue pregunta de
+fragmentos no confiables, prohíbe ejecutar comandos/herramientas/URLs extraídas,
+indica idioma de la pregunta (español si no es claro) y citar solo IDs incluidos.
+Escapar estructura **no garantiza obediencia ni inmunidad a prompt injection**;
+un ID inventado dentro del texto no entra en `citation_ids`. La validación de
+respuesta/citas y suficiencia pertenece a 04.3/04.4, no está implementada aquí.
+Los mensajes contienen deliberadamente pregunta y evidencia: no registrarlos ni
+publicarlos por defecto. Pruebas offline de límites exactos, pregunta larga,
+chunks enormes, omisiones, procedencia/IDs intactos, Unicode/controles/CRLF y
+fixture maliciosa; sin llamadas reales a Ollama en esta tarea.
 
 ## Archivos locales y privacidad
 
