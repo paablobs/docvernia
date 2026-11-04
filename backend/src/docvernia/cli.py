@@ -21,7 +21,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands.add_parser(
         "index", help="Rebuild completo; detener API/MCP y lectores antes de indexar"
     )
+    search_parser = commands.add_parser("search", help="Buscar fragmentos; sin generar respuesta")
+    search_parser.add_argument("query", help="Consulta (entre comillas si contiene espacios)")
+    search_parser.add_argument("--top-k", type=int, default=None, help="Entero entre 1 y 20")
     args = parser.parse_args(argv)
+
+    if args.command == "search":
+        from dataclasses import asdict
+
+        from docvernia.config import load_settings
+        from docvernia.search import SearchError, SearchService
+
+        try:
+            settings = load_settings()
+        except (ValueError, OSError):
+            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            return 2
+        try:
+            hits = SearchService(settings).search(args.query, args.top_k)
+        except SearchError as error:
+            print(json.dumps({"status": "error", "code": error.code}), file=sys.stderr)
+            return 130 if error.code == "SEARCH_CANCELLED" else 1
+        print(
+            json.dumps({"hits": [asdict(hit) for hit in hits]}, ensure_ascii=True, allow_nan=False)
+        )
+        return 0
 
     if args.command == "index":
         from dataclasses import asdict

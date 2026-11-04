@@ -176,7 +176,8 @@ Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea ante
 
 ### Etapa 04 — Recuperación y generación
 
-- [ ] **04.1 — Servicio de búsqueda.** Embedding de consulta, top-k acotado y SearchHit. Cierre: consultas conocidas devuelven el documento esperado y la búsqueda sigue funcionando tras reiniciar el proceso.
+- [x] **04.1 — Servicio de búsqueda.** Embedding de consulta, top-k acotado y SearchHit. Cierre: consultas conocidas devuelven el documento esperado y la búsqueda sigue funcionando tras reiniciar el proceso.
+   - Verificado 2026-11-04: SearchService/CLI search, spec completo actual y dimensión de query medida, procedencia de hits y locks cooperantes SH→AI EX. 81 nuevas/795 pruebas totales y checks/build PASS; dos consultas reales recuperan fuentes esperadas en top-4 y consulta repetida en proceso nuevo conserva IDs. Sin rebuild, cambios de modelos ni generación/contexto; score no es suficiencia. Critic/verifier PASS; evidencia y límites en PROGRESS sección 19.
 - [ ] **04.2 — Construcción de contexto.** Presupuesto de tokens, fragmentos delimitados, instrucciones y procedencia. Cierre: pruebas con pregunta larga y chunks grandes mantienen la cota conservadora sin perder IDs de cita.
 - [ ] **04.3 — Generación local estructurada.** Conectar qwen3:4b con parámetros explícitos, validación y un único reintento acotado. Cierre: respuesta real citada, timeout controlado y respuesta inválida manejada sin bucles.
 - [ ] **04.4 — Evidencia insuficiente y citas.** Implementar abstención, filtrado de citas y bloqueo de IDs inventados. Cierre: casos respondibles, ausentes, parcialmente respaldados y documentos con instrucciones maliciosas; registrar límites observados.

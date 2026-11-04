@@ -93,6 +93,42 @@ def index_lock(root: Path, *, exclusive: bool = False) -> Iterator[None]:
         os.close(fd)
 
 
+@contextmanager
+def ai_lock(root: Path) -> Iterator[None]:
+    """Solo dentro de index_lock: serializar IA cooperante por INDEX_DIR.
+
+    Orden índice → IA, nunca recursivo. No protege clientes externos de Ollama.
+    API/ask/MCP deben integrarlo en sus tareas, no adquirirlo otra vez al anidar.
+    """
+    _directory(root)
+    fd = None
+    try:
+        fd = os.open(
+            root / ".ai.lock",
+            os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK,
+            0o600,
+        )
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise StorageError("AI_LOCK", "Lock de IA no regular; revisar INDEX_DIR.")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            if error.errno in (errno.EAGAIN, errno.EACCES):
+                raise StorageError("AI_BUSY", "IA ocupada; reintentar más tarde.") from None
+            raise
+    except BaseException as error:
+        if fd is not None:
+            os.close(fd)
+        if isinstance(error, OSError):
+            raise StorageError("AI_LOCK", "No se pudo bloquear IA.") from None
+        raise
+    try:
+        yield
+    finally:
+        os.close(fd)  # Mantener inode estable; no unlink.
+
+
 def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result: dict[str, object] = {}
     for key, value in pairs:

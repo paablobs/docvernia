@@ -4,8 +4,9 @@ Asistente local de documentación Markdown, **en construcción**. Estado actual:
 configuración local tipada, corpus ficticio, diagnóstico Ollama, lectura segura
 Markdown, chunking con procedencia, embeddings locales validados y almacenamiento
 persistente con manifest compatible, rebuild por generaciones y catálogo de
-fuentes por ID (03.3). CLI de indexación y catálogo Python interno disponibles;
-sin consultas RAG, endpoints documentales ni herramientas MCP.
+fuentes por ID y búsqueda vectorial (04.1). CLI `index`/`search` y APIs Python
+internas disponibles; sin generación de respuestas RAG, endpoints documentales
+ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -58,8 +59,9 @@ desde otro directorio. Los servidores no se inician al importar el paquete.
 ### Contrato de comandos reservado por el plan
 
 Los nombres finales quedan fijados: `doctor`, `index`, `search`, `ask`, `api` y
-`mcp`, bajo `uv run --project backend docvernia ...`. **Solo `api`, `doctor` e `index` están
-disponibles actualmente**, además de `--help` y `--version`. Los demás se incorporarán cuando
+`mcp`, bajo `uv run --project backend docvernia ...`. **`api`, `doctor`, `index` y
+`search` están disponibles actualmente**, además de `--help` y `--version`.
+Los demás se incorporarán cuando
 se ejecuten sus tareas; no hay comandos simulados que declaren éxito.
 
 ## Diagnóstico Ollama (01.3)
@@ -129,7 +131,7 @@ sobre `DOCVERNIA_ROOT`; `Settings()` solo lee entorno/defaults, no dotenv.
 Cargar configuración valida y resuelve rutas, pero no crea carpetas, comprueba
 modelos, escanea documentos ni aplica límites por sí misma. El corpus público por
 defecto está en `examples/docs/`; `read_corpus()` ya aplica los límites de lectura,
-y las etapas futuras de API aplicarán el límite de preguntas.
+y `search` ya aplica el límite de preguntas (también obligatorio para la futura API).
 La fábrica FastAPI carga Settings al iniciar sin construir clientes ni modelos.
 
 `docvernia.local_models.create_llm(settings)` y `create_embed_model(settings)`
@@ -159,7 +161,8 @@ ficticio, **no** software instalado ni instrucciones para ejecutar Docvernia.
 
 [Preguntas demo](examples/docs/09-demo-questions.md) incluye 8 preguntas con
 respuestas/fuentes manuales y 4 sin evidencia deliberadamente. Esto comprueba la
-cobertura documental, no la calidad RAG; la indexación no implementa consultas.
+cobertura documental, no la calidad RAG; la búsqueda vectorial de 04.1 es una etapa
+separada de indexar, no una respuesta generada ni evidencia de suficiencia.
 No sustituye el dataset de evaluación de una etapa posterior.
 
 ## Descubrimiento y lectura segura (02.1)
@@ -373,12 +376,12 @@ integración fijada, cubiertos por regresiones, no de privados HTTPX del SDK.
 Pruebas offline con MockTransport y sockets bloqueados; medición real separada
 en PROGRESS. Fuentes: <https://docs.ollama.com/api/embed.md> (truncate por defecto
 true) y <https://ollama.com/library/embeddinggemma>. No se ha probado todavía
-calidad de recuperación, similitud semántica, GPU ni RAG. El smoke de indexación
-real se registra por separado en PROGRESS (03.2).
+calidad general de recuperación, GPU ni RAG. Los smokes de indexación (03.2) y
+consultas conocidas (04.1) se registran por separado en PROGRESS.
 
 ## Almacenamiento y manifest (03.1)
 
-API Python de bajo nivel, **sin activación ni consultas dentro de esta capa**.
+API Python de bajo nivel, **sin activación ni inferencia dentro de esta capa**.
 El comando `index` coordina esta API mediante el rebuild de 03.2 descrito abajo.
 Este ejemplo usa vectores **sintéticos de 3 componentes**, no Ollama ni una dimensión
 real de embeddinggemma; crea y elimina únicamente un directorio temporal:
@@ -467,7 +470,8 @@ with TemporaryDirectory() as temporary:
 
 `StorageError.code` distingue `INDEX_PATH`, `INDEX_CREATE`, `INDEX_INVALID`,
 `INDEX_INCOMPATIBLE`, `INDEX_INPUT`, `INDEX_DUPLICATE`, `INDEX_WRITE`, `INDEX_READ`,
-`INDEX_RECORD`, `INDEX_CLOSED` e `INDEX_READ_ONLY` (handle de catálogo), con mensajes
+`INDEX_RECORD`, `INDEX_QUERY` (respuesta de similitud inválida), `INDEX_CLOSED`
+e `INDEX_READ_ONLY` (handle de catálogo), con mensajes
 controlados sin contenido documental
 ni errores internos. Pruebas con Chroma real local/vectores sintéticos, sockets
 Python bloqueados y reapertura incluso desde otro proceso; sin inferencia.
@@ -520,7 +524,9 @@ generations/gen_<uuid>/index/ # Manifest y Chroma; ruta física permanente.
   hasta activación/cleanup. Contención: `INDEX_BUSY`, sin esperar. Los lectores
   semánticos deben usar `generations.open_active(root, expected)` con `IndexSpec` completo
   **actual**, no copiado del manifest: toma `LOCK_SH` antes de leer `ACTIVE` y lo
-  conserva hasta cerrar el store. Lectores SH pueden coexistir, no con escritor.
+  conserva hasta cerrar el store. `SearchService` realiza el mismo protocolo
+  explícitamente para medir la dimensión de la query dentro del lock, antes de
+  construir su spec completo. Lectores SH pueden coexistir, no con escritor.
   `IndexStore` directo sigue siendo bajo nivel y **no** participa en este lock;
   procesos que ignoren el protocolo no están protegidos. No hay API/MCP funcional
   que detener automáticamente; hacerlo manualmente cuando existan.
@@ -633,6 +639,80 @@ PY
   `INDEX_INCOMPATIBLE`, etc.). Mensajes fijos sin contenido, IDs, rutas absolutas
   ni errores internos. Revisar configuración/fuentes/índice y reindexar, no reparar
   ni acceder a rutas externas como fallback. Un error de ID no requiere reindexar.
+
+## Búsqueda vectorial (04.1)
+
+Requiere un índice activo compatible y Ollama con `EMBED_MODEL` ya instalado.
+**Genera un embedding de consulta**, no carga el LLM ni genera respuestas:
+
+```bash
+uv run --locked --project backend docvernia search '¿Qué Python y SQLite necesita Brisal 0.4?'
+uv run --locked --project backend docvernia search 'BRISAL_PORT vs TOML' --top-k 4
+```
+
+API interna: `SearchService(load_settings()).search(query, top_k=None)` devuelve
+`tuple[SearchHit, ...]`, DTOs congelados con `chunk_id`, `document_id`, `path`
+relativo, `heading`, `start_line`, `end_line`, `text` original y `score`.
+
+- Valida antes de I/O: query string UTF-8, sin NUL, no blanca y de hasta
+  `MAX_QUESTION_CHARS` (2000 por defecto), sin truncar. `top_k` entero exacto
+  **1–20** (no bool/float); `None` usa `RETRIEVAL_TOP_K` (4). La representación
+  del adaptador conserva el `.strip()` de 02.3, no modifica los textos/citas.
+- `LOCK_SH` desde antes de seleccionar ACTIVE hasta cerrar recursos y volver a
+  comprobar fuentes. Además `.ai.lock`, exclusivo/no bloqueante y estable,
+  serializa búsquedas cooperantes **por INDEX_DIR**. Orden: índice → IA, liberar
+  al revés, sin unlink. Indexar ya requiere EX, por lo que excluye búsquedas.
+  Catálogo SH puede coexistir; otros índices/clientes externos de Ollama no están
+  protegidos. **05.2/07.2 siguen pendientes**: ask/HTTP/MCP deberán integrar este
+  protocolo sin adquirir recursivamente el lock al anidar ask→search.
+- Lee corpus seguro, regenera chunks y cuenta el total; observa identidad de
+  embeddings antes y después de **un único embedding real de query**, sin probe,
+  pull, fallback ni dimensión fija. Construye el `IndexSpec` completo actual y
+  abre por `IndexStore.open`, nunca por `open_catalog` ni copiando valores del
+  manifest. Comprueba binding ACTIVE/manifest/colección/count. Ambos digest `None`
+  son identidad de pesos **no verificada**; conocido/desconocido o distinto falla.
+- `IndexStore.query(vector, top_k)` valida también float32, consulta solo
+  `query_embeddings` con `n_results=min(top_k,count)` y relee IDs por `get_nodes`
+  estricto. No usa el query del adaptador modular (tiene fallback legacy/logs de
+  texto), no añade proveedor implícito, query_texts, filtros, reranking o búsquedas
+  híbridas. Chroma devuelve distancias cosine; **score = 1 - distancia**, mayor
+  es más próximo, puede ser negativo. No es probabilidad ni comparable entre
+  métricas/modelos. Orden descendente, desempate por ID; no se promete idéntica
+  selección entre vecinos empatados tras un reinicio.
+- Valida cardinalidad, unicidad y distancias finitas; compara los hits con los
+  chunks regenerados del corpus actual: IDs, texto exacto, metadata completa y
+  SOURCE. Paths de metadata nunca se abren. Relee fingerprint al terminar y no
+  entrega parciales ante error. Verifica **los registros retornados**, no audita
+  todos los no retornados ni demuestra que vectores almacenados representen sus
+  textos. SH no protege contra editores/FS hostil/cambios A→B→A; mantener fuentes
+  estables. Se pueden leer fuentes dos veces y regenerar todo por consulta.
+- No hay caché ni reconstrucción automática. Ausencia de ACTIVE falla antes de
+  Ollama; un manifest ausente/incompatible puede detectarse **después** del
+  embedding. Reindexar explícitamente con lectores detenidos si cambió corpus,
+  modelo, dimensión o chunking. Clientes cerrados antes de desbloquear incluso
+  al fallar; no se cancela ni cambia el servicio Ollama del usuario.
+
+CLI éxito: **0**, stdout JSON `{"hits": [...]}`; incluye deliberadamente texto
+público/privado del corpus seleccionado, no publicar esa salida sin revisarla.
+Errores: **1**, stderr JSON con código fijo, sin query/textos/payloads; **2** por
+configuración/argumentos, **130** por cancelación. `SearchError.code` conserva
+códigos de corpus/índice/Ollama/embedding, además de `SEARCH_INPUT`,
+`SEARCH_CHANGED`, `SEARCH_MODEL_CHANGED`, `SEARCH_FAILED`, `SEARCH_CANCELLED`;
+`AI_BUSY`/`INDEX_BUSY` indican reintentar sin esperar, `AI_LOCK` requiere revisar
+el lock/filesystem. No confundir un error de índice con «sin evidencia».
+
+**Sin contexto 04.2, generación 04.3 ni suficiencia/abstención 04.4**: top-k puede
+traer vecinos irrelevantes, incluso para preguntas no documentadas. No se aplica
+umbral ni se afirma calidad general a partir de dos smokes. Las preguntas demo
+están indexadas y pueden ocupar el primer lugar; se verifica que también aparezca
+la fuente de referencia, no se oculta esa contaminación ni se ajustan parámetros
+con ella. No sustituye el dataset/desarrollo/evaluación de 08.x.
+
+Pruebas offline con Chroma temporal y vectores sintéticos; ejecución real en
+procesos independientes registrada aparte en PROGRESS, sin rebuild ni cambios en
+modelos. API pública y shape de resultados contrastados con
+[Query and Get](https://docs.trychroma.com/docs/querying-collections/query-and-get.md)
+y el SDK Chroma fijado 1.5.9.
 
 ## Archivos locales y privacidad
 

@@ -65,5 +65,5 @@ def test_api_command_binds_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_future_command_is_not_implemented() -> None:
     with pytest.raises(SystemExit) as error:
-        main(["search"])
+        main(["ask"])
     assert error.value.code == 2

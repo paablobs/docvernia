@@ -1,6 +1,7 @@
 """Persistencia local de bajo nivel; NO rebuild, activación ni bloqueo entre procesos."""
 
 import json
+import math
 import os
 import stat
 import struct
@@ -44,6 +45,19 @@ def _chunk_coordinates(chunk: Chunk) -> tuple[int, ...]:
         chunk.end_line,
         chunk.estimated_tokens,
         chunk.overlap_tokens,
+    )
+
+
+def _float32_vectors(value: object, count: int, dimension: int) -> tuple[tuple[float, ...], ...]:
+    """Validar la representación que Chroma realmente almacena/consulta."""
+    vectors = _validated_vectors(value, count, dimension)
+    return _validated_vectors(
+        tuple(
+            tuple(struct.unpack("!f", struct.pack("!f", number))[0] for number in vector)
+            for vector in vectors
+        ),
+        count,
+        dimension,
     )
 
 
@@ -242,18 +256,8 @@ class IndexStore:
                 raise ValueError("Modelo incompatible")
             if type(batch.dimension) is not int or batch.dimension != spec.dimension:
                 raise ValueError("Dimensión incompatible")
-            vectors = _validated_vectors(batch.vectors, len(document.chunks), spec.dimension)
-            # Chroma almacena float32: validar después del redondeo IEEE-754, no
-            # solo los float64 originales. Overflow/underflow deben fallar antes
-            # de cualquier write; enviar estos mismos valores evita otra pérdida.
-            vectors = _validated_vectors(
-                tuple(
-                    tuple(struct.unpack("!f", struct.pack("!f", value))[0] for value in vector)
-                    for vector in vectors
-                ),
-                len(document.chunks),
-                spec.dimension,
-            )
+            # Mismo redondeo/validación float32 al escribir y al consultar.
+            vectors = _float32_vectors(batch.vectors, len(document.chunks), spec.dimension)
             ids = [chunk.chunk_id for chunk in document.chunks]
             if len(set(ids)) != len(ids):
                 raise ValueError("IDs repetidos")
@@ -292,6 +296,62 @@ class IndexStore:
             ) from None
         return tuple(ids)
 
+    def query(self, vector: Sequence[float], top_k: int) -> tuple[tuple[TextNode, float], ...]:
+        """Coseno: score = 1 - distancia, mayor es más próximo, NO probabilidad.
+
+        Solo vector precalculado y apertura completa. Evitar query del adaptador:
+        contiene fallback legacy y logs de texto. Releer por get_nodes estricto.
+        """
+        self._ready()
+        if self._catalog_only:
+            raise StorageError("INDEX_READ_ONLY", "Catálogo no certifica búsqueda semántica.")
+        if type(top_k) is not int or not 1 <= top_k <= 20:
+            raise StorageError("INDEX_INPUT", "top_k debe ser entero entre 1 y 20.")
+        try:
+            checked = _float32_vectors((vector,), 1, self.manifest.spec.dimension)[0]
+        except Exception:
+            raise StorageError("INDEX_INPUT", "Vector inválido o incompatible.") from None
+        limit = min(top_k, self.count)
+        if limit == 0:
+            return ()
+        try:
+            result = self._collection.query(
+                query_embeddings=[list(checked)], n_results=limit, include=["distances"]
+            )
+            ids, distances = result["ids"], result["distances"]
+            if not isinstance(ids, list) or not isinstance(distances, list):
+                raise ValueError("Columnas inválidas")
+            if len(ids) != 1 or len(distances) != 1:
+                raise ValueError("Cantidad de consultas inválida")
+            ids, distances = ids[0], distances[0]
+            if (
+                not isinstance(ids, list)
+                or not isinstance(distances, list)
+                or len(ids) != limit
+                or len(distances) != limit
+                or len(set(ids)) != limit
+                or any(not isinstance(value, str) or not value for value in ids)
+            ):
+                raise ValueError("Cardinalidad o IDs inválidos")
+            scores = []
+            for distance in distances:
+                if type(distance) not in (int, float) or not math.isfinite(distance):
+                    raise ValueError("Distancia no finita/numérica")
+                score = 1.0 - distance
+                if not math.isfinite(score):
+                    raise ValueError("Score no finito")
+                scores.append(score)
+            nodes = self.get_nodes(ids)
+            return tuple(
+                sorted(
+                    zip(nodes, scores, strict=True), key=lambda pair: (-pair[1], pair[0].node_id)
+                )
+            )
+        except Exception:
+            raise StorageError(
+                "INDEX_QUERY", "Consulta inválida o datos corruptos; reindexar."
+            ) from None
+
     def get_nodes(self, ids: Sequence[str]) -> tuple[TextNode, ...]:
         """Recuperación estricta, sin fallback legacy ni consultas por similitud."""
         self._ready()
@@ -306,6 +366,8 @@ class IndexStore:
             return ()  # La integración interpretaría [] como recuperar TODO.
         try:
             result = self._collection.get(ids=list(ids), include=["documents", "metadatas"])
+            if len(result["ids"]) != len(ids) or len(set(result["ids"])) != len(ids):
+                raise ValueError("Cardinalidad o IDs repetidos")
             found = {}
             for node_id, text, metadata in zip(
                 result["ids"], result["documents"], result["metadatas"], strict=True
