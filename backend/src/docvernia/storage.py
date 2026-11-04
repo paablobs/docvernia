@@ -22,6 +22,7 @@ from docvernia.chunking import Chunk, ChunkedDocument, chunk_document
 from docvernia.corpus import SourceDocument
 from docvernia.embeddings import EmbeddingBatch, _validated_vectors
 from docvernia.manifest import (
+    CatalogSpec,
     IndexManifest,
     IndexSpec,
     StorageError,
@@ -111,6 +112,7 @@ class IndexStore:
         self._vectors = ChromaVectorStore(chroma_collection=collection)
         self._closed = False
         self._failed = False
+        self._catalog_only = False
 
     @classmethod
     def create(cls, path: Path, spec: IndexSpec) -> Self:
@@ -145,6 +147,24 @@ class IndexStore:
         path = _path(path)
         manifest = _read_manifest(path / "manifest.json")
         manifest.require_compatible(expected)
+        return cls._open_validated(path, manifest)
+
+    @classmethod
+    def open_catalog(cls, path: Path, expected: CatalogSpec) -> Self:
+        """SOLO fuentes/metadatos offline; no certifica compatibilidad semántica.
+
+        No omitir checks ni fabricar un IndexSpec con valores guardados. Digest y
+        dimensión persistidos son históricos; open sigue exigiendo spec completo.
+        """
+        path = _path(path)
+        manifest = _read_manifest(path / "manifest.json")
+        manifest.require_catalog_compatible(expected)
+        store = cls._open_validated(path, manifest)
+        store._catalog_only = True
+        return store
+
+    @classmethod
+    def _open_validated(cls, path: Path, manifest: IndexManifest) -> Self:
         chroma_path = path / "chroma"
         if chroma_path.is_symlink() or not _regular(chroma_path / "chroma.sqlite3"):
             raise StorageError("INDEX_INVALID", "Base de datos ausente o inválida; reindexar.")
@@ -183,6 +203,8 @@ class IndexStore:
     def add(self, document: ChunkedDocument, batch: EmbeddingBatch) -> tuple[str, ...]:
         """Validar todo antes del primer write. Rechazar duplicados, nunca upsert."""
         self._ready()
+        if self._catalog_only:
+            raise StorageError("INDEX_READ_ONLY", "Apertura de catálogo no permite escrituras.")
         spec = self.manifest.spec
         try:
             relative_path(document.path)

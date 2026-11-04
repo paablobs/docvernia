@@ -109,6 +109,19 @@ class IndexSpec(_Frozen):
         return value
 
 
+class CatalogSpec(_Frozen):
+    """Compatibilidad SOLO de fuentes, no de vectores/digest/dimensión actuales."""
+
+    embedding_model: str
+    chunking: ChunkingSpec = ChunkingSpec()
+    corpus_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    @field_validator("embedding_model")
+    @classmethod
+    def model_name(cls, value: str) -> str:
+        return canonical_model(value)
+
+
 class IndexManifest(_Frozen):
     schema_version: Literal[1] = 1
     storage_format: Literal["chroma-v1"] = "chroma-v1"
@@ -134,6 +147,17 @@ class IndexManifest(_Frozen):
         self.spec.chunking.require_supported()
         expected.chunking.require_supported()
         if self.spec != expected:
+            raise StorageError("INDEX_INCOMPATIBLE", "Configuración o corpus cambió; reindexar.")
+
+    def require_catalog_compatible(self, expected: CatalogSpec) -> None:
+        """No acredita pesos/dimensión actuales; nunca usar para búsqueda semántica."""
+        self.spec.chunking.require_supported()
+        expected.chunking.require_supported()
+        if (
+            self.spec.embedding_model != expected.embedding_model
+            or self.spec.chunking != expected.chunking
+            or self.spec.corpus_fingerprint != expected.corpus_fingerprint
+        ):
             raise StorageError("INDEX_INCOMPATIBLE", "Configuración o corpus cambió; reindexar.")
 
     def canonical_bytes(self) -> bytes:

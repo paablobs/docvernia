@@ -3,8 +3,9 @@
 Asistente local de documentación Markdown, **en construcción**. Estado actual:
 configuración local tipada, corpus ficticio, diagnóstico Ollama, lectura segura
 Markdown, chunking con procedencia, embeddings locales validados y almacenamiento
-persistente con manifest compatible y rebuild por generaciones (03.2). CLI de
-indexación disponible; sin consultas RAG, catálogo ni herramientas MCP.
+persistente con manifest compatible, rebuild por generaciones y catálogo de
+fuentes por ID (03.3). CLI de indexación y catálogo Python interno disponibles;
+sin consultas RAG, endpoints documentales ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -416,7 +417,9 @@ with TemporaryDirectory() as temporary:
   `open` exige manifest válido y BD existente: no crea colección ni BD vacía al
   detectar un índice ausente. Manifest JSON acotado a 65536 bytes, sin claves
   duplicadas, esquema **1**, campos extra prohibidos, tipos estrictos y fecha UTC.
-- `IndexSpec` completo es obligatorio al abrir. Compara modelo canónico (tag ausente
+- `IndexSpec` completo es obligatorio para `open` (el catálogo de 03.3 tiene una
+  apertura metadata-only distinta, que no acredita compatibilidad semántica).
+  `open` compara modelo canónico (tag ausente
   equivale a `:latest`), digest SHA-256 opcional, dimensión **medida por el caller**,
   algoritmo/estimador/presupuestos de chunking, fingerprint del corpus y métrica
   `cosine`. No compara fecha de creación, rutas de máquina, LLM, top-k ni timeouts.
@@ -464,7 +467,8 @@ with TemporaryDirectory() as temporary:
 
 `StorageError.code` distingue `INDEX_PATH`, `INDEX_CREATE`, `INDEX_INVALID`,
 `INDEX_INCOMPATIBLE`, `INDEX_INPUT`, `INDEX_DUPLICATE`, `INDEX_WRITE`, `INDEX_READ`,
-`INDEX_RECORD` e `INDEX_CLOSED`, con mensajes controlados sin contenido documental
+`INDEX_RECORD`, `INDEX_CLOSED` e `INDEX_READ_ONLY` (handle de catálogo), con mensajes
+controlados sin contenido documental
 ni errores internos. Pruebas con Chroma real local/vectores sintéticos, sockets
 Python bloqueados y reapertura incluso desde otro proceso; sin inferencia.
 Fuentes: [cliente persistente](https://docs.trychroma.com/docs/run-chroma/clients.md),
@@ -514,7 +518,7 @@ generations/gen_<uuid>/index/ # Manifest y Chroma; ruta física permanente.
 
 - Rebuild toma `flock(LOCK_EX | LOCK_NB)` **antes** de corpus/modelo y lo mantiene
   hasta activación/cleanup. Contención: `INDEX_BUSY`, sin esperar. Los lectores
-  deben usar `generations.open_active(root, expected)` con `IndexSpec` completo
+  semánticos deben usar `generations.open_active(root, expected)` con `IndexSpec` completo
   **actual**, no copiado del manifest: toma `LOCK_SH` antes de leer `ACTIVE` y lo
   conserva hasta cerrar el store. Lectores SH pueden coexistir, no con escritor.
   `IndexStore` directo sigue siendo bajo nivel y **no** participa en este lock;
@@ -561,6 +565,74 @@ lector/modelo/store, etc.), **2** configuración inválida antes del trabajo y
 no asumir rollback por el exit code. Las pruebas automatizadas usan Chroma real
 con vectores sintéticos y sockets bloqueados; indexaciones reales son checks
 separados registrados en PROGRESS, nunca parte de pytest.
+
+## Catálogo documental offline (03.3)
+
+API Python interna de **fuentes**, sin CLI/endpoints nuevos ni búsquedas. Requiere
+un rebuild válido previo, pero no Ollama disponible ni cargar/generar modelos:
+
+```bash
+uv run --locked --project backend python - <<'PY'
+import json
+from dataclasses import asdict
+from docvernia.catalog import CatalogError, DocumentCatalog
+from docvernia.config import load_settings
+
+catalog = DocumentCatalog(load_settings())
+try:
+    documents = catalog.list_documents()
+    print(json.dumps([asdict(doc) for doc in documents], ensure_ascii=True))
+    if documents:
+        document = catalog.get_document(documents[0].id)
+        print(document.path, len(document.text), "caracteres originales")
+except CatalogError as error:
+    raise SystemExit(str(error))
+PY
+```
+
+- `list_documents() -> tuple[DocumentSummary, ...]`: DTO congelado `id`, `path`
+  relativo POSIX y `title`, ordenado por ruta. Usa los IDs/títulos del chunking:
+  `doc_` + SHA de la ruta; primer heading reconocido no vacío o stem del archivo.
+- `get_document(id) -> DocumentContent`: añade `text` **original completo** de la
+  fuente actual validada, incluido BOM/Unicode/CRLF. Solo acepta un ID exacto
+  `doc_[0-9a-f]{64}` y exige pertenencia al catálogo. Paths, URLs, percent-encoding,
+  mayúsculas o sufijos se rechazan antes del I/O; nunca se convierte un ID ni un
+  path de metadata en una ruta que abrir. Los IDs **no** son secretos ni tokens
+  de autorización; un corpus seleccionado no sustituye autenticación futura.
+- Cada operación adquiere **un LOCK_SH no bloqueante** antes de elegir ACTIVE y
+  leer fuentes. Lo conserva durante lectura segura `read_corpus`, fingerprint,
+  compatibilidad, regeneración de todos los chunks y comparación de sus IDs,
+  texto exacto, metadata completa y relación SOURCE contra la BD. Comprueba SHA
+  de manifest, cantidad de ACTIVE/store y total regenerado; no basta count ni un
+  registro aislado correcto. Cierra Chroma antes de desbloquear y devuelve DTOs,
+  nunca un handle vivo. Recuperación por lotes de hasta **128** chunks.
+- Relee el corpus útil al terminar para detectar cambios observables durante la
+  verificación. No hay caché: incluso GET valida **todo** el corpus/índice y lee
+  fuentes dos veces. Es deliberadamente más costoso que una consulta individual.
+  Mantener documentos estables: SH protege de indexadores cooperantes, **no** de
+  editores, cambios revertidos entre lecturas ni un propietario hostil. No es un
+  snapshot transaccional. Se devuelve el texto ya leído, no una reapertura por path.
+- Modificación/adición/borrado/renombrado de Markdown útil o configuración
+  incompatible falla **sin resultados parciales**, indicando reindexar con
+  `docvernia index` y lectores detenidos. Se conservan límites y omisiones del
+  lector: vacíos/blancos, symlinks, archivos no Markdown/excluidos no entran en el
+  catálogo ni en su fingerprint. Cambiar solo un omitido no invalida el índice;
+  perder un documento antes aceptado por sustituirlo con symlink sí lo invalida.
+- `CatalogSpec` / `IndexStore.open_catalog` son una apertura **específica de solo
+  metadatos/texto**: comparan nombre canónico de embeddings, chunking actual y
+  fingerprint del corpus; conservan las comprobaciones de manifest/colección y
+  rechazan `add` con `INDEX_READ_ONLY`. Dimensión y digest guardados son datos
+  **históricos**, no una comprobación de los pesos actualmente instalados. No se
+  contacta Ollama: un tag mutable puede haber cambiado sin impedir la lectura
+  documental. Esta vía **no certifica compatibilidad para búsqueda semántica**.
+  No fabrica un `IndexSpec` copiando el manifest ni debilita `open`/`open_active`:
+  para usar vectores siguen obligatorios identidad/dimensión actuales completas.
+- `CatalogError.code`: `CATALOG_ID` (formato), `CATALOG_NOT_FOUND` (ID desconocido),
+  `CATALOG_CHANGED` (cambio durante lectura), `CATALOG_READ` (fallo controlado), o
+  código de corpus/store/generación (`INDEX_BUSY`, `INDEX_MISSING`,
+  `INDEX_INCOMPATIBLE`, etc.). Mensajes fijos sin contenido, IDs, rutas absolutas
+  ni errores internos. Revisar configuración/fuentes/índice y reindexar, no reparar
+  ni acceder a rutas externas como fallback. Un error de ID no requiere reindexar.
 
 ## Archivos locales y privacidad
 
