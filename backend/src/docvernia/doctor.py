@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Annotated
 
 import httpx
-from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
+from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError, field_validator
 
 from docvernia.config import Settings
 
@@ -42,6 +42,29 @@ class _Tags(_Metadata):
     models: list[_Model]
 
 
+@dataclass(frozen=True)
+class EmbeddingIdentity:
+    model_name: str
+    digest: str | None
+
+
+class _EmbeddingModel(_Model):
+    digest: str | None = None
+
+    @field_validator("digest")
+    @classmethod
+    def valid_digest(cls, value: str | None) -> str | None:
+        if value is not None:
+            value = value.removeprefix("sha256:").lower()
+            if len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
+                raise ValueError("Digest no válido")
+        return value
+
+
+class _EmbeddingTags(_Metadata):
+    models: list[_EmbeddingModel]
+
+
 def _canonical_name(name: str) -> str:
     """Solo un tag ausente equivale a :latest; preservar namespace y otros tags."""
     return name if ":" in name.rsplit("/", 1)[-1] else f"{name}:latest"
@@ -72,6 +95,29 @@ def _get_metadata(client: httpx.Client, path: str) -> object:
         raise DoctorError(
             "OLLAMA_INVALID_RESPONSE", "Ollama devolvió metadatos JSON inválidos."
         ) from None
+
+
+def embedding_identity(settings: Settings) -> EmbeddingIdentity:
+    """Solo GET tags: requiere únicamente embeddings, sin cargas/pull ni LLM."""
+    with httpx.Client(
+        base_url=str(settings.ollama_base_url),
+        timeout=settings.ollama_timeout_seconds,
+        trust_env=False,
+        follow_redirects=False,
+    ) as client:
+        try:
+            tags = _EmbeddingTags.model_validate(_get_metadata(client, "/api/tags"))
+        except ValidationError:
+            raise DoctorError("OLLAMA_INVALID_RESPONSE", "Identidad de modelo inválida.") from None
+    name = _canonical_name(settings.embed_model)
+    matching = [model for model in tags.models if _canonical_name(model.name) == name]
+    if not matching:
+        raise DoctorError("MODEL_MISSING", "Falta el modelo de embeddings; revisar ollama list.")
+    if any(model.remote_host or model.remote_model for model in matching):
+        raise DoctorError("MODEL_REMOTE", "Embeddings debe ser un modelo local, no remoto.")
+    if len({model.digest for model in matching}) != 1:
+        raise DoctorError("MODEL_AMBIGUOUS", "La etiqueta declara identidades contradictorias.")
+    return EmbeddingIdentity(name, matching[0].digest)
 
 
 def check_ollama(settings: Settings) -> DoctorReport:

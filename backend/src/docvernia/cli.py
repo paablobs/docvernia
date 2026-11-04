@@ -18,7 +18,42 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("api", help="Iniciar el esqueleto HTTP en 127.0.0.1:8000")
     commands.add_parser("doctor", help="Comprobar Ollama y modelos sin cargarlos ni descargarlos")
+    commands.add_parser(
+        "index", help="Rebuild completo; detener API/MCP y lectores antes de indexar"
+    )
     args = parser.parse_args(argv)
+
+    if args.command == "index":
+        from dataclasses import asdict
+
+        from docvernia.config import load_settings
+        from docvernia.indexing import IndexingError, rebuild
+
+        try:
+            settings = load_settings()
+        except (ValueError, OSError):
+            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            return 2
+        try:
+            report = rebuild(settings)
+        except IndexingError as error:
+            print(
+                json.dumps(
+                    {
+                        "status": "error",
+                        "code": error.code,
+                        "files": error.files,
+                        "chunks": error.chunks,
+                        "skipped": error.skipped,
+                        "errors": 1,
+                    },
+                    ensure_ascii=True,
+                ),
+                file=sys.stderr,
+            )
+            return 130 if error.code == "INDEX_CANCELLED" else 1
+        print(json.dumps({"status": "ok", **asdict(report)}, ensure_ascii=True))
+        return 0
 
     if args.command == "doctor":
         from docvernia.config import load_settings

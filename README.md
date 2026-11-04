@@ -3,8 +3,8 @@
 Asistente local de documentación Markdown, **en construcción**. Estado actual:
 configuración local tipada, corpus ficticio, diagnóstico Ollama, lectura segura
 Markdown, chunking con procedencia, embeddings locales validados y almacenamiento
-persistente con manifest compatible (03.1). Sin CLI de indexación, corpus indexado,
-consultas RAG ni herramientas MCP.
+persistente con manifest compatible y rebuild por generaciones (03.2). CLI de
+indexación disponible; sin consultas RAG, catálogo ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -57,7 +57,7 @@ desde otro directorio. Los servidores no se inician al importar el paquete.
 ### Contrato de comandos reservado por el plan
 
 Los nombres finales quedan fijados: `doctor`, `index`, `search`, `ask`, `api` y
-`mcp`, bajo `uv run --project backend docvernia ...`. **Solo `api` y `doctor` están
+`mcp`, bajo `uv run --project backend docvernia ...`. **Solo `api`, `doctor` e `index` están
 disponibles actualmente**, además de `--help` y `--version`. Los demás se incorporarán cuando
 se ejecuten sus tareas; no hay comandos simulados que declaren éxito.
 
@@ -158,12 +158,12 @@ ficticio, **no** software instalado ni instrucciones para ejecutar Docvernia.
 
 [Preguntas demo](examples/docs/09-demo-questions.md) incluye 8 preguntas con
 respuestas/fuentes manuales y 4 sin evidencia deliberadamente. Esto comprueba la
-cobertura documental, no la calidad RAG; todavía no hay indexación ni consultas.
+cobertura documental, no la calidad RAG; la indexación no implementa consultas.
 No sustituye el dataset de evaluación de una etapa posterior.
 
 ## Descubrimiento y lectura segura (02.1)
 
-Solo API Python interna, **sin comando `index` ni endpoint nuevo**:
+API Python interna de lectura (también utilizada por `index`), sin endpoint nuevo:
 
 ```bash
 uv run --locked --project backend python - <<'PY'
@@ -301,8 +301,8 @@ módulo: **10000 secciones y 10000 chunks por documento**, con `ValueError`
 recorren como iteradores. No son variables de entorno ni garantía de RAM para
 acumular documentos ilimitados. En el flujo normal `read_corpus()` ya aplica sus
 límites y omite vacíos con motivo explícito. El módulo de chunking no hace I/O;
-la persistencia explícita de 03.1 se describe abajo. No existe todavía comando
-`index`, pipeline de rebuild ni endpoint de chunking.
+la persistencia explícita de 03.1 y el rebuild de 03.2 se describen abajo.
+No existe endpoint de chunking.
 
 ## Embeddings locales (02.3)
 
@@ -372,11 +372,13 @@ integración fijada, cubiertos por regresiones, no de privados HTTPX del SDK.
 Pruebas offline con MockTransport y sockets bloqueados; medición real separada
 en PROGRESS. Fuentes: <https://docs.ollama.com/api/embed.md> (truncate por defecto
 true) y <https://ollama.com/library/embeddinggemma>. No se ha probado todavía
-calidad de recuperación, similitud semántica, GPU, indexación ni RAG.
+calidad de recuperación, similitud semántica, GPU ni RAG. El smoke de indexación
+real se registra por separado en PROGRESS (03.2).
 
 ## Almacenamiento y manifest (03.1)
 
-API Python de bajo nivel, **sin comando `index`, rebuild, activación ni consultas**.
+API Python de bajo nivel, **sin activación ni consultas dentro de esta capa**.
+El comando `index` coordina esta API mediante el rebuild de 03.2 descrito abajo.
 Este ejemplo usa vectores **sintéticos de 3 componentes**, no Ollama ni una dimensión
 real de embeddinggemma; crea y elimina únicamente un directorio temporal:
 
@@ -454,8 +456,8 @@ with TemporaryDirectory() as temporary:
   refcounted; no detiene sistemas privados ni clientes compartidos ajenos.
 - **No hay transacción de generación, staging/activación ni locks entre procesos**
   en esta capa. `add` puede escribir parcialmente si falla el backend; el handle
-  queda inutilizable salvo para cerrar. Reabrir no prueba completitud: el futuro
-  rebuild (03.2) debe descartar staging fallido y no activarlo, preservando el índice
+  queda inutilizable salvo para cerrar. Reabrir no prueba completitud: el
+  rebuild (03.2) descarta staging fallido antes de intentar activarlo, preservando el índice
   válido previo. Usar secuencialmente, con directorio confiable; no hay sandbox
   contra propietario hostil, montajes o carreras de filesystem. No se borra una
   creación fallida: queda para inspección/limpieza explícita del caller.
@@ -469,6 +471,96 @@ Fuentes: [cliente persistente](https://docs.trychroma.com/docs/run-chroma/client
 [configuración cosine](https://docs.trychroma.com/docs/collections/configure.md) y
 [telemetría](https://docs.trychroma.com/docs/overview/oss.md). El SDK fijado 1.5.9
 no recoge product telemetry (desde 1.5.4); no se habilitan exporters externos.
+
+## Rebuild seguro por generaciones (03.2)
+
+**Detener API, MCP y lectores antes de indexar.** Se requiere Ollama accesible y
+el modelo de embeddings ya instalado. No se descarga, reinstala ni cambia un
+modelo para ocultar un fallo. No se necesita cargar el LLM.
+
+```bash
+uv run --locked --project backend docvernia index
+# Repetir reconstruye desde cero, no hace append/upsert al índice anterior.
+uv run --locked --project backend docvernia index
+```
+
+Usa `DOCS_DIR`/`INDEX_DIR` de Settings. Cada ejecución lee Markdown útil con sus
+límites, consulta solo `GET /api/tags` para la identidad de embeddings, genera los
+chunks y llama a `/api/embed` con el adaptador local de 02.3. La dimensión se mide
+con el **primer batch de chunks reales y se reutiliza ese batch**, sin probe ni
+valor fijo. `keep_alive=0` y batch 1 permanecen: un corpus puede tardar por las
+cargas sucesivas del modelo. El timeout HTTP es por fase, no para todo el rebuild.
+
+Un chunk compuesto **solo de blancos** conserva texto, IDs y coordenadas exactos.
+Únicamente como representación para generar su vector se usa el texto completo
+sin modificar del chunk no vacío más cercano **del mismo documento**, por ordinal;
+en empate gana el anterior. También se aplica al primer batch. No se descarta,
+normaliza ni inventa texto/vectores; el validador de embeddings sigue rechazando
+entradas vacías. Es un compromiso semántico explícito: hereda similitud del vecino
+y puede ocupar slots de recuperación futura, no significa que whitespace tenga
+significado. Los documentos totalmente vacíos/blancos ya se omiten en el lector.
+Los demás inputs no cambian. No cambia el esquema: rebuilds previos exitosos no
+podían contener estos chunks, aunque el store de bajo nivel sí acepta vectores
+externos para ellos. Cambios futuros de esta regla exigirán revisar el versionado
+de la representación; aquí no se implementan filtros ni consultas.
+
+Layout dentro de `INDEX_DIR` (ignorado por Git):
+
+```text
+.lock                         # Inodo persistente; nunca unlink/replace.
+ACTIVE                        # JSON: versión, generación, SHA manifest, chunks.
+generations/gen_<uuid>/index/ # Manifest y Chroma; ruta física permanente.
+```
+
+- Rebuild toma `flock(LOCK_EX | LOCK_NB)` **antes** de corpus/modelo y lo mantiene
+  hasta activación/cleanup. Contención: `INDEX_BUSY`, sin esperar. Los lectores
+  deben usar `generations.open_active(root, expected)` con `IndexSpec` completo
+  **actual**, no copiado del manifest: toma `LOCK_SH` antes de leer `ACTIVE` y lo
+  conserva hasta cerrar el store. Lectores SH pueden coexistir, no con escritor.
+  `IndexStore` directo sigue siendo bajo nivel y **no** participa en este lock;
+  procesos que ignoren el protocolo no están protegidos. No hay API/MCP funcional
+  que detener automáticamente; hacerlo manualmente cuando existan.
+- Una generación UUID nueva, aún no referenciada, es staging lógico. No se renombra
+  su base de datos ni se reutilizan huérfanos. Escribe cada documento una sola vez,
+  cierra clientes/modelo y vuelve a abrir en la misma ruta. Verifica cantidad y
+  **todos** los IDs/textos esperados por lotes de hasta 128 con lectura estricta.
+  Relee el corpus útil y la identidad del modelo antes de publicar; un cambio
+  detectado aborta. Manifest incluye digest cuando Ollama lo proporciona; ausencia
+  en ambas lecturas queda como `None` (**pesos no verificados**), no se inventa.
+  Cambios conocido/desconocido, digest o identidad fallan; un digest malformado,
+  selección remota o etiqueta ambigua también falla.
+- `ACTIVE` tiene esquema estricto, UUID canónico, SHA y cantidad positiva. Al leer,
+  se acotan bytes, se rechazan duplicados, extras, enlaces, FIFO y rutas arbitrarias;
+  el lector comprueba SHA del manifest y count. El escritor prepara un temporal,
+  hace flush/fsync y `os.replace` atómico: ese replace es el punto de commit. Un
+  fallo ordinario **anterior al intento** no toca el ACTIVE válido y solo elimina
+  staging cuya creación pertenece a esa invocación. Nunca borra generaciones
+  anteriores ni directorios preexistentes por una colisión.
+- Una señal/error alrededor de publicación puede llegar **después** del replace:
+  responde `INDEX_ACTIVATION_UNCERTAIN`, retiene el candidato y **no** promete que
+  siga activo el anterior. No intenta rollback. Con procesos detenidos, comprobar
+  `ACTIVE`/manifest antes de reintentar o limpiar manualmente. Fallo de fsync del
+  directorio después del commit devuelve éxito con `durability_warning=true`.
+  No se promete durabilidad de toda la BD frente a apagado abrupto. Generaciones
+  anteriores y huérfanos pueden ocupar disco; no hay GC/limpieza automática.
+- Corpus vacío/sin Markdown útil falla `INDEX_EMPTY`, sin publicar un índice vacío.
+  El formato directo de 03.1 en la raíz no se migra ni borra: `INDEX_LAYOUT`; elegir
+  un `INDEX_DIR` nuevo. Se requiere filesystem local Linux/WSL2 confiable y estable:
+  no es snapshot ni sandbox frente al propietario hostil, cambios revertidos entre
+  comprobaciones, montajes o clientes no cooperantes. No se certifica calidad RAG.
+
+Salida JSON con `status`, `files`, `chunks`, `skipped`, `errors`; en éxito también
+`generation`, `dimension`, `durability_warning`. Files/chunks cuentan escrituras
+completadas, no la cantidad activa en caso de error ni un progreso futuro.
+`skipped` cuenta omisiones explícitas del lector (archivos o directorios); `errors`
+es 0/1, no el número de documentos defectuosos. No imprime texto, vectores, paths
+absolutos, payloads ni excepciones internas. Exit **0** éxito/stdout, **1** fallo/
+stderr (`INDEX_BUSY`, `INDEX_CHANGED`, `INDEX_VERIFY`, `INDEX_BUILD`, códigos del
+lector/modelo/store, etc.), **2** configuración inválida antes del trabajo y
+**130** cancelación conocida antes de publicación. Tras un resultado incierto,
+no asumir rollback por el exit code. Las pruebas automatizadas usan Chroma real
+con vectores sintéticos y sockets bloqueados; indexaciones reales son checks
+separados registrados en PROGRESS, nunca parte de pytest.
 
 ## Archivos locales y privacidad
 
