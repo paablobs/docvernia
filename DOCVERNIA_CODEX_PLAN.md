@@ -187,7 +187,8 @@ Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea ante
 
 ### Etapa 05 — API local
 
-- [ ] **05.1 — Endpoints de lectura y estado.** Implementar health, status, documents y search con contratos. Cierre: pruebas HTTP de éxito y dependencias ausentes, sin cargar modelos desde health.
+- [x] **05.1 — Endpoints de lectura y estado.** Implementar health, status, documents y search con contratos. Cierre: pruebas HTTP de éxito y dependencias ausentes, sin cargar modelos desde health.
+   - Verificado 2026-11-05: cinco rutas tipadas, catálogo/texto original y búsqueda con servicios/locks existentes, errores seguros y status por componentes sin inferencia (residencia desconocida/compatibilidad semántica no comprobada). 55 nuevas/1028 pruebas y checks/build PASS; health en proceso fresco sin SDK/clientes/red/índice, HTTP real con 10 documentos/búsqueda y Ollama/índice ausentes, 409/422/404/503 controlados. INVALID_UTF8 corregido con tres regresiones RED→PASS; critic y verifier finales PASS, detalles/límites PROGRESS sección 23. Sin ask HTTP, nuevas dependencias, reindexado, cambios de modelos/globales ni push.
 - [ ] **05.2 — Endpoint de preguntas.** Implementar ask, validación, tiempos, errores y exclusión de IA entre procesos. Cierre: integración local y prueba de dos peticiones concurrentes con respuesta busy predecible.
 - [ ] **05.3 — Ajustes de ejecución local.** Bind a loopback, CORS limitado al frontend y logs sin contenidos completos por defecto. Cierre: URLs y puertos documentados, sin exposición a red local ni telemetría propia.
 

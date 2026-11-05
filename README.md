@@ -6,8 +6,8 @@ Markdown, chunking con procedencia, embeddings locales validados y almacenamient
 persistente con manifest compatible, rebuild por generaciones y catálogo de
 fuentes por ID, búsqueda vectorial, contexto acotado, generación local JSON y
 política de evidencia/citas con abstención explícita (04.4).
-CLI `index`/`search`/`ask` y APIs Python internas disponibles; aún sin endpoints
-documentales ni herramientas MCP. Calidad/fidelidad no están garantizadas.
+CLI `index`/`search`/`ask`, APIs Python y endpoints HTTP de estado/catálogo/búsqueda
+(05.1) disponibles; sin `/ask` HTTP ni herramientas MCP. Calidad/fidelidad no están garantizadas.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -37,9 +37,9 @@ uv run --locked --project backend docvernia api
 npm --prefix frontend run dev
 ```
 
-- API: <http://127.0.0.1:8000/openapi.json>, solo esquema OpenAPI vacío. Aún no hay
-  endpoints funcionales; `/health`, por ejemplo, responde 404. `/docs` y `/redoc`
-  están desactivados para no cargar JavaScript/CSS desde CDNs externos.
+- API: <http://127.0.0.1:8000/openapi.json>, contratos de health/status/documents/search.
+  `/health` responde `{"status":"ok"}` sin consultar dependencias. `/docs` y `/redoc`
+  siguen desactivados para no cargar JavaScript/CSS desde CDNs externos. Ver sección05.1.
 - React/Vite: <http://127.0.0.1:5173>, pantalla estática que indica el estado del
   proyecto. No contacta la API ni Ollama. Puerto fijo: falla si está ocupado.
 - Detener cada proceso con `Ctrl+C`. Ambos escuchan únicamente en loopback.
@@ -132,7 +132,7 @@ sobre `DOCVERNIA_ROOT`; `Settings()` solo lee entorno/defaults, no dotenv.
 Cargar configuración valida y resuelve rutas, pero no crea carpetas, comprueba
 modelos, escanea documentos ni aplica límites por sí misma. El corpus público por
 defecto está en `examples/docs/`; `read_corpus()` ya aplica los límites de lectura,
-y `search` ya aplica el límite de preguntas (también obligatorio para la futura API).
+y `search` ya aplica el límite de preguntas (también en POST `/search`).
 La fábrica FastAPI carga Settings al iniciar sin construir clientes ni modelos.
 
 `docvernia.local_models.create_llm(settings)` y `create_embed_model(settings)`
@@ -529,8 +529,8 @@ generations/gen_<uuid>/index/ # Manifest y Chroma; ruta física permanente.
   explícitamente para medir la dimensión de la query dentro del lock, antes de
   construir su spec completo. Lectores SH pueden coexistir, no con escritor.
   `IndexStore` directo sigue siendo bajo nivel y **no** participa en este lock;
-  procesos que ignoren el protocolo no están protegidos. No hay API/MCP funcional
-  que detener automáticamente; hacerlo manualmente cuando existan.
+  procesos que ignoren el protocolo no están protegidos. Detener la API manualmente
+  antes de indexar; no hay detención automática ni MCP funcional.
 - Una generación UUID nueva, aún no referenciada, es staging lógico. No se renombra
   su base de datos ni se reutilizan huérfanos. Escribe cada documento una sola vez,
   cierra clientes/modelo y vuelve a abrir en la misma ruta. Verifica cantidad y
@@ -665,8 +665,9 @@ relativo, `heading`, `start_line`, `end_line`, `text` original y `score`.
   al revés, sin unlink. Indexar ya requiere EX, por lo que excluye búsquedas.
   Catálogo SH puede coexistir; otros índices/clientes externos de Ollama no están
   protegidos. `ask` ya mantiene ambos locks a través de búsqueda y generación,
-  sin adquisición recursiva. **05.2/07.2 siguen pendientes**: HTTP/MCP deberán
-  reutilizar este protocolo sin envolverlo en una adquisición recursiva.
+  sin adquisición recursiva. POST `/search` ya delega al servicio sin doble lock.
+  **05.2/07.2 siguen pendientes**: ask HTTP/MCP deberán reutilizar este protocolo
+  sin envolverlo en una adquisición recursiva.
 - Lee corpus seguro, regenera chunks y cuenta el total; observa identidad de
   embeddings antes y después de **un único embedding real de query**, sin probe,
   pull, fallback ni dimensión fija. Construye el `IndexSpec` completo actual y
@@ -961,7 +962,99 @@ Fixtures de desarrollo/regresión: `backend/tests/fixtures/evidence/`. Pruebas
 unitarias usan sockets bloqueados; observaciones reales separan pipeline completo
 y generación con fragmentos sintéticos maliciosos **sin recuperación**. Ver
 PROGRESS para resultados, admisión y límites observados; no confundir éxito del
-mock con resistencia semántica. No crear datasets/evaluador08 ni avanzar API05 aquí.
+mock con resistencia semántica. No se creó dataset/evaluador08 en04.4; la capa
+HTTP05.1 descrita abajo no modifica esa política ni sus dos fallos conocidos.
+
+## HTTP de lectura, estado y búsqueda (05.1)
+
+Servidor local: `uv run --locked --project backend docvernia api` en127.0.0.1:8000.
+Sin `/ask` (05.2), CORS/logworkflow (05.3), integración UI ni MCP. No exponer a red
+pública: no hay autenticación/autorización; conocer un ID no otorga aislamiento.
+
+| Método/ruta | Respuesta 200 |
+| --- | --- |
+| `GET /health` | `{"status":"ok"}`: solo proceso, sin servicios/clientes/índice/red/modelos |
+| `GET /status` | `ollama`, `models.llm`, `models.embedding`, `index`: inspección, **no readiness semántico** |
+| `GET /documents` | `{"documents":[{"id":"doc_…","path":"relativo.md","title":"…"}]}` |
+| `GET /documents/{document_id}` | `id`, `path`, `title`, `text` original UTF-8/BOM/CRLF; solo ID válido y existente |
+| `POST /search` | `{"hits":[SearchHit,…]}`; todos los campos del servicio, score no probabilidad |
+
+```bash
+curl --fail-with-body http://127.0.0.1:8000/health
+curl --fail-with-body http://127.0.0.1:8000/status
+curl --fail-with-body http://127.0.0.1:8000/documents
+# Sustituir doc_… por un ID real del listado; nunca un path del disco.
+curl --fail-with-body http://127.0.0.1:8000/documents/doc_ID_REAL
+curl --fail-with-body http://127.0.0.1:8000/search \
+  -H 'Content-Type: application/json' \
+  --data '{"query":"¿Qué versión de Python necesita Brisal?","top_k":4}'
+```
+
+### Contratos, validación y errores
+
+Contratos Pydantic en `docvernia.http_contracts`; DTOs HTTP ligeros independientes
+se validan por atributos de los dataclasses de catálogo/búsqueda, evitando importar
+Chroma/SDKs desde factory/health. `create_app(settings=None)` carga configuración
+una vez o permite inyección explícita; rutas síncronas ejecutadas en threadpool.
+No caché nuevo, proveedores implícitos ni segundo lock alrededor del servicio.
+
+Search acepta exclusivamente objeto JSON `query: str`, `top_k: int | null`
+opcional (null/omitido usa4 o RETRIEVAL_TOP_K). Entero exacto1–20, no bool/float/string;
+extras prohibidos. Servicio verifica límite configurado MAX_QUESTION_CHARS(2000),
+UTF-8/no NUL/no blancos antes de I/O, sin trim/truncar. Código de input puede ser
+`INVALID_INPUT` del contrato o `SEARCH_INPUT` del servicio. GET documento acepta
+`doc_`+64hex minúsculas, comprueba pertenencia al corpus; path/traversal nunca se
+abre. Una URL con slash codificado puede fallar en routing con404, no siempre422.
+
+Errores JSON estables: `{"code":"…","message":"mensaje fijo","details":{}}`.
+No strings/cadenas de excepción, pregunta, payload remoto, Settings/rutas absolutas,
+ni `input/ctx/loc` de validación reflejados. No filtrar/rescatar resultados erróneos.
+
+| HTTP | Significado |
+| --- | --- |
+| 422 | Input/schema/JSON inválido, SEARCH_INPUT o CATALOG_ID |
+| 404 | Ruta o documento inexistente (CATALOG_NOT_FOUND) |
+| 405 | Método no permitido, header Allow conservado |
+| 409 | INDEX_BUSY, AI_BUSY o EMBED_BUSY |
+| 503 | Ollama/modelo/embeddings, índice incompatible/ausente, fuentes cambiadas/inseguras/no legibles |
+| 500 | Inesperado/código no reconocido; SEARCH_FAILED o errores internos de lifecycle/vector, **no input HTTP** |
+
+Allowlist explícita en `docvernia.http_errors`; un error interno `INDEX_INPUT` no
+se disfraza como422 del cliente. Timeouts Ollama/embeddings devuelven503 con código
+estable; OLLAMA_TIMEOUT_SECONDS sigue por fase/inactividad, **no deadline total**.
+No se añade retry HTTP ni se espera por locks ocupados.
+
+### Qué demuestra status (y qué no)
+
+- Solo dos GET directos a Ollama: `/api/version` y `/api/tags`, HTTPX sin proxies,
+  netrc/claves heredadas ni redirects. Sin show/chat/embed/pull ni carga/model probes.
+  Observaciones parciales preservadas. `reachable` significa metadatos válidos de
+  al menos un GET; `unavailable` cuando ambos fallan por transporte/timeout;
+  `unknown` cuando ninguno puede validarse y no son ambos fallos de transporte.
+- Cada modelo configurado: nombre canónico, downloaded=`present|missing|unknown`,
+  locality=`local|remote|unknown`, código seguro. Cualquier alias remoto coincidente
+  impide declararlo local. **residency siempre `unknown`**: no se consulta `/api/ps`,
+  descargado no implica residente, GPU disponible o inferencia funcional.
+- Índice inspeccionado **independientemente** de Ollama llamando catálogo una sola vez
+  con su SH/cierre/verificación del corpus y toda procedencia. `catalog_validated`
+  y documentos son consistencia de fuentes, **semantic_compatibility=`not_checked`**.
+  No leer dimensión/digest guardados y declararlos actuales; POST search sí mide
+  query/identidad y valida el IndexSpec completo. Otros estados: missing/busy/unavailable.
+- `/status` retorna200 también para fallos esperados de componentes, incluidos busy:
+  informa inspección, no que esté listo para buscar. Inesperados retornan500 seguro.
+  Listar/leer documentos no requiere Ollama; buscar sí requiere embeddings disponibles.
+- Status/catálogo son lectura lógica, no garantía de cero escrituras internas Chroma;
+  validan corpus completo y pueden ser costosos. El timeout de dos GET puede acumularse.
+  Fuentes estables y filesystem confiable; flock no obliga editores/clientes externos.
+- FastAPI0.162.0 soporta configuración pública telemetry: tracing/metrics/logs/
+  operation_spans/auto_configure desactivados explícitamente en esta app, incluso con
+  FASTAPI_OTEL_AUTO_CONFIGURE heredado. Sin modificar globals ni instalar exporters.
+  Esto no implementa el workflow de logs/CORS pendiente05.3 ni audita logs de terceros.
+
+Checks HTTP offline con Chroma temporal/vectores sintéticos y sockets bloqueados,
+factory/health en proceso fresco con servicios/clientes/índice/red prohibidos,
+metadatos simulados y errores sin eco. HTTP real local adicional registrado en
+PROGRESS23; no evaluación semántica nueva ni cambio de los límites04.4.
 
 ## Archivos locales y privacidad
 

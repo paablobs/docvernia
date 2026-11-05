@@ -32,14 +32,21 @@ def test_dependencies_import(module: str) -> None:
     importlib.import_module(module)
 
 
-def test_app_is_only_a_skeleton(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_app_has_only_05_1_routes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("docvernia.api.load_settings", lambda: Settings(root_dir=tmp_path))
     with TestClient(create_app()) as client:
         response = client.get("/openapi.json")
         assert response.status_code == 200
         assert response.json()["info"]["title"] == "Docvernia"
-        assert response.json()["paths"] == {}
-        assert client.get("/health").status_code == 404
+        assert set(response.json()["paths"]) == {
+            "/health",
+            "/status",
+            "/documents",
+            "/documents/{document_id}",
+            "/search",
+        }
+        assert client.get("/health").json() == {"status": "ok"}
+        assert client.post("/ask", json={"query": "not implemented"}).status_code == 404
         assert client.get("/docs").status_code == 404
         assert client.get("/redoc").status_code == 404
 
