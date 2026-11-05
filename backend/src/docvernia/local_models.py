@@ -14,6 +14,7 @@ from ollama import AsyncClient, Client
 
 from docvernia.config import Settings
 from docvernia.embeddings import EmbeddingError, _validated_vectors
+from docvernia.manifest import canonical_model
 
 
 def _strip_credentials(request: httpx.Request) -> None:
@@ -104,7 +105,96 @@ class LocalOllamaEmbedding(OllamaEmbedding):
             await self._async_client.close()
 
 
-def create_llm(settings: Settings) -> Ollama:
+class LLMResponseError(ValueError):
+    """Respuesta cruda inválida, antes de coerciones del SDK; nunca incluye payload."""
+
+
+class _LLMHTTPPolicy(_NoExternalCredentials):
+    requires_request_body = True
+    requires_response_body = True
+
+    def __init__(self, model: str) -> None:
+        self._model = canonical_model(model)
+
+    def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response, None]:
+        _strip_credentials(request)
+        if request.url.path == "/api/chat":
+            # SDK 0.6.3 no expone estos campos del servidor 0.40.13. Reconstruir
+            # con API pública HTTPX, sin tocar _client/_request ni headers privados.
+            body = json.loads(request.read())
+            body.update(truncate=False, shift=False)
+            headers = request.headers.copy()
+            headers.pop("content-length", None)
+            headers.pop("transfer-encoding", None)
+            request = httpx.Request(
+                request.method,
+                request.url,
+                headers=headers,
+                content=json.dumps(body, ensure_ascii=True, separators=(",", ":")).encode(),
+                extensions=request.extensions,
+            )
+        response = yield request
+        if request.url.path == "/api/tags" and response.is_success:
+            # El SDK también omite remote_host/remote_model de los tags.
+            try:
+                tags = response.json()
+                models = tags["models"]
+                if not isinstance(models, list):
+                    raise ValueError
+                for model in models:
+                    name = model.get("model") or model.get("name")
+                    if canonical_model(name) == self._model and (
+                        model.get("remote_host") or model.get("remote_model")
+                    ):
+                        raise LLMResponseError("LLM_PROFILE")
+            except (ValueError, KeyError, TypeError, AttributeError):
+                raise LLMResponseError("LLM_PROFILE") from None
+        if request.url.path == "/api/show" and response.is_success:
+            # ShowResponse del SDK omite system/messages: comprobar crudo antes.
+            try:
+                shown = response.json()
+            except ValueError:
+                raise LLMResponseError("LLM_PROFILE") from None
+            if not isinstance(shown, dict) or shown.get("system") or shown.get("messages"):
+                raise LLMResponseError("LLM_PROFILE")
+        if request.url.path == "/api/chat" and response.is_success:
+            try:
+                body = response.json()
+            except ValueError:
+                raise LLMResponseError("LLM_INVALID_RESPONSE") from None
+            if not isinstance(body, dict):
+                raise LLMResponseError("LLM_INVALID_RESPONSE")
+            message = body.get("message")
+            if (
+                body.get("done") is not True
+                or not isinstance(body.get("model"), str)
+                or not isinstance(body.get("done_reason"), str)
+                or any(
+                    type(body.get(k)) is not int or body[k] <= 0
+                    for k in ("prompt_eval_count", "eval_count")
+                )
+                or not isinstance(message, dict)
+                or message.get("role") != "assistant"
+                or not isinstance(message.get("content"), str)
+                or message.get("tool_calls")
+                or message.get("thinking")
+                or message.get("images")
+            ):
+                raise LLMResponseError("LLM_INVALID_RESPONSE")
+
+
+class LocalOllama(Ollama):
+    def close(self) -> None:
+        self.client.close()
+
+    async def aclose(self) -> None:
+        try:
+            self.close()
+        finally:
+            await self.async_client.close()
+
+
+def create_llm(settings: Settings) -> LocalOllama:
     """Construir sin red, contexto auto-detectado, fallback ni estado global.
 
     num_predict limita la salida de Ollama; metadata.num_output del adaptador
@@ -115,20 +205,25 @@ def create_llm(settings: Settings) -> Ollama:
         "timeout": settings.ollama_timeout_seconds,
         "trust_env": False,
         "follow_redirects": False,
-        "auth": _NoExternalCredentials(),
+        "auth": _LLMHTTPPolicy(settings.llm_model),
     }
-    return Ollama(
-        model=settings.llm_model,
-        base_url=str(settings.ollama_base_url),
-        context_window=settings.llm_context_size,
-        request_timeout=settings.ollama_timeout_seconds,
-        temperature=0.0,
-        additional_kwargs={"num_predict": settings.llm_max_output_tokens},
-        thinking=False,
-        keep_alive=0,
-        client=Client(**kwargs),
-        async_client=AsyncClient(**kwargs),
-    )
+    client = Client(**kwargs)
+    try:
+        return LocalOllama(
+            model=settings.llm_model,
+            base_url=str(settings.ollama_base_url),
+            context_window=settings.llm_context_size,
+            request_timeout=settings.ollama_timeout_seconds,
+            temperature=0.0,
+            additional_kwargs={"num_predict": settings.llm_max_output_tokens},
+            thinking=False,
+            keep_alive=0,
+            client=client,
+            async_client=AsyncClient(**kwargs),
+        )
+    except BaseException:
+        client.close()
+        raise
 
 
 def create_embed_model(settings: Settings) -> LocalOllamaEmbedding:

@@ -43,7 +43,7 @@ class SearchService:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
 
-    def search(self, query: str, top_k: int | None = None) -> tuple[SearchHit, ...]:
+    def _validate(self, query: str, top_k: int | None = None) -> int:
         limit = self._settings.retrieval_top_k if top_k is None else top_k
         if type(limit) is not int or not 1 <= limit <= 20:
             raise SearchError("SEARCH_INPUT", "top_k debe ser entero entre 1 y 20.")
@@ -58,77 +58,14 @@ class SearchService:
             query.encode("utf-8", errors="strict")
         except UnicodeEncodeError:
             raise SearchError("SEARCH_INPUT", "Consulta UTF-8 inválida.") from None
+        return limit
+
+    def search(self, query: str, top_k: int | None = None) -> tuple[SearchHit, ...]:
+        limit = self._validate(query, top_k)
         try:
             with index_lock(self._settings.index_dir):
-                active = read_active(self._settings.index_dir)
-                generations = self._settings.index_dir / "generations"
-                _directory(generations)
-                container = generations / active.generation
-                _directory(container)
                 with ai_lock(self._settings.index_dir):
-                    corpus = read_corpus(self._settings)
-                    fingerprint = corpus_fingerprint(corpus.documents)
-                    chunks = {}
-                    for source in corpus.documents:
-                        document = chunk_document(source)
-                        for chunk in document.chunks:
-                            metadata = asdict(chunk)
-                            del metadata["text"]
-                            metadata["chunking_fingerprint"] = document.chunking_fingerprint
-                            chunks[chunk.chunk_id] = (chunk, metadata)
-                    if len(chunks) != active.chunks:
-                        raise SearchError("SEARCH_CHANGED", "Fuentes cambiaron; reindexar.")
-                    identity = embedding_identity(self._settings)
-                    with EmbeddingService(create_embed_model(self._settings)) as embeddings:
-                        batch = embeddings.embed_query(query)
-                    if (
-                        embedding_identity(self._settings) != identity
-                        or canonical_model(batch.model_name) != identity.model_name
-                    ):
-                        raise SearchError("SEARCH_MODEL_CHANGED", "Modelo cambió; reindexar.")
-                    expected = IndexSpec(
-                        embedding_model=identity.model_name,
-                        embedding_digest=identity.digest,
-                        dimension=batch.dimension,
-                        corpus_fingerprint=fingerprint,
-                    )
-                    hits = []
-                    with IndexStore.open(container / "index", expected) as store:
-                        if (
-                            store.manifest.fingerprint != active.manifest_sha256
-                            or store.count != active.chunks
-                        ):
-                            raise StorageError("INDEX_ACTIVE", "Generación inválida; reindexar.")
-                        for node, score in store.query(batch.vectors[0], limit):
-                            if node.node_id not in chunks:
-                                raise StorageError(
-                                    "INDEX_RECORD", "Chunk ajeno al corpus; reindexar."
-                                )
-                            chunk, metadata = chunks[node.node_id]
-                            if (
-                                node.text != chunk.text
-                                or node.metadata != metadata
-                                or node.source_node is None
-                                or node.source_node.node_id != chunk.document_id
-                            ):
-                                raise StorageError(
-                                    "INDEX_RECORD", "Procedencia inválida; reindexar."
-                                )
-                            hits.append(
-                                SearchHit(
-                                    chunk.chunk_id,
-                                    chunk.document_id,
-                                    chunk.path,
-                                    chunk.heading,
-                                    chunk.start_line,
-                                    chunk.end_line,
-                                    chunk.text,
-                                    score,
-                                )
-                            )
-                    if corpus_fingerprint(read_corpus(self._settings).documents) != fingerprint:
-                        raise SearchError("SEARCH_CHANGED", "Fuentes cambiaron; reindexar.")
-                    return tuple(hits)
+                    return self._search_locked(query, limit)
         except SearchError:
             raise
         except (StorageError, CorpusError, DoctorError, EmbeddingError) as error:
@@ -141,3 +78,67 @@ class SearchService:
             raise SearchError(
                 "SEARCH_FAILED", "No se pudo validar búsqueda; revisar índice."
             ) from None
+
+    def _search_locked(self, query: str, limit: int) -> tuple[SearchHit, ...]:
+        """Solo composición interna: caller posee index SH y AI EX hasta el cierre."""
+        active = read_active(self._settings.index_dir)
+        generations = self._settings.index_dir / "generations"
+        _directory(generations)
+        container = generations / active.generation
+        _directory(container)
+        corpus = read_corpus(self._settings)
+        fingerprint = corpus_fingerprint(corpus.documents)
+        chunks = {}
+        for source in corpus.documents:
+            document = chunk_document(source)
+            for chunk in document.chunks:
+                metadata = asdict(chunk)
+                del metadata["text"]
+                metadata["chunking_fingerprint"] = document.chunking_fingerprint
+                chunks[chunk.chunk_id] = (chunk, metadata)
+        if len(chunks) != active.chunks:
+            raise SearchError("SEARCH_CHANGED", "Fuentes cambiaron; reindexar.")
+        identity = embedding_identity(self._settings)
+        with EmbeddingService(create_embed_model(self._settings)) as embeddings:
+            batch = embeddings.embed_query(query)
+        if (
+            embedding_identity(self._settings) != identity
+            or canonical_model(batch.model_name) != identity.model_name
+        ):
+            raise SearchError("SEARCH_MODEL_CHANGED", "Modelo cambió; reindexar.")
+        expected = IndexSpec(
+            embedding_model=identity.model_name,
+            embedding_digest=identity.digest,
+            dimension=batch.dimension,
+            corpus_fingerprint=fingerprint,
+        )
+        hits = []
+        with IndexStore.open(container / "index", expected) as store:
+            if store.manifest.fingerprint != active.manifest_sha256 or store.count != active.chunks:
+                raise StorageError("INDEX_ACTIVE", "Generación inválida; reindexar.")
+            for node, score in store.query(batch.vectors[0], limit):
+                if node.node_id not in chunks:
+                    raise StorageError("INDEX_RECORD", "Chunk ajeno al corpus; reindexar.")
+                chunk, metadata = chunks[node.node_id]
+                if (
+                    node.text != chunk.text
+                    or node.metadata != metadata
+                    or node.source_node is None
+                    or node.source_node.node_id != chunk.document_id
+                ):
+                    raise StorageError("INDEX_RECORD", "Procedencia inválida; reindexar.")
+                hits.append(
+                    SearchHit(
+                        chunk.chunk_id,
+                        chunk.document_id,
+                        chunk.path,
+                        chunk.heading,
+                        chunk.start_line,
+                        chunk.end_line,
+                        chunk.text,
+                        score,
+                    )
+                )
+        if corpus_fingerprint(read_corpus(self._settings).documents) != fingerprint:
+            raise SearchError("SEARCH_CHANGED", "Fuentes cambiaron; reindexar.")
+        return tuple(hits)

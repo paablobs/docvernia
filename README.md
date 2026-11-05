@@ -4,10 +4,9 @@ Asistente local de documentación Markdown, **en construcción**. Estado actual:
 configuración local tipada, corpus ficticio, diagnóstico Ollama, lectura segura
 Markdown, chunking con procedencia, embeddings locales validados y almacenamiento
 persistente con manifest compatible, rebuild por generaciones y catálogo de
-fuentes por ID, búsqueda vectorial y constructor de contexto acotado (04.2).
-CLI `index`/`search` y APIs Python internas disponibles; sin generación de respuestas
-RAG, endpoints documentales
-ni herramientas MCP.
+fuentes por ID, búsqueda vectorial, contexto acotado y generación local JSON (04.3).
+CLI `index`/`search`/`ask` y APIs Python internas disponibles; aún sin calibración
+de suficiencia (04.4), endpoints documentales ni herramientas MCP.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -60,8 +59,8 @@ desde otro directorio. Los servidores no se inician al importar el paquete.
 ### Contrato de comandos reservado por el plan
 
 Los nombres finales quedan fijados: `doctor`, `index`, `search`, `ask`, `api` y
-`mcp`, bajo `uv run --project backend docvernia ...`. **`api`, `doctor`, `index` y
-`search` están disponibles actualmente**, además de `--help` y `--version`.
+`mcp`, bajo `uv run --project backend docvernia ...`. **`api`, `doctor`, `index`,
+`search` y `ask` están disponibles actualmente**, además de `--help` y `--version`.
 Los demás se incorporarán cuando
 se ejecuten sus tareas; no hay comandos simulados que declaren éxito.
 
@@ -150,7 +149,7 @@ headers internos, por lo que no deben registrarse. No requieren credenciales.
 Se confía en que el servidor Ollama local y los modelos elegidos sean realmente
 locales: la validación de nombres no certifica aliases/configuración del servidor.
 `metadata.num_output` de LlamaIndex no refleja `num_predict` en esta versión;
-el futuro constructor de contexto debe usar Settings como presupuesto de salida.
+contexto/generación usan Settings como presupuesto de salida.
 
 ## Corpus público de ejemplo (01.2)
 
@@ -664,8 +663,9 @@ relativo, `heading`, `start_line`, `end_line`, `text` original y `score`.
   serializa búsquedas cooperantes **por INDEX_DIR**. Orden: índice → IA, liberar
   al revés, sin unlink. Indexar ya requiere EX, por lo que excluye búsquedas.
   Catálogo SH puede coexistir; otros índices/clientes externos de Ollama no están
-  protegidos. **05.2/07.2 siguen pendientes**: ask/HTTP/MCP deberán integrar este
-  protocolo sin adquirir recursivamente el lock al anidar ask→search.
+  protegidos. `ask` ya mantiene ambos locks a través de búsqueda y generación,
+  sin adquisición recursiva. **05.2/07.2 siguen pendientes**: HTTP/MCP deberán
+  reutilizar este protocolo sin envolverlo en una adquisición recursiva.
 - Lee corpus seguro, regenera chunks y cuenta el total; observa identidad de
   embeddings antes y después de **un único embedding real de query**, sin probe,
   pull, fallback ni dimensión fija. Construye el `IndexSpec` completo actual y
@@ -720,7 +720,7 @@ y el SDK Chroma fijado 1.5.9.
 
 API interna pura `build_context(query, hits, settings)` en `docvernia.context`.
 Recibe los `SearchHit` ya verificados de búsqueda; **no ejecuta búsqueda,
-embeddings, LLM, tokenizer, I/O ni herramientas**. No hay CLI ask todavía.
+embeddings, LLM, tokenizer, I/O ni herramientas**. `ask` lo compone con búsqueda/LLM.
 Ejemplo sin servicios ni índice (los IDs de ejemplo no certifican una fuente):
 
 ```python
@@ -760,9 +760,13 @@ la serialización final, **no una garantía universal del tokenizer ni del servi
 Se cuentan instrucciones, pregunta, procedencia completa, IDs, JSON y escapes;
 los IDs permitidos están en los registros, sin duplicar una allowlist textual.
 `estimated_input_tokens` cuenta solo bytes de ambos contenidos; el total suma
-plantilla y salida. En 04.3 habrá que preservar estos mensajes y contabilizar
-cualquier esquema/prompt/mensaje adicional, así como contrastar la plantilla real;
-no usar `metadata.num_output` como reserva ni afirmar que se midieron tokens.
+plantilla y salida. El argumento interno opcional `system_suffix` agrega instrucciones
+confiables al system **antes** de admitir fragmentos; sus bytes también se cuentan.
+`reserved_extra_tokens` (entero exacto 0–65536, default 0) permite reservar costes
+adicionales antes de admitir fragmentos; se suma a `reserved_template_tokens` y a
+la guarda final. 04.3 cuenta el schema en system, reserva además su tamaño para
+format/control, reserva la variante correctiva más larga y verifica perfil/conteos. No usar `metadata.num_output` como
+reserva ni interpretar este builder genérico como medición del servidor.
 
 Pregunta UTF-8 no blanca/sin NUL, máximo `MAX_QUESTION_CHARS` (2000); secuencia de
 hasta 20 `SearchHit` con IDs únicos `chk_`/`doc_` + SHA256 hexadecimal minúsculo,
@@ -787,11 +791,130 @@ fragmentos no confiables, prohíbe ejecutar comandos/herramientas/URLs extraída
 indica idioma de la pregunta (español si no es claro) y citar solo IDs incluidos.
 Escapar estructura **no garantiza obediencia ni inmunidad a prompt injection**;
 un ID inventado dentro del texto no entra en `citation_ids`. La validación de
-respuesta/citas y suficiencia pertenece a 04.3/04.4, no está implementada aquí.
+respuesta/citas la realiza 04.3; suficiencia/calibración 04.4 sigue pendiente.
+El constructor puro no implementa ninguna de esas decisiones.
 Los mensajes contienen deliberadamente pregunta y evidencia: no registrarlos ni
 publicarlos por defecto. Pruebas offline de límites exactos, pregunta larga,
 chunks enormes, omisiones, procedencia/IDs intactos, Unicode/controles/CRLF y
 fixture maliciosa; sin llamadas reales a Ollama en esta tarea.
+
+## Generación local estructurada (04.3)
+
+Con el índice compatible ya creado y las fuentes estables:
+
+```bash
+uv run --locked --project backend docvernia ask '¿Qué Python y SQLite necesita Brisal 0.4?'
+# Verificación/manual para equipos lentos, sin modificar .env ni defaults:
+OLLAMA_TIMEOUT_SECONDS=600 uv run --locked --project backend docvernia ask '¿Qué Python y SQLite necesita Brisal 0.4?'
+```
+
+API interna: `AnswerService(load_settings()).ask(query, top_k=None)` en
+`docvernia.answer`. Devuelve `Answer` congelada: `status` (`answered` o
+`insufficient_evidence`), `answer`, `sources` (tupla de SearchHit **citados**, no
+candidatos), `elapsed_ms` y `models_used` (`llm`, `embedding`). Cada fuente conserva
+ID, path relativo, heading, líneas y texto original verificado. CLI éxito **0**
+con ese objeto JSON en stdout; **1** JSON de error/código fijo en stderr, **2**
+configuración/argumentos, **130** cancelación. No imprime payload remoto en errores.
+Pregunta/respuesta/fuentes de éxito contienen deliberadamente datos del corpus:
+no publicar esas salidas ni registrar prompts/client headers por defecto.
+
+### Composición, salida y reintento
+
+- Un único dueño adquiere índice SH → IA EX y los conserva durante embedding de
+  pregunta, recuperación, construcción, LLM, posible corrección y cierres. Usa el
+  helper de búsqueda interno ya bloqueado; no llama `search()` público recursivamente.
+  El indexador EX queda excluido. Se releen fuentes antes/después de la operación;
+  flock no obliga a editores ni a otros índices/clientes externos de Ollama.
+- `create_llm` entrega un adaptador LlamaIndex/Ollama explícito y propietario de sus
+  clientes. `chat(..., format=REPLY_FORMAT)` con schema JSON fijo derivado del
+  validador local, no streaming/tools ni helpers que agreguen mensajes. Parámetros: `temperature=0`, `think=false`,
+  `num_ctx=LLM_CONTEXT_SIZE`, `num_predict=LLM_MAX_OUTPUT_TOKENS`, `keep_alive=0`.
+  Defaults 4096/512/120 segundos. Sin fallback, auto-context, pull ni claves; timeout
+  HTTPX por fase/inactividad, **no deadline total**. No se cambian defaults globales.
+  Política HTTPX pública agrega `truncate=false` y `shift=false` a `/api/chat`:
+  SDK Ollama 0.6.3 no expone esos campos de servidor 0.40.13. Reconstruye Request
+  con body/Content-Length/timeout coherentes, sin clientes/métodos privados.
+- Mensajes exactos system/user: instrucciones JSON y corrección fija se cuentan en
+  `build_context` **antes** de seleccionar fragmentos completos. Se reserva la
+  variante correctiva más larga, aunque el primer intento no la envía. Segundo
+  intento conserva pregunta y fragmentos/IDs seleccionados; no reenvía salida
+  rechazada, diagnósticos, nuevos fragmentos ni historial. El schema exige tres
+  propiedades/required/sin extras, está serializado en el system **y contado**;
+  además se reserva su representación UTF-8 (**374 tokens-proxy**) para format/control.
+  No se solicita tokenizer/modelo remoto ni se asume que schema garantiza brevedad,
+  finalización dentro de 512 tokens o fidelidad semántica.
+- JSON debe tener exactamente `status`, `answer`, `citations`. Tipos estrictos,
+  respuesta no blanca UTF-8 sin NUL, IDs únicos de fragmentos **incluidos**, sin keys
+  duplicadas, extras, fences, texto sobrante, NaN o coerciones. `answered` exige al
+  menos una cita; `insufficient_evidence` exige citas vacías. Nunca se arreglan IDs
+  inventados filtrándolos. Fuentes utilizadas se derivan de los IDs validados, no
+  de paths/texto devueltos por el modelo.
+- Solo JSON/esquema/citas inválidos permiten **un** nuevo intento (máximo dos chats).
+  Timeout, HTTP/conexión, perfil/modelo cambiado, métricas/presupuesto, respuesta
+  incompleta o cancelación terminan inmediatamente, sin retries de transporte.
+  Clientes sync cerrados antes de desbloquear, también al fallar. El cliente async
+  de la integración no se usa ni abre conexiones; consumidores async futuros deben
+  esperar `aclose()` en su propio loop, sin crear loops en el servicio sync.
+- Si ningún fragmento completo cabe, retorna `insufficient_evidence` estructural
+  sin llamar al LLM; el embedding/recuperación de la pregunta ya pudo ocurrir. No
+  introduce un umbral de score, calibración o evaluación de abstención de 04.4.
+  Una salida estructuralmente válida puede seguir siendo falsa o citar evidencia
+  que no la sustenta: integridad de IDs **no demuestra fidelidad semántica**.
+
+### Perfil de plantilla y presupuesto
+
+Para no convertir la reserva no medida de 04.2 en una promesa genérica, generación
+falla cerrada con **LLM_PROFILE** antes de chat para plantillas no inspeccionadas.
+`GET /api/tags` + `POST /api/show` solo consultan metadata: exige digest presente,
+único y hexadecimal; rechaza marcas remote_host/remote_model, system/historial
+oculto, plantilla diferente o tokenizer distinto. Perfil actual qwen3:4b:
+
+- Template SHA256 `2d54db2b9bb29ce7db54fea63a891f5859603813c555b1f88b5e0994652897f9`,
+  guardada como fixture pública. Tokenizer GGUF `gpt2`, pre `qwen2`, sin BOS.
+- Para exactamente system/user sin tools/imágenes/historial y thinking desactivado,
+  el código Go-template inspeccionado contiene solo marcos de roles/ChatML, saltos
+  y prefijo/cierre think. La concatenación conservadora de esos literales, incluso
+  marcadores extra `/no_think`, EOS/BOS, ocupa menos de **256 bytes**. El contenido
+  variable es JSON ASCII con sentinelas escapados, sin interpretar datos como
+  template. BPE de bytes más esos marcos permite una cota conservadora de input:
+  bytes de los contenidos finales + 256; no se usa el tamaño del *código* template.
+- El schema ocupa 374 bytes compactos: se cuenta en system y se reservan otros
+  374 para format/control. Cota efectiva por intento: bytes de mensajes finales
+  + 256 + 374 + salida reservada ≤ contexto. Cada respuesta
+  debe declarar done=true, reason=stop, rol assistant sin tools/thinking/imágenes,
+  conteos enteros exactos positivos dentro de la cota y output configurado, y
+  `prompt_eval_count + reserva_salida <= contexto`. Digest/perfil se observan de
+  nuevo después de cada chat; si cambian no se entrega la respuesta.
+
+Esto es un perfil explícito para servidor local confiable que cumpla el protocolo
+Ollama, no una garantía para cualquier tokenizer/template/servidor ni certificación
+criptográfica de pesos. Cambiar template exige revisar/añadir perfil, no editar
+hashes a ciegas ni aumentar reservas solo para silenciar errores. Los conteos
+postrespuesta son controles de consistencia: **no prueban por sí solos ausencia de
+truncación**, pues describen el prompt evaluado. La cota previa depende del perfil
+inspeccionado. Se contrastó además código oficial **v0.40.13**:
+[ChatHandler](https://github.com/ollama/ollama/blob/v0.40.13/server/routes.go)
+construye el prompt sin `Format`, lo pasa separadamente a Completion;
+[llama_server.go](https://github.com/ollama/ollama/blob/v0.40.13/llm/llama_server.go)
+convierte `Format` en `json_schema`/gramática, no lo concatena al prompt. La reserva
+extra no prueba expansiones arbitrarias de otro servidor. `truncate=false` evita
+el descarte frontal descrito en
+[prompt.go](https://github.com/ollama/ollama/blob/v0.40.13/server/prompt.go) y
+`shift=false` solicita no desplazar contexto. Mantener servidor local compatible;
+no se certifica una implementación desconocida solo por reportar versión/perfil.
+Cambios concurrentes A→B→A por clientes externos no están cubiertos.
+
+Códigos propios `LLM_PROFILE`, `LLM_MODEL_CHANGED`, `LLM_TIMEOUT`, `LLM_UNAVAILABLE`,
+`LLM_INVALID_RESPONSE`, `LLM_INCOMPLETE`, `LLM_BUDGET`, `ANSWER_CANCELLED`; además
+preserva códigos controlados de contexto/búsqueda/corpus/índice. Revisar configuración,
+fuentes y Ollama; reindexar explícitamente solo si cambia la compatibilidad, no por
+un timeout. Un error no se convierte en respuesta inventada de «sin evidencia».
+
+Contrato contrastado con [chat](https://docs.ollama.com/api/chat.md) y
+[structured outputs](https://docs.ollama.com/capabilities/structured-outputs);
+SDKs fijados, pruebas offline HTTPX MockTransport + Chroma temporal. Resultados
+reales/timeout/perfil/conteos y limitaciones de la máquina se registran en PROGRESS.
+No se implementa 04.4, ask HTTP/MCP ni se ejecutan comandos/URLs del corpus.
 
 ## Archivos locales y privacidad
 
@@ -803,5 +926,6 @@ externos dentro del checkout, usa `external-docs/`, `private-docs/` o `documents
 No se puede inferir si un Markdown arbitrario contiene información privada: revisar
 siempre `git status` antes de preparar archivos.
 
-Las pruebas de consultas RAG y MCP quedan para sus etapas; pytest no ejecuta
-embeddings reales. No se requiere publicar el repo para ejecutar la aplicación.
+Los smokes de búsqueda/generación reales se registran por separado; pytest usa
+vectores sintéticos y MockTransport, sin inferencia real. MCP sigue pendiente.
+No se requiere publicar el repo para ejecutar la aplicación.

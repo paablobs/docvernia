@@ -134,14 +134,22 @@ def _user_message(query: str, fragments: Sequence[SearchHit]) -> str:
     )
 
 
-def build_context(query: str, hits: Sequence[SearchHit], settings: Settings) -> BuiltContext:
+def build_context(
+    query: str,
+    hits: Sequence[SearchHit],
+    settings: Settings,
+    *,
+    system_suffix: str = "",
+    reserved_extra_tokens: int = 0,
+) -> BuiltContext:
     """Admisión greedy en orden recibido: completos o excluidos explícitamente.
 
     Contar bytes UTF-8 de los DOS contenidos finales + reserva fija de plantilla
     + salida configurada. No es medición de tokens ni garantía de la plantilla
-    Ollama. 04.3 debe usar estos mensajes sin añadir prompts/esquemas no contados.
-    No se recortan pregunta, instrucciones, metadatos, texto ni IDs. Un resultado
-    sin fragmentos no decide abstención; esa política corresponde a otra tarea.
+    Ollama. system_suffix es solo para instrucciones confiables de composición;
+    también se cuenta antes de admitir fragmentos. Nunca añadir mensajes/esquemas
+    no contados después. No se recortan pregunta, instrucciones, metadatos, texto ni IDs.
+    Un resultado sin fragmentos no decide abstención; esa política corresponde a otra tarea.
     """
     if (
         not isinstance(query, str)
@@ -150,6 +158,8 @@ def build_context(query: str, hits: Sequence[SearchHit], settings: Settings) -> 
         or not isinstance(hits, Sequence)
         or isinstance(hits, (str, bytes))
         or len(hits) > 20
+        or type(reserved_extra_tokens) is not int
+        or not 0 <= reserved_extra_tokens <= 65536
     ):
         raise _input_error()
     _string(query, settings.max_question_chars * 4)
@@ -161,8 +171,11 @@ def build_context(query: str, hits: Sequence[SearchHit], settings: Settings) -> 
             raise _input_error()
         seen.add(hit.chunk_id)
 
-    fixed = len(SYSTEM_INSTRUCTIONS.encode("utf-8"))
-    available = settings.llm_context_size - settings.llm_max_output_tokens - TEMPLATE_RESERVE_TOKENS
+    _string(system_suffix, 65536, empty=True)
+    system = SYSTEM_INSTRUCTIONS + system_suffix
+    fixed = len(system.encode("utf-8"))
+    reserve = TEMPLATE_RESERVE_TOKENS + reserved_extra_tokens
+    available = settings.llm_context_size - settings.llm_max_output_tokens - reserve
     user = _user_message(query, ())
     if fixed + len(user.encode("utf-8")) > available:
         raise ContextError("CONTEXT_BUDGET", "Pregunta e instrucciones exceden el presupuesto.")
@@ -177,11 +190,11 @@ def build_context(query: str, hits: Sequence[SearchHit], settings: Settings) -> 
         else:
             excluded.append(hit.chunk_id)
     result = BuiltContext(
-        messages=(ContextMessage("system", SYSTEM_INSTRUCTIONS), ContextMessage("user", user)),
+        messages=(ContextMessage("system", system), ContextMessage("user", user)),
         fragments=tuple(selected),
         excluded_ids=tuple(excluded),
         estimated_input_tokens=fixed + len(user.encode("utf-8")),
-        reserved_template_tokens=TEMPLATE_RESERVE_TOKENS,
+        reserved_template_tokens=reserve,
         reserved_output_tokens=settings.llm_max_output_tokens,
         context_size=settings.llm_context_size,
     )

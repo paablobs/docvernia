@@ -24,7 +24,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     search_parser = commands.add_parser("search", help="Buscar fragmentos; sin generar respuesta")
     search_parser.add_argument("query", help="Consulta (entre comillas si contiene espacios)")
     search_parser.add_argument("--top-k", type=int, default=None, help="Entero entre 1 y 20")
+    ask_parser = commands.add_parser("ask", help="Respuesta local JSON con fuentes utilizadas")
+    ask_parser.add_argument("query", help="Pregunta (entre comillas si contiene espacios)")
+    ask_parser.add_argument("--top-k", type=int, default=None, help="Entero entre 1 y 20")
     args = parser.parse_args(argv)
+
+    if args.command == "ask":
+        from dataclasses import asdict
+
+        from docvernia.answer import AnswerError, AnswerService
+        from docvernia.config import load_settings
+
+        try:
+            settings = load_settings()
+        except (ValueError, OSError):
+            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            return 2
+        try:
+            answer = AnswerService(settings).ask(args.query, args.top_k)
+        except AnswerError as error:
+            print(json.dumps({"status": "error", "code": error.code}), file=sys.stderr)
+            return 130 if error.code == "ANSWER_CANCELLED" else 1
+        print(json.dumps(asdict(answer), ensure_ascii=True, allow_nan=False))
+        return 0
 
     if args.command == "search":
         from dataclasses import asdict
