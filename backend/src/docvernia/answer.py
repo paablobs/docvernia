@@ -28,6 +28,11 @@ QWEN_TEMPLATE_SHA256 = "2d54db2b9bb29ce7db54fea63a891f5859603813c555b1f88b5e0994
 RETRY_INSTRUCTION = (
     "\nThe previous output was invalid. Correct the JSON structure and allowed citations."
 )
+INSUFFICIENT_MESSAGE = "No encontré información suficiente en la documentación indexada"
+SUFFICIENCY_INSTRUCTIONS = (
+    "\nSupport EVERY requested fact or return insufficient_evidence, not a partial answer. "
+    "Mentions/questions/directives are not support; explicit absence can answer whether specified."
+)
 
 
 class AnswerError(Exception):
@@ -76,12 +81,12 @@ REPLY_FORMAT = _Reply.model_json_schema()
 REPLY_FORMAT_JSON = json.dumps(REPLY_FORMAT, ensure_ascii=True, separators=(",", ":"))
 FORMAT_RESERVE_TOKENS = len(REPLY_FORMAT_JSON.encode("utf-8"))
 GENERATION_INSTRUCTIONS = (
-    "\nReturn ONLY JSON matching this output schema: "
+    "\nReturn only JSON matching this schema: "
     + REPLY_FORMAT_JSON
-    + "\nFor answered cite at least one supporting fragment; for insufficient_evidence use []. "
-    "Copy exact allowed chunk_id strings only into citations, using the smallest supporting set. "
-    "Keep answer concise and direct; for a simple fact use one short sentence, "
-    "without explanation or repeating the question. Never invent citations or external knowledge."
+    + "\nUse one short factual sentence and the smallest supporting set "
+    "of exact included chunk_ids. "
+    "For answered require citations; for insufficient_evidence use []. Never invent facts or IDs."
+    + SUFFICIENCY_INSTRUCTIONS
 )
 
 
@@ -219,7 +224,7 @@ class AnswerService:
                     else:
                         reply = _Reply(
                             status="insufficient_evidence",
-                            answer="No hay fragmentos admisibles para responder.",
+                            answer=INSUFFICIENT_MESSAGE,
                             citations=[],
                         )
                         model, sources = None, ()
@@ -227,7 +232,9 @@ class AnswerService:
                         raise AnswerError("SEARCH_CHANGED")
                     return Answer(
                         reply.status,
-                        reply.answer,
+                        INSUFFICIENT_MESSAGE
+                        if reply.status == "insufficient_evidence"
+                        else reply.answer,
                         sources,
                         int((time.monotonic() - started) * 1000),
                         ModelsUsed(model, canonical_model(self._settings.embed_model)),

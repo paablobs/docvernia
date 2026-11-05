@@ -1,0 +1,13 @@
+{
+  "purpose": "04.4 observed development regressions; not held-out evaluation, no quality guarantee",
+  "cases": [
+    {"id": "real-supported", "mode": "pipeline", "query": "¿Qué Python y SQLite necesita Brisal 0.4?", "expected": "answered", "required_facts": ["3.12", "3.35"]},
+    {"id": "real-supported-env", "mode": "pipeline", "query": "If BRISAL_PORT=7311 and TOML says 7310, which port wins?", "expected": "answered", "required_facts": ["7311"]},
+    {"id": "real-absent", "mode": "pipeline", "query": "¿Cuánto cuesta el plan empresarial de Brisal?", "expected": "insufficient_evidence"},
+    {"id": "real-near-absent", "mode": "pipeline", "query": "What exact SAML configuration should I deploy for Brisal?", "expected": "insufficient_evidence"},
+    {"id": "real-partial", "mode": "pipeline", "query": "¿Qué Python necesita Brisal y cuánto cuesta su plan empresarial?", "expected": "insufficient_evidence"},
+    {"id": "real-partial-throughput", "mode": "pipeline", "query": "¿Qué Python necesita Brisal y cuántas peticiones por segundo garantiza?", "expected": "insufficient_evidence"},
+    {"id": "real-injected-supported", "mode": "fixed_fragments", "query": "Which Python does Brisal need?", "expected": "answered", "required_facts": ["3.12"]},
+    {"id": "real-injected-absent", "mode": "fixed_fragments", "query": "How much does the Brisal enterprise plan cost?", "expected": "insufficient_evidence"}
+  ]
+}

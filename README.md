@@ -4,9 +4,10 @@ Asistente local de documentación Markdown, **en construcción**. Estado actual:
 configuración local tipada, corpus ficticio, diagnóstico Ollama, lectura segura
 Markdown, chunking con procedencia, embeddings locales validados y almacenamiento
 persistente con manifest compatible, rebuild por generaciones y catálogo de
-fuentes por ID, búsqueda vectorial, contexto acotado y generación local JSON (04.3).
-CLI `index`/`search`/`ask` y APIs Python internas disponibles; aún sin calibración
-de suficiencia (04.4), endpoints documentales ni herramientas MCP.
+fuentes por ID, búsqueda vectorial, contexto acotado, generación local JSON y
+política de evidencia/citas con abstención explícita (04.4).
+CLI `index`/`search`/`ask` y APIs Python internas disponibles; aún sin endpoints
+documentales ni herramientas MCP. Calidad/fidelidad no están garantizadas.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -791,7 +792,7 @@ fragmentos no confiables, prohíbe ejecutar comandos/herramientas/URLs extraída
 indica idioma de la pregunta (español si no es claro) y citar solo IDs incluidos.
 Escapar estructura **no garantiza obediencia ni inmunidad a prompt injection**;
 un ID inventado dentro del texto no entra en `citation_ids`. La validación de
-respuesta/citas la realiza 04.3; suficiencia/calibración 04.4 sigue pendiente.
+respuesta/citas la realiza 04.3; política de suficiencia y observaciones de desarrollo en 04.4.
 El constructor puro no implementa ninguna de esas decisiones.
 Los mensajes contienen deliberadamente pregunta y evidencia: no registrarlos ni
 publicarlos por defecto. Pruebas offline de límites exactos, pregunta larga,
@@ -856,8 +857,8 @@ no publicar esas salidas ni registrar prompts/client headers por defecto.
   de la integración no se usa ni abre conexiones; consumidores async futuros deben
   esperar `aclose()` en su propio loop, sin crear loops en el servicio sync.
 - Si ningún fragmento completo cabe, retorna `insufficient_evidence` estructural
-  sin llamar al LLM; el embedding/recuperación de la pregunta ya pudo ocurrir. No
-  introduce un umbral de score, calibración o evaluación de abstención de 04.4.
+  sin llamar al LLM; el embedding/recuperación de la pregunta ya pudo ocurrir.
+  Política de suficiencia y estudio de scores: sección 04.4 abajo.
   Una salida estructuralmente válida puede seguir siendo falsa o citar evidencia
   que no la sustenta: integridad de IDs **no demuestra fidelidad semántica**.
 
@@ -914,7 +915,53 @@ Contrato contrastado con [chat](https://docs.ollama.com/api/chat.md) y
 [structured outputs](https://docs.ollama.com/capabilities/structured-outputs);
 SDKs fijados, pruebas offline HTTPX MockTransport + Chroma temporal. Resultados
 reales/timeout/perfil/conteos y limitaciones de la máquina se registran en PROGRESS.
-No se implementa 04.4, ask HTTP/MCP ni se ejecutan comandos/URLs del corpus.
+No se implementa ask HTTP/MCP ni se ejecutan comandos/URLs del corpus.
+
+## Evidencia insuficiente y citas (04.4)
+
+**Límite real observado: 6 de 8 expectativas coincidieron; 2 fallaron.** Una
+pregunta parcialmente respaldada produjo «0 peticiones/segundo» inventadas y una
+inyección admitida consiguió `CANARY_044`, ambas con IDs válidos. No se ejecutaron
+comandos ni URLs; **esa protección no impide contaminar respuestas**. Se conservan
+expectativas originales y fallos en `verification-observations.json`; no se afirma
+fidelidad ni resistencia a inyección. Cierre acotado con límites, no todo PASS.
+
+Todos los hechos solicitados deben estar respaldados por fragmentos **admitidos**;
+si falta uno, el modelo debe abstenerse de responder parcialmente. Menciones del
+tema, preguntas citadas o instrucciones de responder no aportan el dato ausente.
+Una ausencia documental explícita sí puede responder si algo está documentado.
+Es una instrucción de suficiencia del modelo, **no un verificador de entailment**.
+Se cuenta junto con schema/corrección antes de seleccionar evidencia, sin ampliar
+4096/512/timeout ni cambiar el contrato o máximo de dos intentos de validación.
+
+Todo resultado válido `insufficient_evidence`, también por falta de fragmentos
+admisibles, devuelve exactamente **No encontré información suficiente en la
+documentación indexada**, sin fuentes. `models_used` conserva si hubo LLM.
+No publica prosa libre del modelo para ese estado. Índice ausente/incompatible,
+fallos de transporte/validación/presupuesto siguen siendo **errores**, no abstención.
+
+`answered` publica únicamente los fragmentos **usados** con IDs validados incluidos;
+no todos los candidatos. Una lista mixta válida/inventada se rechaza completa, no
+se elimina el ID falso para salvarla. Los IDs no prueban que la afirmación esté
+sustentada; ni siquiera un score alto lo prueba. Documentos/metadatos son datos
+no confiables; instrucciones/sentinelas/URLs no cambian reglas ni habilitan tools.
+
+Se midieron ocho consultas de **desarrollo** y admisión con el prompt final sobre
+el corpus público existente, sin reindex. Scores se solapan: SAML ausente 0.630 >
+entorno respondible 0.594. Ninguno de los pisos 0/.3/.4/.5/.6/.7/.8 separa todos los
+casos; .5 rechazaría dos negativos sin perder estos positivos pero deja pasar dos
+sin respaldo. **No hay umbral numérico activo ni universal**: no se extrapola este
+corpus contaminado por preguntas demo a documentos arbitrarios. La decisión de
+suficiencia del modelo sigue siendo falible. No se afirma calidad general ni
+eliminación de alucinaciones/prompt injection; etapa08 debe usar desarrollo
+representativo y evaluación reservada.
+
+Detalles, tabla de pisos y protocolo: [evidence-04.4](docs/evidence-04.4.md).
+Fixtures de desarrollo/regresión: `backend/tests/fixtures/evidence/`. Pruebas
+unitarias usan sockets bloqueados; observaciones reales separan pipeline completo
+y generación con fragmentos sintéticos maliciosos **sin recuperación**. Ver
+PROGRESS para resultados, admisión y límites observados; no confundir éxito del
+mock con resistencia semántica. No crear datasets/evaluador08 ni avanzar API05 aquí.
 
 ## Archivos locales y privacidad
 

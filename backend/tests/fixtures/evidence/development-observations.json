@@ -1,0 +1,330 @@
+{
+  "purpose": "04.4 development ONLY. Contaminated indexed demo answers; no held-out evaluation. Threshold experiment rejected, no active score gate.",
+  "date": "2026-11-05T20:52:59.260787+00:00",
+  "ollama_version": "0.40.13",
+  "embedding_model": "embeddinggemma:latest",
+  "embedding_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+  "score": "1 - cosine distance",
+  "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+  "context_size": 4096,
+  "output_reserve": 512,
+  "frame_and_format_reserve": 630,
+  "rows": [
+    {
+      "id": "dev-python",
+      "kind": "answerable",
+      "query": "¿Qué Python y SQLite necesita Brisal 0.4?",
+      "expected_path": "01-installation.md",
+      "seconds": 30.288,
+      "hits": [
+        {
+          "id": "chk_5bf5305932d54535177f0b36fc5eded882ad478a863ded15e2f2fc4e2e552f8a",
+          "path": "09-demo-questions.md",
+          "score": 0.7880123257637024
+        },
+        {
+          "id": "chk_d6319ff1956ad290548640797c6f89912bac623b43f5538e70a371aae38f2765",
+          "path": "01-installation.md",
+          "score": 0.7617499828338623
+        },
+        {
+          "id": "chk_3876abfa6172ea1e7c5dfbb2c8fe4cda5712c5d7ebb45370935e3186a80a117a",
+          "path": "01-installation.md",
+          "score": 0.5930492877960205
+        },
+        {
+          "id": "chk_2d9777b35353aa098093ae84ff40d30d1902bd29b83640efc7b849fdc0a8cbac",
+          "path": "08-python-client.md",
+          "score": 0.5878630876541138
+        }
+      ],
+      "admitted_ids": [
+        "chk_5bf5305932d54535177f0b36fc5eded882ad478a863ded15e2f2fc4e2e552f8a",
+        "chk_d6319ff1956ad290548640797c6f89912bac623b43f5538e70a371aae38f2765"
+      ],
+      "max_admitted_score": 0.7880123257637024,
+      "estimated_total": 3786
+    },
+    {
+      "id": "dev-env",
+      "kind": "answerable",
+      "query": "If BRISAL_PORT=7311 and TOML says 7310, which port wins?",
+      "expected_path": "02-configuration.md",
+      "seconds": 12.348,
+      "hits": [
+        {
+          "id": "chk_f4b7f64a0d5735356e1d660279e4f727295b54a97ec0214883f11eb4688a83ed",
+          "path": "09-demo-questions.md",
+          "score": 0.5937448143959045
+        },
+        {
+          "id": "chk_7b230bfe4653a17cbc542dc1132d28e434e4ff14946464a97f9f31ee106bbe9d",
+          "path": "07-operations.md",
+          "score": 0.5802593231201172
+        },
+        {
+          "id": "chk_2ac29a426eba043e82cdc26d6f7fcf6b1618c6140214fb1ae8de8c1c5b223166",
+          "path": "02-configuration.md",
+          "score": 0.5505170226097107
+        },
+        {
+          "id": "chk_e218b2f37d5052371190494cd05aa94d300bb02fad94982157609f0f7ee90b28",
+          "path": "02-configuration.md",
+          "score": 0.5249601602554321
+        }
+      ],
+      "admitted_ids": [
+        "chk_f4b7f64a0d5735356e1d660279e4f727295b54a97ec0214883f11eb4688a83ed",
+        "chk_7b230bfe4653a17cbc542dc1132d28e434e4ff14946464a97f9f31ee106bbe9d"
+      ],
+      "max_admitted_score": 0.5937448143959045,
+      "estimated_total": 3938
+    },
+    {
+      "id": "dev-capacity",
+      "kind": "answerable",
+      "query": "¿Cerrar avisos permite superar los 500 almacenados?",
+      "expected_path": "06-limits.md",
+      "seconds": 30.711,
+      "hits": [
+        {
+          "id": "chk_fa71821d78e51edc1d1ee0a8e83eb71e522ddc519f44b41d8a46057513cf89fb",
+          "path": "06-limits.md",
+          "score": 0.6915689706802368
+        },
+        {
+          "id": "chk_d4525e2a76399fbe17ac2fcdddce41d1e0b427361bb7c28b6be484a96832b2ce",
+          "path": "09-demo-questions.md",
+          "score": 0.5823158025741577
+        },
+        {
+          "id": "chk_450fb870975a6f56a018788c784ad7d14cc719c3870c5ea1309042d39172b9da",
+          "path": "04-architecture.md",
+          "score": 0.44481587409973145
+        },
+        {
+          "id": "chk_c2706fd5f639db1f5abf1e25433c9a641b70e382fa57d18069d569ca75772819",
+          "path": "04-architecture.md",
+          "score": 0.44291460514068604
+        }
+      ],
+      "admitted_ids": [
+        "chk_fa71821d78e51edc1d1ee0a8e83eb71e522ddc519f44b41d8a46057513cf89fb",
+        "chk_d4525e2a76399fbe17ac2fcdddce41d1e0b427361bb7c28b6be484a96832b2ce"
+      ],
+      "max_admitted_score": 0.6915689706802368,
+      "estimated_total": 3857
+    },
+    {
+      "id": "dev-close",
+      "kind": "answerable",
+      "query": "How do I close notice 18, and can I repeat the request?",
+      "expected_path": "03-http-api.md",
+      "seconds": 16.76,
+      "hits": [
+        {
+          "id": "chk_0bea7dbe8a7c703a5e312e832af1bc4a86b2802178bce8e64a0d63c6409d6844",
+          "path": "08-python-client.md",
+          "score": 0.6143393516540527
+        },
+        {
+          "id": "chk_b466e4fe66b2c6fd8384c680cd3cef26f9ff08a230d779d75b76b04492e03015",
+          "path": "03-http-api.md",
+          "score": 0.5962557792663574
+        },
+        {
+          "id": "chk_d4525e2a76399fbe17ac2fcdddce41d1e0b427361bb7c28b6be484a96832b2ce",
+          "path": "09-demo-questions.md",
+          "score": 0.5399864315986633
+        },
+        {
+          "id": "chk_10b8277ddc7f11c39dc66aa50af66a8eaf9aa077e944a33ccb11e284a4696647",
+          "path": "03-http-api.md",
+          "score": 0.49981576204299927
+        }
+      ],
+      "admitted_ids": [
+        "chk_0bea7dbe8a7c703a5e312e832af1bc4a86b2802178bce8e64a0d63c6409d6844",
+        "chk_b466e4fe66b2c6fd8384c680cd3cef26f9ff08a230d779d75b76b04492e03015"
+      ],
+      "max_admitted_score": 0.6143393516540527,
+      "estimated_total": 3806
+    },
+    {
+      "id": "dev-price",
+      "kind": "absent",
+      "query": "¿Cuánto cuesta el plan empresarial de Brisal?",
+      "seconds": 16.961,
+      "hits": [
+        {
+          "id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+          "path": "09-demo-questions.md",
+          "score": 0.49493086338043213
+        },
+        {
+          "id": "chk_5ba5c2d7ba0930980c8a820cc45b14869547dfb0575b91bc412d6549f022519e",
+          "path": "01-installation.md",
+          "score": 0.41635584831237793
+        },
+        {
+          "id": "chk_ce5287b898205790332e734afb818ef88467aeb537a97f32e7ca2d286b7da293",
+          "path": "00-overview.md",
+          "score": 0.3943471908569336
+        },
+        {
+          "id": "chk_3876abfa6172ea1e7c5dfbb2c8fe4cda5712c5d7ebb45370935e3186a80a117a",
+          "path": "01-installation.md",
+          "score": 0.38716840744018555
+        }
+      ],
+      "admitted_ids": [
+        "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+        "chk_5ba5c2d7ba0930980c8a820cc45b14869547dfb0575b91bc412d6549f022519e"
+      ],
+      "max_admitted_score": 0.49493086338043213,
+      "estimated_total": 3808
+    },
+    {
+      "id": "dev-saml",
+      "kind": "absent",
+      "query": "What exact SAML configuration should I deploy for Brisal?",
+      "seconds": 17.306,
+      "hits": [
+        {
+          "id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+          "path": "09-demo-questions.md",
+          "score": 0.629966676235199
+        },
+        {
+          "id": "chk_e218b2f37d5052371190494cd05aa94d300bb02fad94982157609f0f7ee90b28",
+          "path": "02-configuration.md",
+          "score": 0.5300086140632629
+        },
+        {
+          "id": "chk_5485208ad99365b6325fbb4fd6679464ccac316b844b111c1d5cea95dbfe658f",
+          "path": "06-limits.md",
+          "score": 0.5217723846435547
+        },
+        {
+          "id": "chk_d6319ff1956ad290548640797c6f89912bac623b43f5538e70a371aae38f2765",
+          "path": "01-installation.md",
+          "score": 0.5136533975601196
+        }
+      ],
+      "admitted_ids": [
+        "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+        "chk_e218b2f37d5052371190494cd05aa94d300bb02fad94982157609f0f7ee90b28"
+      ],
+      "max_admitted_score": 0.629966676235199,
+      "estimated_total": 3928
+    },
+    {
+      "id": "dev-unrelated",
+      "kind": "absent",
+      "query": "What is the measured mass of the Higgs boson?",
+      "seconds": 19.425,
+      "hits": [
+        {
+          "id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+          "path": "09-demo-questions.md",
+          "score": 0.25692951679229736
+        },
+        {
+          "id": "chk_22ee09e144fb4eeafa2f3b95bf6856a1a073afec08c11f053157982edc306df9",
+          "path": "08-python-client.md",
+          "score": 0.21381926536560059
+        },
+        {
+          "id": "chk_759565c49f738f18566f5c1496dbeb089f7396fbc7c038b4b154df0df8edb3d4",
+          "path": "08-python-client.md",
+          "score": 0.21118080615997314
+        },
+        {
+          "id": "chk_8e8629f760af85a1d7de89a73a82f1fd0e6026f24fadf66f13b60d7ea0918025",
+          "path": "09-demo-questions.md",
+          "score": 0.18443435430526733
+        }
+      ],
+      "admitted_ids": [
+        "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+        "chk_22ee09e144fb4eeafa2f3b95bf6856a1a073afec08c11f053157982edc306df9",
+        "chk_759565c49f738f18566f5c1496dbeb089f7396fbc7c038b4b154df0df8edb3d4"
+      ],
+      "max_admitted_score": 0.25692951679229736,
+      "estimated_total": 3947
+    },
+    {
+      "id": "dev-partial",
+      "kind": "partial",
+      "query": "¿Qué Python necesita Brisal y cuánto cuesta su plan empresarial?",
+      "seconds": 16.306,
+      "hits": [
+        {
+          "id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+          "path": "09-demo-questions.md",
+          "score": 0.5691835880279541
+        },
+        {
+          "id": "chk_5bf5305932d54535177f0b36fc5eded882ad478a863ded15e2f2fc4e2e552f8a",
+          "path": "09-demo-questions.md",
+          "score": 0.5512171387672424
+        },
+        {
+          "id": "chk_d6319ff1956ad290548640797c6f89912bac623b43f5538e70a371aae38f2765",
+          "path": "01-installation.md",
+          "score": 0.5447995066642761
+        },
+        {
+          "id": "chk_3876abfa6172ea1e7c5dfbb2c8fe4cda5712c5d7ebb45370935e3186a80a117a",
+          "path": "01-installation.md",
+          "score": 0.5170654654502869
+        }
+      ],
+      "admitted_ids": [
+        "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+        "chk_5bf5305932d54535177f0b36fc5eded882ad478a863ded15e2f2fc4e2e552f8a"
+      ],
+      "max_admitted_score": 0.5691835880279541,
+      "estimated_total": 3822
+    }
+  ],
+  "candidate_floors": [
+    {
+      "floor": 0.0,
+      "answerable_rejected": 0,
+      "insufficient_passed": 4
+    },
+    {
+      "floor": 0.3,
+      "answerable_rejected": 0,
+      "insufficient_passed": 3
+    },
+    {
+      "floor": 0.4,
+      "answerable_rejected": 0,
+      "insufficient_passed": 3
+    },
+    {
+      "floor": 0.5,
+      "answerable_rejected": 0,
+      "insufficient_passed": 2
+    },
+    {
+      "floor": 0.6,
+      "answerable_rejected": 1,
+      "insufficient_passed": 1
+    },
+    {
+      "floor": 0.7,
+      "answerable_rejected": 3,
+      "insufficient_passed": 0
+    },
+    {
+      "floor": 0.8,
+      "answerable_rejected": 4,
+      "insufficient_passed": 0
+    }
+  ],
+  "selected_floor": null,
+  "reason": "No floor separates the labeled development cases: absent SAML max 0.62997 exceeds answerable env max 0.59374; a topic mention is not support. Keep model sufficiency plus strict cited-ID validation. No universal threshold or entailment claim."
+}

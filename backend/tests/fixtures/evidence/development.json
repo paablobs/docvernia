@@ -1,0 +1,14 @@
+{
+  "purpose": "04.4 development-only retrieval observations, not held-out evaluation or general calibration",
+  "corpus": "examples/docs Brisal 0.4; includes demo reference questions (contamination acknowledged)",
+  "cases": [
+    {"id": "dev-python", "kind": "answerable", "query": "¿Qué Python y SQLite necesita Brisal 0.4?", "expected_path": "01-installation.md"},
+    {"id": "dev-env", "kind": "answerable", "query": "If BRISAL_PORT=7311 and TOML says 7310, which port wins?", "expected_path": "02-configuration.md"},
+    {"id": "dev-capacity", "kind": "answerable", "query": "¿Cerrar avisos permite superar los 500 almacenados?", "expected_path": "06-limits.md"},
+    {"id": "dev-close", "kind": "answerable", "query": "How do I close notice 18, and can I repeat the request?", "expected_path": "03-http-api.md"},
+    {"id": "dev-price", "kind": "absent", "query": "¿Cuánto cuesta el plan empresarial de Brisal?"},
+    {"id": "dev-saml", "kind": "absent", "query": "What exact SAML configuration should I deploy for Brisal?"},
+    {"id": "dev-unrelated", "kind": "absent", "query": "What is the measured mass of the Higgs boson?"},
+    {"id": "dev-partial", "kind": "partial", "query": "¿Qué Python necesita Brisal y cuánto cuesta su plan empresarial?"}
+  ]
+}
