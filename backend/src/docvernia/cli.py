@@ -126,5 +126,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "api":
         import uvicorn
 
-        uvicorn.run("docvernia.api:create_app", factory=True, host="127.0.0.1", port=8000)
+        from docvernia.local_runtime import privacy_log_config
+
+        print("Docvernia API: http://127.0.0.1:8000 (loopback; logs privados)", file=sys.stderr)
+        uvicorn.run(
+            "docvernia.api:create_app",
+            factory=True,
+            host="127.0.0.1",
+            port=8000,
+            access_log=False,
+            log_config=privacy_log_config(),
+        )
     return 0

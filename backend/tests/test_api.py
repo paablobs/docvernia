@@ -7,7 +7,7 @@ from dataclasses import asdict
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
+from local_client import TestClient
 from test_search import FakeModel
 from test_search import indexed as indexed
 
@@ -77,7 +77,7 @@ def guarded(name,*args,**kwargs):
     }
     return original(name,*args,**kwargs)
 def blocked(*args,**kwargs): raise AssertionError("Health attempted resource access")
-with TestClient(create_app(settings)) as client:
+with TestClient(create_app(settings), base_url="http://127.0.0.1:8000") as client:
     builtins.__import__=guarded
     httpx.Client.__init__=blocked
     socket.socket.connect=blocked

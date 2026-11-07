@@ -8,7 +8,7 @@ from dataclasses import asdict
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
+from local_client import TestClient
 from test_answer import assert_unlocked, valid_response
 from test_answer import llm_http as llm_http
 from test_search import indexed as indexed
@@ -231,7 +231,7 @@ def held(context,config):
     reply=answer._Reply(status="answered",answer="test",citations=[context.citation_ids[0]])
     return reply,"qwen3:4b"
 answer._generate=held
-with TestClient(create_app(settings)) as client:
+with TestClient(create_app(settings), base_url="http://127.0.0.1:8000") as client:
     response=client.post("/ask",json={"query":"q"})
     assert response.status_code==200,response.text
     print(json.dumps(response.json()))

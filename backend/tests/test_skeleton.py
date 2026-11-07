@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
+from local_client import TestClient
 
 from docvernia import __version__
 from docvernia.api import create_app
@@ -66,8 +66,19 @@ def test_api_command_binds_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
     monkeypatch.setattr("uvicorn.run", lambda *args, **kwargs: calls.append((args, kwargs)))
     assert main(["api"]) == 0
+    from docvernia.local_runtime import privacy_log_config
+
     assert calls == [
-        (("docvernia.api:create_app",), {"factory": True, "host": "127.0.0.1", "port": 8000})
+        (
+            ("docvernia.api:create_app",),
+            {
+                "factory": True,
+                "host": "127.0.0.1",
+                "port": 8000,
+                "access_log": False,
+                "log_config": privacy_log_config(),
+            },
+        )
     ]
 
 

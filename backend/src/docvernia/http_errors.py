@@ -8,6 +8,7 @@ _CODES = {
     **dict.fromkeys(("INDEX_BUSY", "AI_BUSY", "EMBED_BUSY"), 409),
     **dict.fromkeys(("SEARCH_INPUT", "CATALOG_ID", "INVALID_INPUT", "CONTEXT_BUDGET"), 422),
     "CATALOG_NOT_FOUND": 404,
+    "ORIGIN_FORBIDDEN": 403,
     **dict.fromkeys(
         (
             "OLLAMA_HTTP_ERROR",
@@ -84,6 +85,7 @@ _CODES = {
 }
 _MESSAGES = {
     400: "Solicitud no válida.",
+    403: "Origen no permitido.",
     404: "Recurso no encontrado.",
     405: "Método no permitido.",
     409: "Recurso ocupado; reintentar más tarde.",

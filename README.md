@@ -7,7 +7,8 @@ persistente con manifest compatible, rebuild por generaciones y catálogo de
 fuentes por ID, búsqueda vectorial, contexto acotado, generación local JSON y
 política de evidencia/citas con abstención explícita (04.4).
 CLI `index`/`search`/`ask`, APIs Python y endpoints HTTP de estado/catálogo/búsqueda
-y `/ask` (05.1/05.2) disponibles; sin herramientas MCP. Calidad/fidelidad no están garantizadas.
+y `/ask` (05.1/05.2) disponibles, ejecución local/CORS/logs privados (05.3);
+sin herramientas MCP ni UI de consultas. Calidad/fidelidad no están garantizadas.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -37,7 +38,7 @@ uv run --locked --project backend docvernia api
 npm --prefix frontend run dev
 ```
 
-- API: <http://127.0.0.1:8000/openapi.json>, contratos de health/status/documents/search.
+- API: <http://127.0.0.1:8000/openapi.json>, contratos de health/status/documents/search/ask.
   `/health` responde `{"status":"ok"}` sin consultar dependencias. `/docs` y `/redoc`
   siguen desactivados para no cargar JavaScript/CSS desde CDNs externos. Ver sección05.1.
 - React/Vite: <http://127.0.0.1:5173>, pantalla estática que indica el estado del
@@ -969,8 +970,8 @@ HTTP05.1/05.2 descrita abajo no modifica esa política ni sus dos fallos conocid
 ## HTTP de lectura, estado y búsqueda (05.1)
 
 Servidor local: `uv run --locked --project backend docvernia api` en127.0.0.1:8000.
-Preguntas HTTP en sección05.2 abajo; CORS/logworkflow05.3, integración UI y MCP
-siguen pendientes. No exponer a red
+Preguntas HTTP en sección05.2 abajo; política local/CORS/logs en05.3.
+Integración UI y MCP siguen pendientes. No exponer a red
 pública: no hay autenticación/autorización; conocer un ID no otorga aislamiento.
 
 | Método/ruta | Respuesta 200 |
@@ -1051,7 +1052,7 @@ No se añade retry HTTP ni se espera por locks ocupados.
 - FastAPI0.162.0 soporta configuración pública telemetry: tracing/metrics/logs/
   operation_spans/auto_configure desactivados explícitamente en esta app, incluso con
   FASTAPI_OTEL_AUTO_CONFIGURE heredado. Sin modificar globals ni instalar exporters.
-  Esto no implementa el workflow de logs/CORS pendiente05.3 ni audita logs de terceros.
+  Política de logs/CORS05.3 abajo; no es auditoría exhaustiva de telemetría de terceros.
 
 Checks HTTP offline con Chroma temporal/vectores sintéticos y sockets bloqueados,
 factory/health en proceso fresco con servicios/clientes/índice/red prohibidos,
@@ -1123,7 +1124,86 @@ Pruebas offline: servicio/SDK reales con Chroma temporal y MockTransport, valida
 fuentes usadas, tiempos, un retry, timeout/error/cierre, exclusión entre procesos con
 una solicitud HTTP retenida. Integración local con Ollama y dos procesos API distintos
 registrada en PROGRESS24; no prueba calidad general. Sin nuevas dependencias,
-reindexado ni cambios de modelos/globales. CORS/logworkflow05.3 y UI/MCP pendientes.
+reindexado ni cambios de modelos/globales. Política local05.3 abajo; UI/MCP pendientes.
+
+## Ejecución local, CORS y logs privados (05.3)
+
+| Proceso | URL / bind fijo | Origen autorizado en la API |
+| --- | --- | --- |
+| API oficial `docvernia api` | `127.0.0.1:8000` / [health](http://127.0.0.1:8000/health), [OpenAPI](http://127.0.0.1:8000/openapi.json) | Sin Origin para clientes nativos |
+| Vite dev `npm --prefix frontend run dev` | `127.0.0.1:5173`, strictPort | `http://127.0.0.1:5173` |
+| Preview tras build `npm --prefix frontend run preview` | `127.0.0.1:4173`, strictPort | `http://127.0.0.1:4173` |
+| Ollama existente | `127.0.0.1:11434` por defecto | No es un origen frontend permitido |
+
+Usar las URLs **numéricas** documentadas; `localhost`, IPv6 y aliases DNS no se
+habilitan para Host/CORS del backend. El bind de la API oficial no se cambia por
+UVICORN_HOST/PORT heredados. Dev/preview fallan si su puerto está ocupado; no saltan
+a otro puerto silenciosamente. Frontend aún es el esqueleto estático: permitir su
+origen no implementa UI06.1 ni hace que consulte automáticamente la API.
+
+- CORSMiddleware con dos orígenes exactos, métodos GET/POST, Content-Type y headers
+  safelisted de CORS; sin wildcard, regex, credentials o opt-in private-network.
+  Los errores ordinarios404/422/409/503/500 de orígenes admitidos conservan CORS.
+- CORS solo restringe lectura en browsers, no basta para impedir trabajo. Antes
+  de CORS/cuerpo/servicios se rechaza cualquier Origin presente no exacto con403
+  `ORIGIN_FORBIDDEN` JSON fijo: incluye null, vacío, otro puerto/scheme, barra final,
+  localhost y duplicados. Sin Origin se permiten curl/CLI/clientes nativos.
+- Solo hostname Host `127.0.0.1` mediante TrustedHostMiddleware sin redirects;
+  permite otros puertos para pruebas/despliegue local manual, no otros hosts.
+  Host ausente/duplicado400 JSON fijo; Host inválido400 texto fijo del middleware,
+  sin eco de datos. Así se acota DNS rebinding; no confiar en X-Forwarded-Host.
+- **No es autenticación** ni aislamiento entre usuarios/procesos locales: un
+  cliente nativo puede omitir/forjar headers. No poner delante proxies ni publicar
+  puertos. Bind y CORS son controles distintos; no se configura Windows portproxy,
+  WSL forwarding/firewall/NAT ni redes del host. La verificación acredita listeners
+  de estos procesos en loopback, no audita configuraciones externas del operador.
+
+Comprobaciones sin modelos (API iniciada):
+
+```bash
+curl --fail-with-body http://127.0.0.1:8000/health
+curl -i -X OPTIONS http://127.0.0.1:8000/ask \
+  -H 'Origin: http://127.0.0.1:5173' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: Content-Type'
+# Debe ser403 antes de leer el cuerpo o cargar dependencias:
+curl -i http://127.0.0.1:8000/health -H 'Origin: https://example.org'
+ss -ltn '( sport = :8000 or sport = :5173 or sport = :4173 )'
+```
+
+### Privacidad de logs por defecto
+
+El **arranque soportado `docvernia api`** desactiva access logs de Uvicorn. No se
+registra URL/query string, pregunta, fragmentos completos, respuestas, paths,
+modelos ni exception/traceback/stack de requests. Logging Python del proceso usa
+formatter fijo por severidad `API_RUNTIME_EVENT (detalle omitido por privacidad)`;
+no evalúa mensajes/args ni exc_info. Root WARNING, handlers previos de loggers
+existentes deshabilitados y loggers posteriores heredan salida fija. Access tiene
+filtro de descarte incluso tras Uvicorn quitar handlers (evita fallback lastResort).
+Se anuncia únicamente la URL loopback fija al iniciar. Configuración **solo del
+proceso**, sin editar perfiles/configuración global ni instalar exporters.
+
+Una barrera ASGI anterior a routing (dentro de CORS) convierte excepciones
+inesperadas previas a response.start en500 fijo sin propagar la causa al servidor.
+Después de comenzar una respuesta no puede emitir otra ni cambiarla retroactivamente:
+aborta con excepción constante sin cadena original. No captura BaseException ni
+altera lifespan/cancelación del servicio. CLI oficial añade defensa en logging de
+servidor/SDK, incluyendo warning/error, no solo mensajes DEBUG/INFO.
+
+La privacidad sacrifica detalles de diagnóstico. No es garantía contra un operador
+que reconfigure loggers/handlers, use `uvicorn ... --log-level debug` directo,
+instrumentación/exporters propios, stdout/stderr arbitrario de código nativo o
+herramientas externas. No se ofrece un flag para volcar prompts. Salidas JSON
+solicitadas en CLI search/ask son **resultados**, no logs: contienen deliberadamente
+fuentes/answers; proteger redirecciones/terminales. Telemetría FastAPI sigue apagada
+explícitamente incluso con env OTEL heredado, Chroma conserva configuración local
+sin exporters; no se añade telemetría propia ni se audita exhaustivamente terceros.
+
+Tests sin red/modelos verifican CORS/Host/Origin antes de I/O, errores con CORS,
+no cadena de excepción/segundo response.start y logger real Uvicorn en subproceso
+con sentinelas. Ver PROGRESS25 para smoke de procesos/listeners y stdout/stderr
+reales. No cambia contratos RAG/locks, ni resuelve los dos fallos semánticos04.4.
+Siguiente06.1 UI, no iniciada en esta tarea.
 
 ## Archivos locales y privacidad
 

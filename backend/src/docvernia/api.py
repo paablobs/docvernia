@@ -1,9 +1,11 @@
-"""Adaptadores HTTP locales, síncronos en threadpool; sin CORS ni logging de prompts."""
+"""Adaptadores HTTP locales en threadpool, CORS explícito y errores sin contenidos."""
 
 from fastapi import FastAPI, Path, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from docvernia.config import Settings, load_settings
 from docvernia.http_contracts import (
@@ -20,6 +22,11 @@ from docvernia.http_contracts import (
     StatusResponse,
 )
 from docvernia.http_errors import error_response
+from docvernia.local_http import (
+    FRONTEND_ORIGINS,
+    LocalOriginMiddleware,
+    PrivateExceptionMiddleware,
+)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -36,9 +43,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description="Asistente documental local: estado, catálogo, búsqueda y preguntas citadas.",
         docs_url=None,
         redoc_url=None,
-        responses={code: {"model": ErrorResponse} for code in (404, 409, 422, 500, 503)},
+        responses={code: {"model": ErrorResponse} for code in (400, 403, 404, 409, 422, 500, 503)},
     )
     app.state.settings = settings
+    # add_middleware inserta al principio: Origin/Host → CORS → sanitizer → routing.
+    app.add_middleware(PrivateExceptionMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=FRONTEND_ORIGINS,
+        allow_methods=("GET", "POST"),
+        allow_headers=("Content-Type",),
+        allow_credentials=False,
+        allow_private_network=False,
+    )
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"], www_redirect=False)
+    app.add_middleware(LocalOriginMiddleware)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
