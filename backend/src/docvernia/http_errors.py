@@ -6,7 +6,7 @@ from docvernia.http_contracts import ErrorResponse
 
 _CODES = {
     **dict.fromkeys(("INDEX_BUSY", "AI_BUSY", "EMBED_BUSY"), 409),
-    **dict.fromkeys(("SEARCH_INPUT", "CATALOG_ID", "INVALID_INPUT"), 422),
+    **dict.fromkeys(("SEARCH_INPUT", "CATALOG_ID", "INVALID_INPUT", "CONTEXT_BUDGET"), 422),
     "CATALOG_NOT_FOUND": 404,
     **dict.fromkeys(
         (
@@ -50,6 +50,14 @@ _CODES = {
             "SEARCH_CHANGED",
             "SEARCH_MODEL_CHANGED",
             "SEARCH_CANCELLED",
+            "LLM_TIMEOUT",
+            "LLM_UNAVAILABLE",
+            "LLM_INVALID_RESPONSE",
+            "LLM_INCOMPLETE",
+            "LLM_PROFILE",
+            "LLM_MODEL_CHANGED",
+            "LLM_BUDGET",
+            "ANSWER_CANCELLED",
         ),
         503,
     ),
@@ -57,6 +65,7 @@ _CODES = {
     **dict.fromkeys(
         (
             "SEARCH_FAILED",
+            "CONTEXT_INPUT",
             "EMBED_CLOSED",
             "EMBED_INPUT_INVALID",
             "INDEX_CLOSED",

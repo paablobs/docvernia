@@ -57,6 +57,23 @@ class SearchResponse(HTTPModel):
     hits: tuple[SearchHitResponse, ...]
 
 
+class AskRequest(SearchRequest):
+    """Mismos límites de pregunta/top_k, sin aceptar prompts, rutas ni opciones de modelo."""
+
+
+class ModelsUsedResponse(HTTPModel):
+    llm: str | None
+    embedding: str
+
+
+class AnswerResponse(HTTPModel):
+    status: Literal["answered", "insufficient_evidence"]
+    answer: str = Field(min_length=1)
+    sources: tuple[SearchHitResponse, ...]
+    elapsed_ms: int = Field(ge=0)
+    models_used: ModelsUsedResponse
+
+
 class OllamaStatus(HTTPModel):
     state: Literal["reachable", "unavailable", "unknown"]
     version: str | None = None

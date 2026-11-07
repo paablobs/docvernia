@@ -1,4 +1,4 @@
-"""Adaptadores HTTP 05.1, síncronos en threadpool; sin ask, CORS ni logging de prompts."""
+"""Adaptadores HTTP locales, síncronos en threadpool; sin CORS ni logging de prompts."""
 
 from fastapi import FastAPI, Path, Request
 from fastapi.exceptions import RequestValidationError
@@ -7,6 +7,8 @@ from starlette.exceptions import HTTPException
 
 from docvernia.config import Settings, load_settings
 from docvernia.http_contracts import (
+    AnswerResponse,
+    AskRequest,
     DocumentListResponse,
     DocumentResponse,
     DocumentSummaryResponse,
@@ -31,7 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "operation_spans": False,
             "auto_configure": False,
         },
-        description="Asistente documental local: estado, catálogo y búsqueda vectorial.",
+        description="Asistente documental local: estado, catálogo, búsqueda y preguntas citadas.",
         docs_url=None,
         redoc_url=None,
         responses={code: {"model": ErrorResponse} for code in (404, 409, 422, 500, 503)},
@@ -103,6 +105,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 )
             )
         except SearchError as error:
+            return error_response(error.code)
+
+    @app.post("/ask", response_model=AnswerResponse)
+    def ask(body: AskRequest) -> AnswerResponse | JSONResponse:
+        from docvernia.answer import AnswerError, AnswerService
+
+        try:
+            # El servicio posee SH→AI EX hasta terminar; no adquirir locks en HTTP.
+            return AnswerResponse.model_validate(
+                AnswerService(settings).ask(body.query, body.top_k)
+            )
+        except AnswerError as error:
             return error_response(error.code)
 
     return app

@@ -7,7 +7,7 @@ persistente con manifest compatible, rebuild por generaciones y catálogo de
 fuentes por ID, búsqueda vectorial, contexto acotado, generación local JSON y
 política de evidencia/citas con abstención explícita (04.4).
 CLI `index`/`search`/`ask`, APIs Python y endpoints HTTP de estado/catálogo/búsqueda
-(05.1) disponibles; sin `/ask` HTTP ni herramientas MCP. Calidad/fidelidad no están garantizadas.
+y `/ask` (05.1/05.2) disponibles; sin herramientas MCP. Calidad/fidelidad no están garantizadas.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -666,8 +666,8 @@ relativo, `heading`, `start_line`, `end_line`, `text` original y `score`.
   Catálogo SH puede coexistir; otros índices/clientes externos de Ollama no están
   protegidos. `ask` ya mantiene ambos locks a través de búsqueda y generación,
   sin adquisición recursiva. POST `/search` ya delega al servicio sin doble lock.
-  **05.2/07.2 siguen pendientes**: ask HTTP/MCP deberán reutilizar este protocolo
-  sin envolverlo en una adquisición recursiva.
+  POST `/ask` también delega sin añadir locks; HTTP y CLI cooperan por el mismo
+  INDEX_DIR. MCP07.2 sigue pendiente y deberá reutilizar este protocolo sin recursión.
 - Lee corpus seguro, regenera chunks y cuenta el total; observa identidad de
   embeddings antes y después de **un único embedding real de query**, sin probe,
   pull, fallback ni dimensión fija. Construye el `IndexSpec` completo actual y
@@ -916,7 +916,8 @@ Contrato contrastado con [chat](https://docs.ollama.com/api/chat.md) y
 [structured outputs](https://docs.ollama.com/capabilities/structured-outputs);
 SDKs fijados, pruebas offline HTTPX MockTransport + Chroma temporal. Resultados
 reales/timeout/perfil/conteos y limitaciones de la máquina se registran en PROGRESS.
-No se implementa ask HTTP/MCP ni se ejecutan comandos/URLs del corpus.
+POST `/ask` delega a este servicio (05.2); MCP sigue pendiente.
+No se ejecutan comandos/URLs del corpus.
 
 ## Evidencia insuficiente y citas (04.4)
 
@@ -963,12 +964,13 @@ unitarias usan sockets bloqueados; observaciones reales separan pipeline complet
 y generación con fragmentos sintéticos maliciosos **sin recuperación**. Ver
 PROGRESS para resultados, admisión y límites observados; no confundir éxito del
 mock con resistencia semántica. No se creó dataset/evaluador08 en04.4; la capa
-HTTP05.1 descrita abajo no modifica esa política ni sus dos fallos conocidos.
+HTTP05.1/05.2 descrita abajo no modifica esa política ni sus dos fallos conocidos.
 
 ## HTTP de lectura, estado y búsqueda (05.1)
 
 Servidor local: `uv run --locked --project backend docvernia api` en127.0.0.1:8000.
-Sin `/ask` (05.2), CORS/logworkflow (05.3), integración UI ni MCP. No exponer a red
+Preguntas HTTP en sección05.2 abajo; CORS/logworkflow05.3, integración UI y MCP
+siguen pendientes. No exponer a red
 pública: no hay autenticación/autorización; conocer un ID no otorga aislamiento.
 
 | Método/ruta | Respuesta 200 |
@@ -1055,6 +1057,73 @@ Checks HTTP offline con Chroma temporal/vectores sintéticos y sockets bloqueado
 factory/health en proceso fresco con servicios/clientes/índice/red prohibidos,
 metadatos simulados y errores sin eco. HTTP real local adicional registrado en
 PROGRESS23; no evaluación semántica nueva ni cambio de los límites04.4.
+
+## Preguntas HTTP y exclusión de IA (05.2)
+
+`POST /ask` acepta el mismo objeto estricto que search: `query` string sin blancos,
+NUL ni UTF-8 inválido, longitud máxima configurada; `top_k` entero exacto1–20 o
+null/omitido para RETRIEVAL_TOP_K. No acepta system prompts, rutas, modelos,
+parámetros de generación ni historial del cliente; extras y bool/float se rechazan.
+No trim ni truncamiento de la pregunta. El constructor de contexto conserva su
+presupuesto final: una pregunta válida en caracteres aún puede no caber con las
+instrucciones/reservas; `CONTEXT_BUDGET` es422, no una respuesta inventada.
+
+```bash
+curl --fail-with-body http://127.0.0.1:8000/ask \
+  -H 'Content-Type: application/json' \
+  --data '{"query":"¿Qué versión de Python necesita Brisal 0.4?","top_k":4}'
+```
+
+Contrato200 `AnswerResponse`:
+- `status`: answered o insufficient_evidence; `answer`: texto de la respuesta.
+- `sources`: únicamente los SearchHit **usados y validados** por el servicio,
+  no todos los candidatos; IDs/ruta/heading/líneas/texto original/score completos.
+- `elapsed_ms`: entero no negativo, medición monotonic del servicio; se conserva
+  sin recomputar en HTTP. No representa latencia total de red ni deadline global.
+- `models_used`: nombres canónicos `llm` y `embedding`. llm=null si no se llamó al
+  generador por falta de fragmentos admisibles; no implica ausencia de embeddings.
+
+Insuficiencia válida/estructural es200 con mensaje canónico y sources vacías:
+
+```json
+{"status":"insufficient_evidence","answer":"No encontré información suficiente en la documentación indexada","sources":[],"elapsed_ms":123,"models_used":{"llm":"qwen3:4b","embedding":"embeddinggemma:latest"}}
+```
+
+Es un ejemplo de contrato, no garantía de abstención para una pregunta concreta.
+ID/score/JSON válido no acredita entailment. Ambos fallos semánticos04.4 permanecen;
+la respuesta HTTP puede repetirlos. No se recalibra ni se añade otro verificador.
+
+La ruta síncrona en threadpool llama exactamente a AnswerService; no implementa
+RAG, no usa el catálogo metadata-only como prueba semántica y no toma locks propios.
+El servicio conserva índice SH→IA EX no bloqueante desde antes de recuperación
+hasta generación/limpieza/comprobación final de fuentes, sin recursión. Dos procesos
+cooperantes con **el mismo INDEX_DIR** compiten por el mismo `.ai.lock`; una segunda
+petición ask/search ocupada recibe409 AI_BUSY (o INDEX_BUSY si hay writer), sin
+embedding/chat/reintento/espera por el lock. Catálogo/health pueden seguir operando.
+Distintos índices/clientes externos y editores que ignoran flock no están protegidos.
+
+Se conservan qwen3:4b/embeddinggemma, contexto4096/salida512, temperatura0,
+thinking=false, keep_alive=0, truncate=false/shift=false, perfil y cierres existentes.
+Un único retry de validación como máximo (dos chats totales), sin historial ni salida
+rechazada añadida, **sin retry de transporte ni retry HTTP**. Cancelar/desconectar el
+cliente HTTP no interrumpe automáticamente el thread/LLM: puede seguir ocupado hasta
+terminar o timeout por fase; no es un endpoint de cancelación ni streaming.
+
+Mismo sobre seguro code/message/details{} de05.1:
+- 422: input o CONTEXT_BUDGET; CONTEXT_INPUT inesperado es500, no culpa del cliente.
+- 409: busy entre procesos; no cola de inferencias.
+- 503: dependencia/índice/fuentes, LLM_TIMEOUT/UNAVAILABLE/PROFILE/MODEL_CHANGED,
+  LLM_INVALID_RESPONSE/INCOMPLETE/BUDGET o ANSWER_CANCELLED detectado por servicio.
+  Nunca convertir estos errores en200 insuficiente ni rescatar citas falsas.
+- 500: inesperado/no reconocido, sin payload, input ni excepciones reflejadas.
+
+Health/factory mantienen imports diferidos y no construyen AnswerService ni clientes
+LLM. OpenAPI incorpora AskRequest/AnswerResponse, UI de docs/CDN sigue desactivada.
+Pruebas offline: servicio/SDK reales con Chroma temporal y MockTransport, validación,
+fuentes usadas, tiempos, un retry, timeout/error/cierre, exclusión entre procesos con
+una solicitud HTTP retenida. Integración local con Ollama y dos procesos API distintos
+registrada en PROGRESS24; no prueba calidad general. Sin nuevas dependencias,
+reindexado ni cambios de modelos/globales. CORS/logworkflow05.3 y UI/MCP pendientes.
 
 ## Archivos locales y privacidad
 

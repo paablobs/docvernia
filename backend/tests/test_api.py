@@ -72,7 +72,8 @@ os.environ["FASTAPI_OTEL_AUTO_CONFIGURE"]="true"
 original=builtins.__import__
 def guarded(name,*args,**kwargs):
     assert name not in {
-        "docvernia.catalog","docvernia.search","docvernia.status","docvernia.local_models"
+        "docvernia.catalog","docvernia.search","docvernia.status","docvernia.local_models",
+        "docvernia.answer"
     }
     return original(name,*args,**kwargs)
 def blocked(*args,**kwargs): raise AssertionError("Health attempted resource access")
@@ -89,7 +90,8 @@ with TestClient(create_app(settings)) as client:
     response=client.get("/health")
     assert response.status_code==200 and response.json()=={"status":"ok"}
     assert not any(name in sys.modules for name in (
-        "docvernia.catalog","docvernia.search","docvernia.local_models","chromadb","ollama"
+        "docvernia.catalog","docvernia.search","docvernia.local_models","docvernia.answer",
+        "chromadb","ollama"
     ))
 print("PASS health no services/client/network/index")
 """
@@ -398,7 +400,7 @@ def test_unexpected_errors_safe_500(tmp_path, monkeypatch, endpoint):
     assert "SECRET" not in response.text and "private" not in response.text
 
 
-def test_openapi_disabled_ui_and_no_ask(tmp_path):
+def test_openapi_disabled_ui_and_ask_contract(tmp_path):
     with TestClient(create_app(Settings(root_dir=tmp_path))) as client:
         schema = client.get("/openapi.json").json()
         assert set(schema["paths"]) == {
@@ -407,9 +409,11 @@ def test_openapi_disabled_ui_and_no_ask(tmp_path):
             "/documents",
             "/documents/{document_id}",
             "/search",
+            "/ask",
         }
         assert schema["components"]["schemas"]["SearchRequest"]["additionalProperties"] is False
-        for path in ("/docs", "/redoc", "/ask"):
+        assert schema["components"]["schemas"]["AskRequest"]["additionalProperties"] is False
+        for path in ("/docs", "/redoc"):
             response = client.get(path)
             assert response.status_code == 404 and response.json()["details"] == {}
         response = client.get("/search")
