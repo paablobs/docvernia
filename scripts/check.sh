@@ -8,4 +8,5 @@ uv run --locked --project backend ruff check backend
 uv run --locked --project backend ruff format --check backend
 uv run --locked --project backend pytest backend/tests
 npm --prefix frontend run lint
+npm --prefix frontend test
 npm --prefix frontend run build

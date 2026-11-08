@@ -8,7 +8,9 @@ fuentes por ID, búsqueda vectorial, contexto acotado, generación local JSON y
 política de evidencia/citas con abstención explícita (04.4).
 CLI `index`/`search`/`ask`, APIs Python y endpoints HTTP de estado/catálogo/búsqueda
 y `/ask` (05.1/05.2) disponibles, ejecución local/CORS/logs privados (05.3);
-sin herramientas MCP ni UI de consultas. Calidad/fidelidad no están garantizadas.
+pantalla accesible con estados y formulario aún **sin conectar** (06.1), sin herramientas MCP.
+Renderizado de respuestas/fuentes e integración HTTP de la UI siguen pendientes.
+Calidad/fidelidad no están garantizadas.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
 
@@ -41,8 +43,9 @@ npm --prefix frontend run dev
 - API: <http://127.0.0.1:8000/openapi.json>, contratos de health/status/documents/search/ask.
   `/health` responde `{"status":"ok"}` sin consultar dependencias. `/docs` y `/redoc`
   siguen desactivados para no cargar JavaScript/CSS desde CDNs externos. Ver sección05.1.
-- React/Vite: <http://127.0.0.1:5173>, pantalla estática que indica el estado del
-  proyecto. No contacta la API ni Ollama. Puerto fijo: falla si está ocupado.
+- React/Vite: <http://127.0.0.1:5173>, pantalla Docvernia/formulario accesible (06.1).
+  Por defecto no está conectada: estado desconocido y envío deshabilitado, sin contactar
+  API ni Ollama. Puerto fijo: falla si está ocupado.
 - Detener cada proceso con `Ctrl+C`. Ambos escuchan únicamente en loopback.
 
 ```bash
@@ -54,7 +57,8 @@ npm --prefix frontend run build
 npm --prefix frontend run preview
 ```
 
-Los checks ejecutan Ruff, pytest sin conexiones de red, ESLint, typecheck y build.
+Los checks ejecutan Ruff, pytest sin conexiones de red, ESLint, tests de estado frontend,
+typecheck y build.
 No requieren Ollama, GPU, claves ni modelos. `scripts/check.sh` también funciona
 desde otro directorio. Los servidores no se inician al importar el paquete.
 
@@ -1124,7 +1128,8 @@ Pruebas offline: servicio/SDK reales con Chroma temporal y MockTransport, valida
 fuentes usadas, tiempos, un retry, timeout/error/cierre, exclusión entre procesos con
 una solicitud HTTP retenida. Integración local con Ollama y dos procesos API distintos
 registrada en PROGRESS24; no prueba calidad general. Sin nuevas dependencias,
-reindexado ni cambios de modelos/globales. Política local05.3 abajo; UI/MCP pendientes.
+reindexado ni cambios de modelos/globales. Política local05.3 abajo; pantalla06.1 sin conexión,
+integración HTTP de UI y MCP pendientes.
 
 ## Ejecución local, CORS y logs privados (05.3)
 
@@ -1138,8 +1143,8 @@ reindexado ni cambios de modelos/globales. Política local05.3 abajo; UI/MCP pen
 Usar las URLs **numéricas** documentadas; `localhost`, IPv6 y aliases DNS no se
 habilitan para Host/CORS del backend. El bind de la API oficial no se cambia por
 UVICORN_HOST/PORT heredados. Dev/preview fallan si su puerto está ocupado; no saltan
-a otro puerto silenciosamente. Frontend aún es el esqueleto estático: permitir su
-origen no implementa UI06.1 ni hace que consulte automáticamente la API.
+a otro puerto silenciosamente. La pantalla06.1 sigue sin conexión: permitir su
+origen no hace que consulte automáticamente la API; integración en06.3.
 
 - CORSMiddleware con dos orígenes exactos, métodos GET/POST, Content-Type y headers
   safelisted de CORS; sin wildcard, regex, credentials o opt-in private-network.
@@ -1203,7 +1208,65 @@ Tests sin red/modelos verifican CORS/Host/Origin antes de I/O, errores con CORS,
 no cadena de excepción/segundo response.start y logger real Uvicorn en subproceso
 con sentinelas. Ver PROGRESS25 para smoke de procesos/listeners y stdout/stderr
 reales. No cambia contratos RAG/locks, ni resuelve los dos fallos semánticos04.4.
-Siguiente06.1 UI, no iniciada en esta tarea.
+La pantalla06.1 se describe abajo; estos controles no conectan la UI automáticamente.
+
+## Pantalla y estados (06.1)
+
+La raíz `App` muestra Docvernia, dos tarjetas de estado, pregunta y botón. **No hay
+cliente HTTP todavía**: por defecto «Sin comprobar» y «Interfaz sin conexión», envío
+bloqueado. No afirmar Ollama apagado, índice vacío o compatibilidad semántica sin
+observación. No hay controles demo, selección arbitraria de carpetas, indexación,
+respuestas inventadas, Markdown ni fuentes renderizadas. La API/CLI previas siguen
+operativas de forma independiente; respuestas/fuentes06.2 e integración06.3 pendientes.
+
+`QuestionScreen` recibe `ScreenState` y un `onSubmit(question): Promise<void>` opcional:
+- Estados descriptivos de Ollama: unknown/checking/available/unavailable/missing-model/error.
+  Índice: unknown/checking/available/missing/empty/error. Ausente y vacío son distintos.
+  «Modelos presentes» y «Catálogo disponible» **no** prueban inferencia/compatibilidad.
+- La disponibilidad operativa se declara aparte (`availability.ready`, motivo cuando false).
+  Ni callback ni metadatos por sí solos habilitan envío: ambos estados descriptivos
+  deben ser available y el caller declarar ready. Sin handler permanece desconectada.
+  Esto es un contrato interno, **no** el mapeo HTTP de `/status`, reservado para06.3.
+- Estado local idle/submitting/error; promesa resuelta vuelve a idle sin afirmar respuesta
+  válida/generada ni éxito semántico. Mientras pendiente se deshabilitan campo/botón y
+  una guardia síncrona bloquea doble envío en el mismo tick. No cola/reintentos automáticos.
+- Formulario nativo/label/instrucciones, enlace de salto, foco visible, contador de puntos
+  de código Unicode (2000 como Python), sin NUL/surrogates aislados. Enter añade línea,
+  Tab llega al botón y Enter/Espacio lo activan nativamente. El límite HTML4000unidades
+  UTF-16 permite2000caracteres astrales; validación rechaza más de2000puntos antes del callback.
+  No recortar ni normalizar la pregunta enviada. Backend conserva su propia validación.
+- Actividad en región `role=status` estable fuera del form ocupado; fallo genérico en
+  `role=alert`, sin eco de errores/HTML/paths del caller. Pregunta conservada y reintento
+  manual permitido. No foco automático al alerta; recuperar control tras deshabilitarlo
+  solo si el foco quedó en body y documento activo, sin robar navegación a otro elemento.
+  No almacenamiento/cookies/telemetría ni requests desde la pantalla; autocomplete off
+  no es garantía contra historial/teclados/extensiones externos del navegador.
+
+Comprobaciones sin modelos ni nuevas dependencias:
+
+```bash
+npm --prefix frontend test
+npm --prefix frontend run lint
+npm --prefix frontend run build
+# Opcional: Chromium existente, Node con WebSocket global (22.13+); no descarga navegador.
+CHROMIUM_BIN=/ruta/a/chromium npm --prefix frontend run test:browser
+```
+
+Tests de estado usan Node test y TypeScript ya fijado, sin framework adicional. El test
+browser levanta Vite en loopback/puerto efímero, Chromium con perfil temporal y CDP
+local; destruye solo sus propios procesos/perfil. Requiere Chromium existente; falla
+explícitamente si falta, no se auto-instala. Usa `--no-sandbox` **solo para ese proceso
+de prueba aislado**, no para navegar sitios externos. No forma parte de checks básicos
+que no requieren navegador. No cambia puertos de dev/preview ni archivos globales.
+
+La fixture `frontend/tests/screen.html`/`screenFixture.tsx` inyecta estados y promesas
+controladas, solo entrada de test servida por Vite dev, **no importada ni incluida en
+el build publicado**. Browser comprueba teclado real/saltos de línea/foco, bloqueo
+pending/doble envío/errores síncronos y asíncronos/reintento/límites Unicode/estados.
+Intercepta fetch para fallar y verifica requests solo al origen de Vite, sin storage.
+Mocks no prueban `/status`/`ask`, Ollama, calidad de respuestas ni comportamiento de red.
+Revisión visual completa móvil/escritorio/contraste/Markdown y smoke real de integración
+se reservan para06.3. Evidencia de06.1 en PROGRESS26; dos fallos semánticos04.4 intactos.
 
 ## Archivos locales y privacidad
 

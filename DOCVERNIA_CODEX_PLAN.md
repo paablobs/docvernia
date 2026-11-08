@@ -196,7 +196,8 @@ Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea ante
 
 ### Etapa 06 — Interfaz
 
-- [ ] **06.1 — Pantalla y estados.** Crear cabecera Docvernia, pregunta, botón, indicador de actividad y estados de Ollama/índice vacío/error. Cierre: estados visibles, teclado accesible y envío deshabilitado durante petición.
+- [x] **06.1 — Pantalla y estados.** Crear cabecera Docvernia, pregunta, botón, indicador de actividad y estados de Ollama/índice vacío/error. Cierre: estados visibles, teclado accesible y envío deshabilitado durante petición.
+  - Verificado 2026-11-08: QuestionScreen accesible con callback/estados inyectables, raíz explícitamente desconectada (sin HTTP aún), guardia de doble envío y bloqueo pendiente. 5 tests de estado + 9 escenarios Chromium/CDP (10 TAP con padre), teclado/foco/errores/Unicode/sin red ni storage PASS; 1106 backend + Ruff/ESLint/typecheck/build PASS. Fixture fuera del build publicado, dependencias/locks/backend intactos. Respuestas/fuentes06.2 e integración real/visual06.3 no iniciadas; límites en PROGRESS26.
 - [ ] **06.2 — Respuesta y fuentes.** Mostrar respuesta, citas numeradas, ruta, sección, líneas y fragmento. Renderizar Markdown sin HTML crudo y validar enlaces; documentos no ejecutan contenido. Cierre: abrir fuentes correctas y error recuperable conservando la pregunta.
 - [ ] **06.3 — Integración y revisión visual.** Conectar API, probar ancho móvil y escritorio, foco, contraste y textos largos. Cierre: typecheck, lint, build y smoke real con Ollama; registrar evidencia de lo revisado.
 
