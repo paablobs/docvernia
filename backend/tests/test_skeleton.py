@@ -82,7 +82,7 @@ def test_api_command_binds_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
     ]
 
 
-def test_future_command_is_not_implemented() -> None:
+def test_unknown_command_is_not_implemented() -> None:
     with pytest.raises(SystemExit) as error:
-        main(["mcp"])
+        main(["not-a-command"])
     assert error.value.code == 2

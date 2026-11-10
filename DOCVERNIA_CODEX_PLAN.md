@@ -205,7 +205,8 @@ Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea ante
 
 ### Etapa 07 — MCP
 
-- [ ] **07.1 — Servidor stdio.** Implementar las tres herramientas sobre los mismos servicios y manifest, sin depender del servidor HTTP. Cierre: cliente SDK lista herramientas y valida inputs/outputs.
+- [x] **07.1 — Servidor stdio.** Implementar las tres herramientas sobre los mismos servicios y manifest, sin depender del servidor HTTP. Cierre: cliente SDK lista herramientas y valida inputs/outputs.
+  - Verificado2026-11-10: SDK oficial2.3.0 Server/stdio, search_docs/list_documents/get_document con schemas/validación estricta, resultados estructurados y errores privados; mismos servicios/manifest/locks, sin API iniciada ni nuevos proveedores. Cliente SDK memoria/JSON-RPC valida tres tools/inputs/outputs, subprocess stdio inicializa/lista sin ejecutar servicios;19 nuevas/1125tests y checks/build/wheel/sdist/offlinesync PASS, criticPASS leído. Detalles/límites PROGRESS29; integración ampliada07.2 y guía07.3 no iniciadas.
 - [ ] **07.2 — Integración MCP real.** Ejecutar herramientas mediante cliente de prueba oficial/SDK y probar ID inválido, índice ausente y concurrencia con HTTP. Cierre: transporte funciona sin logs en stdout y fallos devuelven errores interpretables.
 - [ ] **07.3 — Guía de conexión.** Documentar comando absoluto del servidor, directorio, variables y ejemplo de configuración para un host verificado en documentación actual. Cierre: guía reproducible; distinguir prueba de protocolo de prueba con host. Si el host no está disponible, registrar ese límite sin bloquear las pruebas SDK.
 

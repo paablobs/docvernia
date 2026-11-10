@@ -17,6 +17,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("api", help="Iniciar el esqueleto HTTP en 127.0.0.1:8000")
+    commands.add_parser("mcp", help="Servidor MCP stdio; stdout reservado al protocolo")
     commands.add_parser("doctor", help="Comprobar Ollama y modelos sin cargarlos ni descargarlos")
     commands.add_parser(
         "index", help="Rebuild completo; detener API/MCP y lectores antes de indexar"
@@ -28,6 +29,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     ask_parser.add_argument("query", help="Pregunta (entre comillas si contiene espacios)")
     ask_parser.add_argument("--top-k", type=int, default=None, help="Entero entre 1 y 20")
     args = parser.parse_args(argv)
+
+    if args.command == "mcp":
+        from docvernia.mcp_server import run_stdio
+
+        return run_stdio()
 
     if args.command == "ask":
         from dataclasses import asdict

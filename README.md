@@ -10,7 +10,7 @@ CLI `index`/`search`/`ask`, APIs Python y endpoints HTTP de estado/catálogo/bú
 y `/ask` (05.1/05.2) disponibles, ejecución local/CORS/logs privados (05.3);
 pantalla accesible con estados/formulario (06.1) y vista segura de respuestas/fuentes
 inyectables (06.2), ahora conectados a la API local (06.3): estado por metadatos y
-preguntas solo con envío manual. Sin herramientas MCP.
+preguntas solo con envío manual. Servidor MCP stdio con tres herramientas de lectura (07.1).
 Calidad/fidelidad no están garantizadas.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
@@ -68,9 +68,8 @@ desde otro directorio. Los servidores no se inician al importar el paquete.
 
 Los nombres finales quedan fijados: `doctor`, `index`, `search`, `ask`, `api` y
 `mcp`, bajo `uv run --project backend docvernia ...`. **`api`, `doctor`, `index`,
-`search` y `ask` están disponibles actualmente**, además de `--help` y `--version`.
-Los demás se incorporarán cuando
-se ejecuten sus tareas; no hay comandos simulados que declaren éxito.
+`search`, `ask` y `mcp` están disponibles actualmente**, además de `--help` y `--version`.
+No hay comandos simulados que declaren éxito.
 
 ## Diagnóstico Ollama (01.3)
 
@@ -537,7 +536,7 @@ generations/gen_<uuid>/index/ # Manifest y Chroma; ruta física permanente.
   construir su spec completo. Lectores SH pueden coexistir, no con escritor.
   `IndexStore` directo sigue siendo bajo nivel y **no** participa en este lock;
   procesos que ignoren el protocolo no están protegidos. Detener la API manualmente
-  antes de indexar; no hay detención automática ni MCP funcional.
+  antes de indexar; no hay detención automática. MCP stdio disponible en07.1.
 - Una generación UUID nueva, aún no referenciada, es staging lógico. No se renombra
   su base de datos ni se reutilizan huérfanos. Escribe cada documento una sola vez,
   cierra clientes/modelo y vuelve a abrir en la misma ruta. Verifica cantidad y
@@ -923,7 +922,7 @@ Contrato contrastado con [chat](https://docs.ollama.com/api/chat.md) y
 [structured outputs](https://docs.ollama.com/capabilities/structured-outputs);
 SDKs fijados, pruebas offline HTTPX MockTransport + Chroma temporal. Resultados
 reales/timeout/perfil/conteos y limitaciones de la máquina se registran en PROGRESS.
-POST `/ask` delega a este servicio (05.2); MCP sigue pendiente.
+POST `/ask` delega a este servicio (05.2); MCP07.1 solo busca/lee, no genera respuestas.
 No se ejecutan comandos/URLs del corpus.
 
 ## Evidencia insuficiente y citas (04.4)
@@ -977,7 +976,7 @@ HTTP05.1/05.2 descrita abajo no modifica esa política ni sus dos fallos conocid
 
 Servidor local: `uv run --locked --project backend docvernia api` en127.0.0.1:8000.
 Preguntas HTTP en sección05.2 abajo; política local/CORS/logs en05.3.
-Integración UI y MCP siguen pendientes. No exponer a red
+UI integrada en06.3 y MCP stdio en07.1. No exponer a red
 pública: no hay autenticación/autorización; conocer un ID no otorga aislamiento.
 
 | Método/ruta | Respuesta 200 |
@@ -1131,7 +1130,7 @@ fuentes usadas, tiempos, un retry, timeout/error/cierre, exclusión entre proces
 una solicitud HTTP retenida. Integración local con Ollama y dos procesos API distintos
 registrada en PROGRESS24; no prueba calidad general. Sin nuevas dependencias,
 reindexado ni cambios de modelos/globales. Política local05.3 abajo; pantalla06.1 sin conexión,
-integración HTTP de UI y MCP pendientes.
+la integración HTTP de UI se completó en06.3; MCP stdio se añadió en07.1.
 
 ## Ejecución local, CORS y logs privados (05.3)
 
@@ -1409,7 +1408,7 @@ reflow. Modelos/digests, ACTIVE/manifiestos y dos generaciones previas se conser
 reindexación ni descargas. Evidencia y tiempos reales en PROGRESS28. Los ejemplos demo
 incluyen preguntas/respuestas indexadas: este smoke prueba cableado/CORS/renderizado,
 **no** precisión general, suficiencia universal ni resistencia semántica. Los dos fallos
-reales04.4 siguen registrados e intactos. No se añaden dependencias ni herramientas MCP.
+reales04.4 siguen registrados e intactos. 06.3 no añadió dependencias ni herramientas MCP.
 
 ## Archivos locales y privacidad
 
@@ -1422,5 +1421,53 @@ No se puede inferir si un Markdown arbitrario contiene información privada: rev
 siempre `git status` antes de preparar archivos.
 
 Los smokes de búsqueda/generación reales se registran por separado; pytest usa
-vectores sintéticos y MockTransport, sin inferencia real. MCP sigue pendiente.
+vectores sintéticos y MockTransport, sin inferencia real. Ver MCP stdio en07.1.
 No se requiere publicar el repo para ejecutar la aplicación.
+
+
+## MCP stdio: herramientas de lectura (07.1)
+
+```bash
+# Desde la raíz del proyecto; no iniciar FastAPI para MCP.
+uv run --locked --offline --project backend docvernia mcp
+```
+
+Este comando espera un cliente MCP, no una pregunta por consola. Usa el SDK oficial
+Python instalado/fijado (`mcp==2.3.0`), su `Server` público y transporte stdio. No
+abre puerto HTTP ni necesita que la API esté iniciada. No carga índices/modelos al
+listar herramientas. Comparte Settings, manifest y servicios con CLI/HTTP:
+
+- `search_docs(query, top_k?)`: búsqueda con `SearchService`, mismos límites de
+  pregunta y top_k 1–20 (omitido/null usa Settings). Devuelve `{hits: [...]}` con
+  texto original y procedencia; necesita Ollama/embeddinggemma al buscar, no LLM.
+- `list_documents()`: `{documents: [{id, path, title}, ...]}`.
+- `get_document(document_id)`: `{id, path, title, text}` para un ID del catálogo;
+  no acepta rutas arbitrarias. Ambos usan `DocumentCatalog`, sin inferencia.
+
+Los schemas de entrada/salida se anuncian mediante `tools/list`; validación
+estricta y argumentos extra rechazados. Éxitos contienen `structuredContent` y
+el mismo JSON en contenido textual. Errores de herramienta usan `isError=true`
+con `{code, message, details:{}}`: p.ej. INVALID_INPUT, TOOL_NOT_FOUND,
+INDEX_BUSY, AI_BUSY o códigos de corpus/índice/Ollama; desconocidos y outputs
+inválidos se reducen a INTERNAL_ERROR. No envían excepciones, entradas inválidas,
+rutas absolutas ni trazas. Errores de sobres JSON-RPC pertenecen al protocolo SDK,
+no al contrato de resultados de herramienta.
+
+Los handlers ejecutan la operación síncrona completa en un worker sin abandonarlo
+por cancelación. Los servicios conservan sus locks SH/EX y cierres existentes;
+no hay segundo índice, doble lock del adaptador, reintentos, reparación, escritura
+ni herramienta de respuestas. Parar/matar un proceso no garantiza cierre ordenado.
+
+stdout queda reservado al protocolo SDK; diagnósticos por stderr con la política
+privada de logging estándar del proceso. El middleware de spans OpenTelemetry
+por defecto del Server se desactiva explícitamente, sin cambiar configuración
+global. Esto no audita todo código externo ni oculta el texto que el usuario pide
+como resultado: el host recibe los documentos/fragmentos solicitados. No se debe
+poner un terminal/depurador que imprima en el canal de protocolo.
+
+Verificación07.1: cliente oficial `Client(server, mode="legacy")` sobre streams en
+memoria/JSON-RPC, lista exactamente tres herramientas y valida schemas y outputs
+con fakes sin red/modelos. Prueba adicional subprocess stdio: inicializar y listar
+schemas, sin ejecutar servicios. Integración ampliada con índice ausente, IDs y
+concurrencia HTTP corresponde a07.2; guía/configuración de host a07.3. No confundir
+estas pruebas de protocolo con integración de un host o con calidad semántica.
