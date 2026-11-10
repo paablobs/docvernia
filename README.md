@@ -1471,3 +1471,49 @@ con fakes sin red/modelos. Prueba adicional subprocess stdio: inicializar y list
 schemas, sin ejecutar servicios. Integración ampliada con índice ausente, IDs y
 concurrencia HTTP corresponde a07.2; guía/configuración de host a07.3. No confundir
 estas pruebas de protocolo con integración de un host o con calidad semántica.
+
+## Integración MCP y exclusión con HTTP (07.2)
+
+```bash
+# Automáticas/offline: procesos SDK/stdio, Chroma temporal y proveedor sintético3D.
+uv run --project backend --locked --offline pytest backend/tests/test_mcp_integration.py -q
+```
+
+Estas cuatro pruebas adicionales ejecutan servicios reales con el cliente oficial
+`ClientSession` y `stdio_client`, no dispatch directo ni mocks de SearchService o
+DocumentCatalog. Solo se sustituye el proveedor de consulta/identidad para usar el
+índice temporal3D; sockets bloqueados antes de importar servicios en los hijos.
+Verifican tres herramientas, texto original BOM/CRLF/Unicode/procedencia, reapertura
+por otro proceso, ID malformado y desconocido, índice ausente sin crear directorios.
+
+Dos órdenes de concurrencia mantienen la primera petición pendiente dentro del
+embedding con una compuerta de test: HTTP→MCP y MCP→HTTP, mismo INDEX_DIR. HTTP se
+atiende por ASGI/TestClient en otro proceso, no TCP en las pruebas offline; la segunda
+petición devuelve409/AI_BUSY o `isError`/AI_BUSY antes de liberar la primera, que
+finaliza con éxito. ACTIVE permanece idéntico y locks/cliente/modelo se liberan.
+Los frames stdout entregados durante las operaciones deben parsear JSON-RPC; un
+print de prueba se observa en stderr, no en el protocolo, y un warning con contenido
+marcado queda reducido al evento fijo del logging privado. No se certifica todo
+comportamiento de librerías externas ni se analiza el drain final de bytes del SDK.
+
+**Smoke real opt-in ejecutado2026-11-10T22:58:34UTC (27.364s):** comando MCP de
+producción por stdio/SDK, sin FastAPI primero: lista10documentos y lee texto original,
+ID inválido→INVALID_INPUT y válido desconocido→CATALOG_NOT_FOUND. Después API real
+loopback8000 en proceso independiente y Ollama0.40.13/embeddinggemma existentes:
+MCP/search_docs primero pendiente→HTTP/search409AI_BUSY; HTTP/search primero
+pendiente→MCP/search_docs isError/AI_BUSY. La propiedad de `.ai.lock` se observó en
+`/proc/locks`, sin adquirirlo para forzar el resultado. Ambas primeras búsquedas
+terminaron con cuatro hits y campos originales verificados, sin generar respuesta
+LLM. API y MCP se cerraron; stderr MCP vacío en ese run.
+
+Otra sesión stdio con INDEX_DIR temporal ausente devuelveINDEX_MISSING tanto en
+listado como búsqueda, sin crear índice ni cargar un modelo para ese fallo. ACTIVE,
+manifest/two-generation names y tags/digests de modelos invariables antes/después;
+`/api/ps` vacío y AI lock libre al acabar. No rebuild, descargas ni modificación de
+modelos/configuración global. Síntesis durable en PROGRESS sección30; log temporal
+suplementario `/tmp/docvernia-07.2-real.log`. El ejemplo incluye preguntas/respuestas
+demo indexadas: no es evaluación de calidad general ni resuelve los dos FAIL04.4.
+
+Pruebas con host MCP/configuración de conexión pertenecen a07.3, aún no realizadas.
+No se puede concluir compatibilidad con todos los hosts, cierre garantizado tras
+matar procesos, independencia entre usuarios no cooperantes ni calidad semántica.
