@@ -21,17 +21,21 @@ const INDEX_COPY: Record<IndexState, [string, string]> = {
   available: ['Catálogo disponible', 'La compatibilidad vectorial aún debe comprobarse al consultar.'],
   missing: ['Índice ausente', 'Indexa los Markdown desde la terminal, con la API detenida.'],
   empty: ['Índice vacío', 'No hay documentos indexados. Revisa el corpus desde la terminal.'],
+  busy: ['Índice ocupado', 'Espera y actualiza el estado antes de consultar.'],
   error: ['Error de índice', 'No se pudo validar el índice. Revisa su estado antes de consultar.'],
 }
 
 type Props = {
   state: ScreenState
   onSubmit?: (question: string) => Promise<Answer | void>
+  onRefresh?: () => void
+  refreshing?: boolean
+  connectionNote?: string
 }
 
 type RequestState = 'idle' | 'submitting' | 'error'
 
-export default function QuestionScreen({ state, onSubmit }: Props) {
+export default function QuestionScreen({ state, onSubmit, onRefresh, refreshing = false, connectionNote }: Props) {
   const [question, setQuestion] = useState('')
   const [request, setRequest] = useState<RequestState>('idle')
   const [result, setResult] = useState<Answer | null>(null)
@@ -85,8 +89,7 @@ export default function QuestionScreen({ state, onSubmit }: Props) {
           <h1>Docvernia</h1>
           <p className="intro">Tu documentación, a un paso de la pregunta.</p>
           <p className="connection-note">
-            Pantalla preparada para conexión local. No se comprueban servicios ni se envían
-            preguntas automáticamente.
+            {connectionNote ?? 'Pantalla preparada para conexión local. No se comprueban servicios ni se envían preguntas automáticamente.'}
           </p>
         </header>
 
@@ -104,6 +107,13 @@ export default function QuestionScreen({ state, onSubmit }: Props) {
               <p>{index[1]}</p>
             </article>
           </div>
+          {onRefresh && <button type="button" className="refresh-status" aria-disabled={refreshing}
+            onClick={() => { if (!refreshing) onRefresh() }}>
+            {refreshing ? 'Comprobando estado…' : 'Actualizar estado'}
+          </button>}
+          {onRefresh && <p role="status" aria-atomic="true" className="field-help">
+            {refreshing ? 'Consultando metadatos locales. No se cargan modelos.' : 'Comprobación finalizada. Los metadatos no garantizan compatibilidad vectorial ni inferencia.'}
+          </p>}
         </section>
 
         <section className="question-panel" aria-labelledby="question-heading">
@@ -146,7 +156,7 @@ export default function QuestionScreen({ state, onSubmit }: Props) {
             {pending ? 'Consulta en curso. Espera antes de volver a enviar.' : result ? 'Respuesta disponible. Consulta la respuesta y sus fuentes a continuación.' : 'Sin solicitud en curso.'}
           </p>
           <div role="alert" className="request-error">
-            {request === 'error' ? 'No se pudo completar la solicitud. Tu pregunta se conserva; puedes reintentarlo.' : ''}
+            {request === 'error' ? 'No se pudo completar la solicitud. Tu pregunta se conserva; puedes reintentarlo. Si el servicio está ocupado, espera; comprueba el estado antes de reintentar.' : ''}
           </div>
         </section>
         {result && <AnswerView result={result} />}

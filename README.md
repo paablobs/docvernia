@@ -9,7 +9,8 @@ política de evidencia/citas con abstención explícita (04.4).
 CLI `index`/`search`/`ask`, APIs Python y endpoints HTTP de estado/catálogo/búsqueda
 y `/ask` (05.1/05.2) disponibles, ejecución local/CORS/logs privados (05.3);
 pantalla accesible con estados/formulario (06.1) y vista segura de respuestas/fuentes
-inyectables (06.2). La raíz sigue **sin conexión HTTP** hasta06.3; sin herramientas MCP.
+inyectables (06.2), ahora conectados a la API local (06.3): estado por metadatos y
+preguntas solo con envío manual. Sin herramientas MCP.
 Calidad/fidelidad no están garantizadas.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
@@ -43,9 +44,10 @@ npm --prefix frontend run dev
 - API: <http://127.0.0.1:8000/openapi.json>, contratos de health/status/documents/search/ask.
   `/health` responde `{"status":"ok"}` sin consultar dependencias. `/docs` y `/redoc`
   siguen desactivados para no cargar JavaScript/CSS desde CDNs externos. Ver sección05.1.
-- React/Vite: <http://127.0.0.1:5173>, pantalla Docvernia/formulario accesible (06.1).
-  Por defecto no está conectada: estado desconocido y envío deshabilitado, sin contactar
-  API ni Ollama. Puerto fijo: falla si está ocupado.
+- React/Vite: <http://127.0.0.1:5173>, pantalla/formulario/fuentes conectados (06.3).
+  Al abrir consulta metadatos con GET/status de la API local; Actualizar estado repite
+  esa consulta manualmente. Envía la pregunta solo al activar Preguntar, no al cargar.
+  La presencia de modelos/catálogo no garantiza inferencia. Puerto fijo: falla si está ocupado.
 - Detener cada proceso con `Ctrl+C`. Ambos escuchan únicamente en loopback.
 
 ```bash
@@ -1144,7 +1146,7 @@ Usar las URLs **numéricas** documentadas; `localhost`, IPv6 y aliases DNS no se
 habilitan para Host/CORS del backend. El bind de la API oficial no se cambia por
 UVICORN_HOST/PORT heredados. Dev/preview fallan si su puerto está ocupado; no saltan
 a otro puerto silenciosamente. La pantalla06.1 sigue sin conexión: permitir su
-origen no hace que consulte automáticamente la API; integración en06.3.
+origen no conecta por sí solo la API; el cliente06.3 descrito abajo realiza esa integración.
 
 - CORSMiddleware con dos orígenes exactos, métodos GET/POST, Content-Type y headers
   safelisted de CORS; sin wildcard, regex, credentials o opt-in private-network.
@@ -1208,25 +1210,26 @@ Tests sin red/modelos verifican CORS/Host/Origin antes de I/O, errores con CORS,
 no cadena de excepción/segundo response.start y logger real Uvicorn en subproceso
 con sentinelas. Ver PROGRESS25 para smoke de procesos/listeners y stdout/stderr
 reales. No cambia contratos RAG/locks, ni resuelve los dos fallos semánticos04.4.
-La pantalla06.1 se describe abajo; estos controles no conectan la UI automáticamente.
+La pantalla06.1 y el cliente06.3 se describen abajo; CORS no es autenticación ni prueba de compatibilidad semántica.
 
 ## Pantalla y estados (06.1)
 
-La raíz `App` muestra Docvernia, dos tarjetas de estado, pregunta y botón. **No hay
-cliente HTTP todavía**: por defecto «Sin comprobar» y «Interfaz sin conexión», envío
-bloqueado. No afirmar Ollama apagado, índice vacío o compatibilidad semántica sin
-observación. No hay controles demo, selección arbitraria de carpetas, indexación,
-respuestas inventadas ni datos demo. La API/CLI previas siguen operativas de forma
-independiente; renderizado inyectable06.2 abajo, integración HTTP06.3 pendiente.
+La base06.1 muestra Docvernia, dos tarjetas de estado, pregunta y botón. Se implementó
+inicialmente desconectada; ahora `App` compone el cliente06.3 descrito abajo. El componente
+inyectable conserva el fallback sin handler: «Interfaz sin conexión», envío bloqueado.
+No afirmar Ollama apagado, índice vacío o compatibilidad semántica sin observación.
+No hay controles demo, selección arbitraria de carpetas, indexación, respuestas
+inventadas ni datos demo. API/CLI y vista06.2 conservan sus contratos.
 
 `QuestionScreen` recibe `ScreenState` y un `onSubmit(question): Promise<Answer | void>` opcional:
 - Estados descriptivos de Ollama: unknown/checking/available/unavailable/missing-model/error.
-  Índice: unknown/checking/available/missing/empty/error. Ausente y vacío son distintos.
+  Índice: unknown/checking/available/missing/empty/busy/error. Ausente, vacío y ocupado son distintos.
   «Modelos presentes» y «Catálogo disponible» **no** prueban inferencia/compatibilidad.
 - La disponibilidad operativa se declara aparte (`availability.ready`, motivo cuando false).
   Ni callback ni metadatos por sí solos habilitan envío: ambos estados descriptivos
   deben ser available y el caller declarar ready. Sin handler permanece desconectada.
-  Esto es un contrato interno, **no** el mapeo HTTP de `/status`, reservado para06.3.
+  Esto es un contrato interno; el mapeo HTTP de `/status` se implementa en06.3, sin
+  convertir presencia de modelos/catálogo en prueba de inferencia o compatibilidad.
 - Estado local idle/submitting/error; resolver void vuelve a idle sin afirmar respuesta;
   resolver Answer válido muestra el resultado06.2, no demuestra éxito semántico.
   Mientras pendiente se deshabilitan campo/botón y
@@ -1240,7 +1243,8 @@ independiente; renderizado inyectable06.2 abajo, integración HTTP06.3 pendiente
   `role=alert`, sin eco de errores/HTML/paths del caller. Pregunta conservada y reintento
   manual permitido. No foco automático al alerta; recuperar control tras deshabilitarlo
   solo si el foco quedó en body y documento activo, sin robar navegación a otro elemento.
-  No almacenamiento/cookies/telemetría ni requests desde la pantalla; autocomplete off
+  No almacenamiento/cookies/telemetría ni requests directos desde `QuestionScreen`;
+  `App` compone callbacks HTTP en06.3. Autocomplete off
   no es garantía contra historial/teclados/extensiones externos del navegador.
 
 Comprobaciones sin modelos ni frameworks de pruebas adicionales:
@@ -1266,12 +1270,13 @@ el build publicado**. Browser comprueba teclado real/saltos de línea/foco, bloq
 pending/doble envío/errores síncronos y asíncronos/reintento/límites Unicode/estados.
 Intercepta fetch para fallar y verifica requests solo al origen de Vite, sin storage.
 Mocks no prueban `/status`/`ask`, Ollama, calidad de respuestas ni comportamiento de red.
-Revisión visual completa móvil/escritorio/contraste/Markdown y smoke real de integración
-se reservan para06.3. Evidencia de06.1 en PROGRESS26; dos fallos semánticos04.4 intactos.
+Las pruebas06.1 no son una auditoría visual ni integración real. Revisión de viewports,
+foco, contraste seleccionado y smoke real06.3 se registran abajo. Evidencia histórica
+06.1 en PROGRESS26; dos fallos semánticos04.4 intactos.
 
 ## Respuesta y fuentes (06.2)
 
-Vista **inyectable**, todavía sin cliente HTTP: App permanece desconectada. El callback
+Vista **inyectable** implementada en06.2 y conectada por `App` en06.3. El callback
 puede devolver el contrato `Answer` (campos de `AnswerResponse`/`SearchHitResponse`)
 o void por compatibilidad con06.1; void no fabrica respuesta. Todo resultado distinto de
 undefined se valida antes de renderizar: status conocido, texto no vacío/Unicode válido,
@@ -1319,7 +1324,8 @@ con respuestas/promesas sintéticas comprueba fuentes del mismo path distintas, 
 correcta por teclado, snippets/CRLF intactos, HTML/URLs/imágenes maliciosas sin ejecución
 ni requests fuera de Vite, ID falso no interactivo, insuficiencia sin citas, payload
 malformado atómico, eliminación de respuesta obsoleta y recuperación conservando query.
-No prueba API/Ollama, datos de producción ni revisión visual exhaustiva06.3.
+Estas pruebas06.2 no prueban API/Ollama, datos de producción ni una auditoría visual.
+La evidencia adicional de integración06.3 se describe abajo.
 
 `npm ci --ignore-scripts` y lock validados;79entradas transitorias nuevas del parser,
 versiones/integridades anteriores sin cambios. Audit de producción:0avisos en esta
@@ -1327,6 +1333,83 @@ comprobación; audit total:10moderadas en tooling ESLint/minimatch existente, si
 audit-fix/actualizaciones ajenas. No significa auditoría exhaustiva ni seguridad futura.
 Detalles/evidencia/límites en PROGRESS27. Los dos fallos semánticos04.4 siguen intactos:
 escapar HTML no corrige alucinaciones ni inyección semántica.
+
+## Integración API y revisión de interfaz (06.3)
+
+En terminales separadas, con Ollama/modelos ya presentes y el índice creado mediante
+CLI (no se instala, descarga ni reconstruye desde el navegador):
+
+```bash
+uv run --project backend docvernia api
+npm --prefix frontend run dev
+# Abrir exactamente http://127.0.0.1:5173
+# Alternativa para el artefacto construido, sin dev-server:
+npm --prefix frontend run build
+npm --prefix frontend run preview
+# Abrir exactamente http://127.0.0.1:4173
+```
+
+`App` solicita únicamente `GET http://127.0.0.1:8000/status` al montar o pulsar
+**Actualizar estado**. No polling, health-probes ni preguntas automáticas. En desarrollo,
+React StrictMode puede iniciar un GET adicional: el anterior se aborta y su respuesta
+tardía se ignora. Solo el GET activo libera la guardia de actualización. No hay que
+usar `localhost` ni IP LAN: CORS/Host siguen limitados a los orígenes numéricos05.3.
+
+Se proyecta el contrato tipado a textos fijos: API inaccesible/malformada no equivale a
+Ollama apagado. Servicio alcanzable, ambos modelos descargados/locales y catálogo con
+más de cero documentos permiten **intentar** consultar; residencia sigue desconocida y
+compatibilidad vectorial `not_checked`. Índice ausente/vacío/ocupado, modelo ausente/remoto
+o estado desconocido bloquean envío. El backend comprueba identidad, dimensión real,
+corpus, procedencia y exclusión entre procesos en cada consulta. Un índice faltante
+se prepara por CLI con servidores detenidos, no con una acción de la UI.
+
+Solo enviar el formulario hace una `POST /ask` con la pregunta original, sin recorte ni
+normalización; no se envía top_k y se conserva el default del backend. Una petición
+pendiente deshabilita campo/envío y conserva la guardia síncrona de06.1. No hay cola,
+POST duplicada por renders/efectos, retry HTTP ni reenvío al actualizar estado. La
+actualización no remonta el formulario ni borra pregunta/respuesta/petición pendiente.
+Actualizar usa `aria-disabled` con doble guardia para conservar foco durante GET; puede
+recibir Tab aunque esté ocupado, pero no activa otra petición. Envío/campo mantienen
+`disabled` nativo durante POST. No se roba foco conservado en textarea u otro control;
+si se perdió por deshabilitar envío, se restaura al terminar. Errores son genéricos,
+recuperables y conservan pregunta; no se muestra el payload del servidor. Cambiar
+pregunta/iniciar otra consulta/fallar evita resultados obsoletos, como en06.2.
+
+El cliente usa origen fijo, `credentials: omit`, `redirect: error`, `cache: no-store` y
+`referrerPolicy: no-referrer`; no autenticación, storage, logs de contenido ni telemetría
+propia. Solo acepta HTTP200/JSON, destino esperado y UTF-8 estricto. Acumula el stream
+**antes de parsear** con cotas65536bytes para status y4194304 para answer, sin confiar
+en Content-Length. Exceso o JSON/contrato inválido se rechaza completo; no se truncan
+fuentes. Se cancela lectura incompleta y se libera el reader; los cuerpos de error ni
+se leen ni se muestran. Tras esa cota, `validateAnswer` mantiene los límites06.2 y
+proyecta campos, sin autenticar IDs/entailment. Estas cotas no limitan todos los buffers
+internos del navegador ni garantizan latencia/memoria total.
+
+No se inventa un timeout global de navegador: siguen vigentes los timeouts **por fase**
+del backend. Abort de GET/desmontaje evita aplicar respuestas viejas, no cancela trabajo
+del servidor. Cerrar/reload de la página durante POST tampoco garantiza cancelación de
+Ollama; la exclusión del backend continúa hasta liberar sus recursos. El estado puede
+cambiar después de observar metadatos; usar Actualizar para reconsultar, no inferir
+inferencia disponible o GPU al100% a partir de las tarjetas.
+
+Verificación06.3:70Nodeunit(total,41nuevas),22escenariosChromium/CDP entre dos suites
+(24TAP con padres,9 nuevos de App y13 previos),1106backend/Ruff/ESLint/typecheck/build.
+Mocks cubren HTTP409/422/503/transporte/contrato inválido, estado ausente/vacío/ocupado,
+recuperación, StrictMode/abort/respuesta tardía, error inmediato y diferido, ambos órdenes
+GET/POST, foco/no robo y ninguna repetición. Mantienen todas las pruebas de Markdown,
+fuentes, no-ejecución y privacidad06.2. Viewports320/390/768/1440 y texto200% con respuesta,
+metadata/path/snippet largos no desbordan horizontalmente; se usa teclado para abrir
+fuentes. Contraste numérico seleccionado sobre fondos opacos: texto mínimo8.918:1,
+foco11.262:1. No es auditoría WCAG completa, lector de pantalla o dispositivo móvil real.
+
+Además se ejecuta **build/preview4173 → API8000 → Ollama0.40.13 reales**, sin interceptar
+fetch: GETstatus, preflightOPTIONS y unaPOST manual, respuesta citada con snippet/líneas
+idénticos al corpus. Se inspeccionan capturas390px/fuente abierta y1440px, foco visible y
+reflow. Modelos/digests, ACTIVE/manifiestos y dos generaciones previas se conservan; no
+reindexación ni descargas. Evidencia y tiempos reales en PROGRESS28. Los ejemplos demo
+incluyen preguntas/respuestas indexadas: este smoke prueba cableado/CORS/renderizado,
+**no** precisión general, suficiencia universal ni resistencia semántica. Los dos fallos
+reales04.4 siguen registrados e intactos. No se añaden dependencias ni herramientas MCP.
 
 ## Archivos locales y privacidad
 

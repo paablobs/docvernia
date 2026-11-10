@@ -43,7 +43,7 @@ test('all unknown, absent, empty, checking and error states fail closed', () => 
   for (const ollama of ['unknown', 'checking', 'unavailable', 'missing-model', 'error']) {
     assert.ok(submissionBlock({ ...ready, ollama }, true), ollama)
   }
-  for (const index of ['unknown', 'checking', 'missing', 'empty', 'error']) {
+  for (const index of ['unknown', 'checking', 'missing', 'empty', 'busy', 'error']) {
     assert.ok(submissionBlock({ ...ready, index }, true), index)
   }
 })

@@ -1,4 +1,4 @@
-// Real Chromium interaction; no Playwright download, API, Ollama or persistent browser profile.
+// Real Chromium interaction; API fetch blocked, synthetic handlers, no Ollama or persistent profile.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -117,15 +117,17 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
     const tab = () => key('Tab', 'Tab', 9)
     const enter = () => key('Enter', 'Enter', 13)
 
-    await t.test('published root is honestly disconnected, editable, no API or demo controls', async () => {
+    await t.test('connected root checks only status and remains editable when API is unavailable', async () => {
       await navigate(false)
+      await until('document.body.innerText.includes("No se pudo consultar la API local")')
       assert.match(await evaluate('document.body.innerText'), /Docvernia/)
-      assert.match(await evaluate('document.body.innerText'), /Interfaz sin conexión/)
-      assert.equal(await evaluate('document.querySelectorAll("button").length'), 1)
-      assert.equal(await evaluate('document.querySelector("button").disabled'), true)
+      assert.equal(await evaluate('document.querySelectorAll("button").length'), 2)
+      assert.equal(await evaluate('document.querySelector("form button").disabled'), true)
       assert.equal(await evaluate('document.querySelector("textarea").disabled'), false)
       assert.equal(await evaluate('window.screenFixture === undefined'), true)
-      assert.deepEqual(await evaluate('window.unexpectedFetches'), [])
+      const calls = await evaluate('window.unexpectedFetches')
+      assert.ok(calls.length > 0)
+      assert.ok(calls.every((url) => url === 'http://127.0.0.1:8000/status'))
     })
 
     await t.test('all dependency states visible; unknown, absent and empty are distinct', async () => {

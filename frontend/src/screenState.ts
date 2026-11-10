@@ -8,7 +8,7 @@ export type OllamaState =
   | 'missing-model'
   | 'error'
 
-export type IndexState = 'unknown' | 'checking' | 'available' | 'missing' | 'empty' | 'error'
+export type IndexState = 'unknown' | 'checking' | 'available' | 'missing' | 'empty' | 'busy' | 'error'
 
 export type ScreenState = {
   ollama: OllamaState
