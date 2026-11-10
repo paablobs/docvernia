@@ -8,8 +8,8 @@ fuentes por ID, búsqueda vectorial, contexto acotado, generación local JSON y
 política de evidencia/citas con abstención explícita (04.4).
 CLI `index`/`search`/`ask`, APIs Python y endpoints HTTP de estado/catálogo/búsqueda
 y `/ask` (05.1/05.2) disponibles, ejecución local/CORS/logs privados (05.3);
-pantalla accesible con estados y formulario aún **sin conectar** (06.1), sin herramientas MCP.
-Renderizado de respuestas/fuentes e integración HTTP de la UI siguen pendientes.
+pantalla accesible con estados/formulario (06.1) y vista segura de respuestas/fuentes
+inyectables (06.2). La raíz sigue **sin conexión HTTP** hasta06.3; sin herramientas MCP.
 Calidad/fidelidad no están garantizadas.
 El TODO está únicamente en [DOCVERNIA_CODEX_PLAN.md](DOCVERNIA_CODEX_PLAN.md);
 [PROGRESS.md](PROGRESS.md) registra verificaciones y continuidad.
@@ -1216,10 +1216,10 @@ La raíz `App` muestra Docvernia, dos tarjetas de estado, pregunta y botón. **N
 cliente HTTP todavía**: por defecto «Sin comprobar» y «Interfaz sin conexión», envío
 bloqueado. No afirmar Ollama apagado, índice vacío o compatibilidad semántica sin
 observación. No hay controles demo, selección arbitraria de carpetas, indexación,
-respuestas inventadas, Markdown ni fuentes renderizadas. La API/CLI previas siguen
-operativas de forma independiente; respuestas/fuentes06.2 e integración06.3 pendientes.
+respuestas inventadas ni datos demo. La API/CLI previas siguen operativas de forma
+independiente; renderizado inyectable06.2 abajo, integración HTTP06.3 pendiente.
 
-`QuestionScreen` recibe `ScreenState` y un `onSubmit(question): Promise<void>` opcional:
+`QuestionScreen` recibe `ScreenState` y un `onSubmit(question): Promise<Answer | void>` opcional:
 - Estados descriptivos de Ollama: unknown/checking/available/unavailable/missing-model/error.
   Índice: unknown/checking/available/missing/empty/error. Ausente y vacío son distintos.
   «Modelos presentes» y «Catálogo disponible» **no** prueban inferencia/compatibilidad.
@@ -1227,8 +1227,9 @@ operativas de forma independiente; respuestas/fuentes06.2 e integración06.3 pen
   Ni callback ni metadatos por sí solos habilitan envío: ambos estados descriptivos
   deben ser available y el caller declarar ready. Sin handler permanece desconectada.
   Esto es un contrato interno, **no** el mapeo HTTP de `/status`, reservado para06.3.
-- Estado local idle/submitting/error; promesa resuelta vuelve a idle sin afirmar respuesta
-  válida/generada ni éxito semántico. Mientras pendiente se deshabilitan campo/botón y
+- Estado local idle/submitting/error; resolver void vuelve a idle sin afirmar respuesta;
+  resolver Answer válido muestra el resultado06.2, no demuestra éxito semántico.
+  Mientras pendiente se deshabilitan campo/botón y
   una guardia síncrona bloquea doble envío en el mismo tick. No cola/reintentos automáticos.
 - Formulario nativo/label/instrucciones, enlace de salto, foco visible, contador de puntos
   de código Unicode (2000 como Python), sin NUL/surrogates aislados. Enter añade línea,
@@ -1242,7 +1243,7 @@ operativas de forma independiente; respuestas/fuentes06.2 e integración06.3 pen
   No almacenamiento/cookies/telemetría ni requests desde la pantalla; autocomplete off
   no es garantía contra historial/teclados/extensiones externos del navegador.
 
-Comprobaciones sin modelos ni nuevas dependencias:
+Comprobaciones sin modelos ni frameworks de pruebas adicionales:
 
 ```bash
 npm --prefix frontend test
@@ -1267,6 +1268,65 @@ Intercepta fetch para fallar y verifica requests solo al origen de Vite, sin sto
 Mocks no prueban `/status`/`ask`, Ollama, calidad de respuestas ni comportamiento de red.
 Revisión visual completa móvil/escritorio/contraste/Markdown y smoke real de integración
 se reservan para06.3. Evidencia de06.1 en PROGRESS26; dos fallos semánticos04.4 intactos.
+
+## Respuesta y fuentes (06.2)
+
+Vista **inyectable**, todavía sin cliente HTTP: App permanece desconectada. El callback
+puede devolver el contrato `Answer` (campos de `AnswerResponse`/`SearchHitResponse`)
+o void por compatibilidad con06.1; void no fabrica respuesta. Todo resultado distinto de
+undefined se valida antes de renderizar: status conocido, texto no vacío/Unicode válido,
+IDs chunk/document canónicos, chunks únicos, máximo20fuentes, rutas relativas canónicas,
+líneas enteras positivas/ordenadas, score finito, elapsed_ms entero no negativo/modelos
+tipados. Se copian los campos utilizados, sin alias mutables del caller. Como backend,
+answered exige fuente y insufficient_evidence no admite fuentes: no se inventan ni se
+rescatan IDs. Snippet blanco no vacío es legal. Estas comprobaciones **no autentican**
+IDs, hashes, relación ruta/documentID ni entailment; el backend es el dueño de procedencia.
+
+Límites defensivos de **presentación**, no nuevos límites del backend:100000unidades
+UTF-16 por campo textual y500000agregadas (respuesta/metadatos/snippets/modelos), antes
+de Markdown. Exceso/malformado se rechaza completo con alerta fija recuperable, sin
+mostrar payload/causa y conservando pregunta. No truncar snippets ni cambiar líneas.
+Editar pregunta/iniciar otra consulta elimina respuesta y fuentes antiguas; un fallo
+no muestra el resultado previo como si correspondiera a la consulta nueva. Se conserva
+bloqueo pending/guardia síncrona y reintento manual. La región de estado anuncia resultado
+sin mover foco automáticamente.
+
+Fuentes numeradas `[1]`, `[2]`… **en orden de chunks usados devueltos**, no deduplicadas
+por ruta. Cada resumen nativo desplegable permite Enter/Espacio/Tab sin modal ni robo de
+foco; muestra ruta/sección (fallbackSin sección), líneas y snippet exacto escapado en
+`pre/code`. Dos chunks del mismo documento abren sus respectivos textos, no la primera
+coincidencia por ruta. Abrir significa expandir el **fragmento ya recibido**, sin cargar
+el archivo completo, llamar a endpoints ni navegar paths. IDs y `[n]` escritos en prosa
+Markdown no se convierten en controles ni autorizan fuentes inventadas. La numeración
+no prueba alineamiento frase-a-fragmento: las citas son las fuentes usadas por el backend.
+
+Se añade **react-markdown10.1.0 exacto** con lockfile: parser CommonMark mantenido que
+produce elementos React, en lugar de parser casero/`dangerouslySetInnerHTML`. Fuente:
+<https://github.com/remarkjs/react-markdown#security>. No rehype-raw, plugins/MDX/GFM,
+HTML crudo (`skipHtml`), imágenes, iframes, scripts, ejecución ni highlighting externo;
+allowlist de elementos de texto/código/listas/encabezados. El snippet nunca se interpreta
+como Markdown/HTML. Los enlaces Markdown pasan validación original y URL sin base:
+solo HTTP(S) absoluto, sin controles/espacios/backslash/credenciales ni normalizaciones
+de autoridad vacía. Los inválidos son texto sin href; válidos abren otra pestaña con
+noopener+noreferrer/no-referrer, sin propagar atributos arbitrarios. No fetch automático,
+previews ni recursos remotos. **Un enlace HTTP(S) puede ser malicioso, engañoso o apuntar
+a servicios locales**; es opcional abrirlo bajo responsabilidad del usuario, no un destino
+verificado. No se pulsa enlace externo durante pruebas.
+
+Verificación06.2:29Nodeunit(total:24nuevos+5previos),13escenarios realesChromium/CDP
+(14TAPconpadre,4nuevos+9previos),1106backend/Ruff/ESLint/typecheck/build PASS. Navegador
+con respuestas/promesas sintéticas comprueba fuentes del mismo path distintas, apertura
+correcta por teclado, snippets/CRLF intactos, HTML/URLs/imágenes maliciosas sin ejecución
+ni requests fuera de Vite, ID falso no interactivo, insuficiencia sin citas, payload
+malformado atómico, eliminación de respuesta obsoleta y recuperación conservando query.
+No prueba API/Ollama, datos de producción ni revisión visual exhaustiva06.3.
+
+`npm ci --ignore-scripts` y lock validados;79entradas transitorias nuevas del parser,
+versiones/integridades anteriores sin cambios. Audit de producción:0avisos en esta
+comprobación; audit total:10moderadas en tooling ESLint/minimatch existente, sin ejecutar
+audit-fix/actualizaciones ajenas. No significa auditoría exhaustiva ni seguridad futura.
+Detalles/evidencia/límites en PROGRESS27. Los dos fallos semánticos04.4 siguen intactos:
+escapar HTML no corrige alucinaciones ni inyección semántica.
 
 ## Archivos locales y privacidad
 

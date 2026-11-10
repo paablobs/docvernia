@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import AnswerView from './AnswerView'
+import { validateAnswer } from './answerState'
+import type { Answer } from './answerState'
 import type { FormEvent } from 'react'
 import { MAX_QUESTION_CHARACTERS, questionProblem, submissionBlock } from './screenState'
 import type { IndexState, OllamaState, ScreenState } from './screenState'
@@ -23,7 +26,7 @@ const INDEX_COPY: Record<IndexState, [string, string]> = {
 
 type Props = {
   state: ScreenState
-  onSubmit?: (question: string) => Promise<void>
+  onSubmit?: (question: string) => Promise<Answer | void>
 }
 
 type RequestState = 'idle' | 'submitting' | 'error'
@@ -31,6 +34,7 @@ type RequestState = 'idle' | 'submitting' | 'error'
 export default function QuestionScreen({ state, onSubmit }: Props) {
   const [question, setQuestion] = useState('')
   const [request, setRequest] = useState<RequestState>('idle')
+  const [result, setResult] = useState<Answer | null>(null)
   const busy = useRef(false)
   const restoreFocus = useRef(false)
   const button = useRef<HTMLButtonElement>(null)
@@ -58,9 +62,11 @@ export default function QuestionScreen({ state, onSubmit }: Props) {
     busy.current = true
     restoreFocus.current = document.activeElement === button.current ||
       document.activeElement === input.current
+    setResult(null)
     setRequest('submitting')
     try {
-      await onSubmit(question)
+      const response = await onSubmit(question)
+      if (response !== undefined) setResult(validateAnswer(response))
       setRequest('idle')
     } catch {
       // Never render arbitrary provider errors, paths or HTML from a failed request.
@@ -115,6 +121,7 @@ export default function QuestionScreen({ state, onSubmit }: Props) {
               onChange={(event) => {
                 if (busy.current) return
                 setQuestion(event.target.value)
+                setResult(null)
                 setRequest('idle')
               }}
               rows={5}
@@ -136,12 +143,13 @@ export default function QuestionScreen({ state, onSubmit }: Props) {
           </form>
           <p id="request-status" role="status" aria-atomic="true" className="request-status">
             {pending && <span className="activity-dot" aria-hidden="true" />}
-            {pending ? 'Consulta en curso. Espera antes de volver a enviar.' : 'Sin solicitud en curso.'}
+            {pending ? 'Consulta en curso. Espera antes de volver a enviar.' : result ? 'Respuesta disponible. Consulta la respuesta y sus fuentes a continuación.' : 'Sin solicitud en curso.'}
           </p>
           <div role="alert" className="request-error">
             {request === 'error' ? 'No se pudo completar la solicitud. Tu pregunta se conserva; puedes reintentarlo.' : ''}
           </div>
         </section>
+        {result && <AnswerView result={result} />}
         <footer>
           <p>Los estados no garantizan compatibilidad ni calidad de las respuestas.</p>
           <p>La pantalla no persiste tu pregunta. No hay indexación desde esta pantalla.</p>

@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import QuestionScreen from '../src/QuestionScreen'
 import type { ScreenState } from '../src/screenState'
+import type { Answer } from '../src/answerState'
 import '../src/styles.css'
 
 declare global {
   interface Window {
     screenFixture: {
       configure: (state: ScreenState, connected?: boolean) => void
-      resolve: () => void
+      resolve: (value?: unknown) => void
       reject: () => void
       syncFailure: boolean
       questions: string[]
@@ -16,7 +17,7 @@ declare global {
   }
 }
 
-let resolve: () => void = () => { throw new Error('No pending fixture request') }
+let resolve: (value?: unknown) => void = () => { throw new Error('No pending fixture request') }
 let reject: () => void = () => { throw new Error('No pending fixture request') }
 
 export default function Fixture() {
@@ -28,18 +29,18 @@ export default function Fixture() {
   useEffect(() => {
     window.screenFixture = {
       configure: (next, enabled = true) => { setState(next); setConnected(enabled) },
-      resolve: () => resolve(),
+      resolve: (value) => resolve(value),
       reject: () => reject(),
       syncFailure: false,
       questions: [],
     }
   }, [])
 
-  function submit(question: string): Promise<void> {
+  function submit(question: string): Promise<Answer | void> {
     window.screenFixture.questions.push(question)
     if (window.screenFixture.syncFailure) throw new Error('SECRET_SYNC_FAILURE')
     return new Promise((yes, no) => {
-      resolve = yes
+      resolve = (value) => yes(value as Answer | void)
       reject = () => no(new Error('SECRET_PROVIDER <img src=x onerror=alert(1)>'))
     })
   }

@@ -69,7 +69,7 @@ async function connect(url) {
   return { send, events, close: () => ws.close() }
 }
 
-test('06.1 browser keyboard, dependency and request states (synthetic handlers, not API)', { timeout: 60000 }, async (t) => {
+test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, not API)', { timeout: 60000 }, async (t) => {
   assert.equal(typeof WebSocket, 'function', 'Browser checks require a Node runtime with global WebSocket (Node 22.13+).')
   const executable = process.env.CHROMIUM_BIN ||
     ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find(existsSync)
@@ -254,6 +254,115 @@ test('06.1 browser keyboard, dependency and request states (synthetic handlers, 
       await until('document.body.innerText.includes("Interfaz sin conexión")')
       assert.equal(await evaluate('document.querySelector("button").disabled'), true)
       assert.deepEqual(await evaluate('window.screenFixture.questions'), [])
+    })
+
+    const source = (hex, start, text = 'Fragmento original\\r\\n🦉') => ({
+      chunk_id: `chk_${hex.repeat(64)}`, document_id: `doc_${'d'.repeat(64)}`,
+      path: 'guía/instalación.md', heading: 'Requisitos', start_line: start, end_line: start + 2,
+      text, score: 0.7,
+    })
+    const answer = (markdown = '**Respuesta** con `código`.') => ({
+      status: 'answered', answer: markdown, sources: [source('a', 3), source('b', 20, 'Segundo fragmento diferente')],
+      elapsed_ms: 42, models_used: { llm: 'qwen3:4b', embedding: 'embeddinggemma:latest' },
+    })
+    async function submitAnswer(value) {
+      await evaluate('document.querySelector("textarea").focus()')
+      await send('Input.insertText', { text: ' ¿Requisitos? 🦉 ' })
+      await evaluate('document.querySelector("form").requestSubmit()')
+      await until('document.querySelector("textarea").disabled')
+      await evaluate(`window.screenFixture.resolve(${JSON.stringify(value)})`)
+      await until('!document.querySelector("textarea").disabled')
+    }
+
+    await t.test('06.2 numbered chunks with duplicate path open CORRECT raw snippets by keyboard', async () => {
+      await navigate()
+      const value = answer()
+      await submitAnswer(value)
+      assert.equal(await evaluate('document.querySelector(".answer-markdown strong").textContent'), 'Respuesta')
+      assert.equal(await evaluate('document.querySelectorAll(".sources summary").length'), 2)
+      assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".sources summary"),s=>s.textContent.trim())'), [
+        '[1] guía/instalación.md · Requisitos · Líneas 3–5',
+        '[2] guía/instalación.md · Requisitos · Líneas 20–22',
+      ])
+      await evaluate('document.querySelectorAll(".sources summary")[1].focus()')
+      await enter()
+      await until('document.querySelectorAll(".sources details")[1].open')
+      assert.equal(await evaluate('document.querySelectorAll(".sources details")[0].open'), false)
+      assert.equal(await evaluate('document.querySelectorAll(".source-snippet")[1].textContent'), value.sources[1].text)
+      assert.equal(await evaluate('document.activeElement.tagName'), 'SUMMARY')
+      await key('Tab', 'Tab', 9, 8)
+      await enter()
+      assert.equal(await evaluate('document.querySelectorAll(".sources details")[0].open'), true)
+      assert.equal(await evaluate('document.querySelectorAll(".source-snippet")[0].textContent'), value.sources[0].text)
+      assert.equal(await evaluate('document.querySelector(".sources").querySelectorAll("a").length'), 0)
+      assert.equal(await evaluate('document.querySelector("textarea").value'), ' ¿Requisitos? 🦉 ')
+    })
+
+    await t.test('06.2 malicious Markdown, metadata, links and images never execute or auto-fetch', async () => {
+      await navigate()
+      const value = answer('# Título\n\n**Énfasis** y `rm -rf fake`\n\n- Uno\n- Dos\n\n' +
+        '[Externo](https://example.com/docs) [JS](javascript:alert(1)) [Archivo](file:///etc/passwd) ' +
+        '[Relativo](/status) [Falso fragmento](#source-999) [Datos](data:text/html,evil) ' +
+        '[Entidad](javascript&colon;alert(1)) [Credencial](https://user:pass@example.com) ' +
+        '[Sin esquema](//evil.example)\n\n' +
+        '![Rastreador](https://evil.example/tracker.png)\n\n' +
+        '<script>window.PWNED_062=true</script>\n\n<img src=x onerror="window.PWNED_062=true">\n\n' +
+        'ID no permitido chk_' + 'f'.repeat(64) + ' y [999].')
+      value.sources[0].heading = '<img src=x onerror=alert(1)>'
+      value.sources[0].path = '<svg onload=alert(1)>.md'
+      value.sources[0].text = '<script>window.PWNED_062=true</script>\r\n[mal](javascript:alert(1))'
+      await submitAnswer(value)
+      assert.equal(await evaluate('window.PWNED_062 === undefined'), true)
+      assert.equal(await evaluate('document.querySelectorAll(".answer-panel img,.answer-panel script,.answer-panel iframe,.answer-panel svg").length'), 0)
+      assert.equal(await evaluate('document.querySelectorAll(".answer-markdown a").length'), 1)
+      assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".answer-markdown a"), a=>[a.href,a.target,a.rel,a.referrerPolicy])'), [
+        ['https://example.com/docs', '_blank', 'noopener noreferrer', 'no-referrer'],
+      ])
+      assert.equal(await evaluate('document.querySelectorAll(".answer-markdown ul li").length'), 2)
+      assert.equal(await evaluate('document.querySelector(".source-snippet").textContent'), value.sources[0].text)
+      assert.equal(await evaluate('document.querySelectorAll(".sources summary").length'), 2)
+      assert.match(await evaluate('document.querySelector(".answer-markdown").textContent'), /\[999\]/)
+      assert.equal(await evaluate('document.querySelectorAll(".sources details")[0].dataset.sourceId'), value.sources[0].chunk_id)
+    })
+
+    await t.test('06.2 insufficient result has no citations; edit/start/error discard stale response', async () => {
+      await navigate()
+      const value = { ...answer(), status: 'insufficient_evidence', sources: [],
+        answer: 'No encontré información suficiente en la documentación indexada' }
+      await submitAnswer(value)
+      assert.equal(await evaluate('document.querySelector("#answer-heading").textContent'), 'Información insuficiente')
+      assert.equal(await evaluate('document.querySelectorAll(".sources summary").length'), 0)
+      await evaluate('document.querySelector("textarea").focus()')
+      await send('Input.insertText', { text: ' nueva' })
+      await until('!document.querySelector(".answer-panel")')
+      const original = await evaluate('document.querySelector("textarea").value')
+      await evaluate('document.querySelector("form").requestSubmit()')
+      await until('document.querySelector("textarea").disabled')
+      await evaluate(`window.screenFixture.resolve(${JSON.stringify(answer())})`)
+      await until('Boolean(document.querySelector(".answer-panel"))')
+      await evaluate('document.querySelector("form").requestSubmit()')
+      await until('document.querySelector("textarea").disabled && !document.querySelector(".answer-panel")')
+      await evaluate('window.screenFixture.reject()')
+      await until('document.querySelector("[role=alert]").textContent.includes("reintentarlo")')
+      assert.equal(await evaluate('document.querySelector("textarea").value'), original)
+      assert.equal(await evaluate('document.querySelector(".answer-panel") === null'), true)
+      await evaluate('document.querySelector("form").requestSubmit()')
+      await until('document.querySelector("textarea").disabled')
+      await evaluate(`window.screenFixture.resolve(${JSON.stringify(answer())})`)
+      await until('Boolean(document.querySelector(".answer-panel"))')
+      assert.equal(await evaluate('document.querySelector("textarea").value'), original)
+    })
+
+    await t.test('06.2 malformed response is atomic, generic, recoverable and preserves question', async () => {
+      await navigate()
+      const value = answer('SECRET_BAD_RESPONSE')
+      value.sources[1].chunk_id = value.sources[0].chunk_id
+      await submitAnswer(value)
+      assert.equal(await evaluate('document.querySelector(".answer-panel") === null'), true)
+      assert.match(await evaluate('document.querySelector("[role=alert]").textContent'), /puedes reintentarlo/)
+      assert.equal(await evaluate('document.body.innerText.includes("SECRET_BAD_RESPONSE")'), false)
+      assert.equal(await evaluate('document.querySelector("textarea").value'), ' ¿Requisitos? 🦉 ')
+      assert.equal(await evaluate('document.querySelector("button").disabled'), false)
     })
 
     await t.test('no API, storage or browser runtime errors were introduced', async () => {
