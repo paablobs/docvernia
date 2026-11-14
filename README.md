@@ -1514,6 +1514,10 @@ modelos/configuración global. Síntesis durable en PROGRESS sección30; log tem
 suplementario `/tmp/docvernia-07.2-real.log`. El ejemplo incluye preguntas/respuestas
 demo indexadas: no es evaluación de calidad general ni resuelve los dos FAIL04.4.
 
-Pruebas con host MCP/configuración de conexión pertenecen a07.3, aún no realizadas.
+La [guía de conexión MCP07.3](docs/mcp-connection.md) incluye comando/cwd/env
+absolutos y [JSON de ejemplo](docs/mcp-vscode-wsl.example.json) contrastado con
+la referencia oficial actual VS Code/Copilot (`mcpServers`, no el antiguo `servers`).
+Configuración documental y comando probados con SDK; sesión interactiva del host
+no ejecutada ni certificada. No se instaló ni activó configuración personal.
 No se puede concluir compatibilidad con todos los hosts, cierre garantizado tras
 matar procesos, independencia entre usuarios no cooperantes ni calidad semántica.

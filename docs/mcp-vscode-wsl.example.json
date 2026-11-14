@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "docvernia": {
+      "type": "stdio",
+      "command": "/home/pablo/.local/bin/uv",
+      "args": [
+        "run",
+        "--locked",
+        "--offline",
+        "--project",
+        "/home/pablo/docvernia/backend",
+        "docvernia",
+        "mcp"
+      ],
+      "cwd": "/home/pablo/docvernia",
+      "env": {
+        "DOCVERNIA_ROOT": "/home/pablo/docvernia",
+        "DOCS_DIR": "/home/pablo/docvernia/examples/docs",
+        "INDEX_DIR": "/home/pablo/docvernia/data/index",
+        "OLLAMA_BASE_URL": "http://127.0.0.1:11434",
+        "EMBED_MODEL": "embeddinggemma",
+        "OLLAMA_TIMEOUT_SECONDS": "120",
+        "UV_PYTHON_DOWNLOADS": "never"
+      },
+      "tools": ["list_documents", "get_document", "search_docs"]
+    }
+  }
+}
