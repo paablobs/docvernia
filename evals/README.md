@@ -8,9 +8,11 @@ fallos reales; el [agregado](development-selection.json) no publica los reportes
 privados completos. Se conservan k4/chunking350-400-50/política original tras
 rechazar la variante de premisas por regresión. Los diez `evaluation` se
 consultaron una sola vez en08.4: [resultados reales](final-results.md),
-[reporte completo](final-evaluation.json) y [revisión humana PENDIENTE](human-review.md).
-Hit7/7 y citas8/8 no prueban veracidad; abstención2/3 incumple el objetivo,
-hay un error operativo y falsedades conservadas. 08.4 no se marca ni se avanza09.1.
+[reporte completo](final-evaluation.json) y [confirmación de revisión del usuario](human-review.md).
+08.4 se cierra tras su declaración global «Revisado 08.4 todo ok» recibida
+2026-11-15 UTC, sin inventar veredictos por caso no aportados. Hit7/7 y citas8/8
+no prueban veracidad; abstención2/3 incumple el objetivo, hay un error operativo
+y falsedades conservadas. No se inicia09.1 ni se repite la evaluación.
 
 `questions.jsonl` es la versión 1 de **20 preguntas redactadas individualmente**
 contra el corpus ficticio y público `examples/docs/`. No son preguntas ni

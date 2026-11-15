@@ -60,7 +60,9 @@ reintentar para seleccionar un resultado favorable. Decisiones en `tuning.md`.
 El selector `evaluation` requiere además el flag deliberado `--allow-reserved`;
 sin él se rechaza antes de contactar Ollama. Durante08.2/08.3 no estaba autorizado.
 En08.4 se ejecutó una sola vez con parámetros congelados: [resultados](final-results.md)
-y [revisión humana pendiente](human-review.md). No repetir para mejorar métricas
+y [confirmación global de revisión comunicada por el usuario](human-review.md),
+recibida2026-11-15UTC para cerrar08.4; no se inventan juicios humanos por fila.
+No repetir para mejorar métricas
 ni usar sus diez casos para ajustar. Validar estructura/fuentes
 de los veinte registros no ejecuta sus preguntas. Nunca pasan al answering path
 referencias, status esperado, IDs de oro, evidence o razones de abstención: solo

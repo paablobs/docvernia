@@ -1,8 +1,10 @@
 # 08.4 — Evaluación reservada: resultados reales y límites
 
-**Estado: corrida técnica terminada; tarea 08.4 NO cerrada. Revisión humana
-pendiente. No se ha iniciado 09.1.** Esta página fue redactada por el asistente,
-no constituye una revisión humana ni una aprobación de calidad.
+**Estado: 08.4 cerrada tras la confirmación global del usuario recibida el
+2026-11-15 UTC: «Revisado 08.4 todo ok». No se ha iniciado09.1.** El alcance y los
+detalles no aportados se registran en [la hoja de revisión](human-review.md).
+Esta página y la pre-revisión fueron redactadas por el asistente: no son una
+firma humana ni una aprobación de calidad general. Métricas y fallos intactos.
 
 ## Corrida única y reproducción
 
@@ -104,7 +106,9 @@ intermedios rechazados; no se afirma que el modelo nunca inventó un ID.
 
 Las observaciones separan coincidencia con referencia, completitud y soporte de
 las citas efectivamente devueltas. No se cambió el oro ni se ajustó el sistema
-usando estas salidas. La persona revisora debe confirmar o corregirlas.
+usando estas salidas. La confirmación global del usuario no aportó un desglose
+por caso; esta tabla sigue identificada como observaciones del asistente, no como
+veredictos humanos individuales.
 
 | Caso | Observación del asistente | Fuentes realmente utilizadas |
 | --- | --- | --- |
@@ -138,7 +142,7 @@ temas sin respaldo. Ambos IDs son reales: una cita válida no prueba la afirmaci
 No se rescatan eliminando frases/citas, sustituyendo respuestas o repitiendo
 preguntas. Los fallos históricos04.4 y de desarrollo08.3 tampoco quedan resueltos.
 
-## Verificación y bloqueo de cierre
+## Verificación y cierre por confirmación del usuario
 
 Se ejecutaron el comprobador offline y checks de software; baseline, trece
 mutaciones negativas rechazadas, tres modos de optimización Python rechazados y
@@ -152,7 +156,11 @@ No se detectó un defecto de implementación que justifique alterar la corrida;
 rechazar una salida inválida es un fallo operativo registrado, no motivo para
 relajar la validación o ajustar con evaluación.
 
-Completar [la hoja humana](human-review.md) revisando las diez filas y sus citas
-originales, no solo este resumen. Hasta entonces el plan mantiene **08.4 sin
-marcar**. La abstención incumplida y las falsedades se conservan como limitaciones,
-no se promete calidad general ni se avanza a09.1.
+El usuario comunicó «Revisado 08.4 todo ok»; se registra como declaración global
+de revisión y aceptación del informe para cerrar08.4, no como observaciones
+individuales inventadas ni autenticación independiente por el asistente.
+[La hoja humana](human-review.md) distingue confirmación, material asociado y
+veredictos por fila no comunicados. El verificador técnico sigue indicando
+`human_review: NOT_VERIFIED`: no verifica personas ni cambia por este cierre.
+La abstención incumplida y las falsedades permanecen; no se declara calidad
+general ni se inicia09.1, que requiere autorización separada.
