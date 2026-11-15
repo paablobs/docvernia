@@ -57,9 +57,11 @@ ni los llama hit@2. Comparar conteos y presupuesto/cobertura además del agregad
 Cada proceso/archivo identifica su configuración; no mezclar filas de corridas ni
 reintentar para seleccionar un resultado favorable. Decisiones en `tuning.md`.
 
-El selector `evaluation` existe para 08.4, pero requiere además el flag deliberado
-`--allow-reserved`; sin él se rechaza antes de contactar Ollama. **No ejecutarlo
-ahora** ni usar sus diez casos para ajustar en 08.3. Validar estructura/fuentes
+El selector `evaluation` requiere además el flag deliberado `--allow-reserved`;
+sin él se rechaza antes de contactar Ollama. Durante08.2/08.3 no estaba autorizado.
+En08.4 se ejecutó una sola vez con parámetros congelados: [resultados](final-results.md)
+y [revisión humana pendiente](human-review.md). No repetir para mejorar métricas
+ni usar sus diez casos para ajustar. Validar estructura/fuentes
 de los veinte registros no ejecuta sus preguntas. Nunca pasan al answering path
 referencias, status esperado, IDs de oro, evidence o razones de abstención: solo
 `question` y top-k 4. No se cambia `questions.jsonl` ni su partición.
@@ -105,7 +107,8 @@ de generación conserva candidatos y contexto. Un fallo del observer tiene códi
   vacíos son `null`, nunca NaN. Las fixtures identifican latencia sintética.
 
 No hay nuevo umbral de score, calibración, búsqueda de prompts ni ajustes de
-chunking. Top-k 4 es fijo para esta medición. Sigue vigente la condición del
+chunking en el runner. La medición original08.2 y la final08.4 usan k=4;
+desde08.3 el parámetro real y su metadata respetan Settings, como se explica arriba. Sigue vigente la condición del
 modelo/plantilla inspeccionada y las reservas del contexto 04.3. Las respuestas
 suficientes o citas existentes no prueban calidad: los dos FAIL semánticos reales
 04.4 siguen declarados y la revisión humana de afirmaciones corresponde a 08.4.

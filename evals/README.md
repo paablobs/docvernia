@@ -6,8 +6,11 @@ opt-in, métricas/denominadores y reportes privados. La autoría y las verificac
 La [selección08.3](tuning.md) registra exclusivamente desarrollo, comparaciones y
 fallos reales; el [agregado](development-selection.json) no publica los reportes
 privados completos. Se conservan k4/chunking350-400-50/política original tras
-rechazar la variante de premisas por regresión. Los diez `evaluation` no se han
-consultado para predicciones.
+rechazar la variante de premisas por regresión. Los diez `evaluation` se
+consultaron una sola vez en08.4: [resultados reales](final-results.md),
+[reporte completo](final-evaluation.json) y [revisión humana PENDIENTE](human-review.md).
+Hit7/7 y citas8/8 no prueban veracidad; abstención2/3 incumple el objetivo,
+hay un error operativo y falsedades conservadas. 08.4 no se marca ni se avanza09.1.
 
 `questions.jsonl` es la versión 1 de **20 preguntas redactadas individualmente**
 contra el corpus ficticio y público `examples/docs/`. No son preguntas ni
@@ -42,7 +45,8 @@ se crea un índice ni un reporte de predicciones.
 - `question`: texto completo que se preguntará; no inyectar `reference_answer`,
   `evidence`, razones de abstención o IDs esperados en el prompt.
 - `expected_status`: `answered` o `insufficient_evidence`.
-- `reference_answer`: referencia humana para revisar hechos, no una exigencia
+- `reference_answer`: referencia editorial redactada por el asistente en08.1,
+  no una firma de revisión humana; sirve para revisar hechos, no una exigencia
   de igualdad literal para las 14 respuestas afirmativas. Para los seis negativos
   sí conserva la salida canónica de abstención.
 - `expected_paths` y `expected_document_ids`: listas **paralelas**, sin duplicados,
@@ -73,7 +77,9 @@ se crea un índice ni un reporte de predicciones.
 El esquema comprueba forma y algunas relaciones; no prueba semántica, unicidad
 global de IDs/preguntas, cuotas por split, paralelismo ID/path, orden de líneas o
 presencia real de citas. Esas comprobaciones se hicieron separadamente durante
-08.1, junto con lectura humana de corpus y referencias.
+08.1, junto con lectura completa y contraste del corpus/referencias por el
+asistente y revisión estática de otro agente. Esa autoría/revisión editorial
+no certifica que una persona haya examinado las respuestas de08.4.
 
 ## Correspondencia manual
 
@@ -112,7 +118,8 @@ citas no sustituye esa lectura ni demuestra que el modelo las vaya a respetar.
 ## Separación y limitaciones
 
 Los diez `development` se destinaron a los ajustes de 08.3 (ver resultados arriba). Reservar
-los diez `evaluation` para la evaluación final 08.4: no ejecutar predicciones,
+los diez `evaluation` para la evaluación final 08.4 (ahora ejecutada una sola vez):
+no ejecutar predicciones,
 escoger umbrales, variar prompts, comparar configuraciones ni seleccionar
 resultados sobre ellos durante el ajuste. 08.2 puede validar lógica con fixtures
 sintéticos; una prueba opt-in de infraestructura no autoriza consumir el reservado.

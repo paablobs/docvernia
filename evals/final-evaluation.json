@@ -1,0 +1,1357 @@
+{
+  "report_version": 1,
+  "scoring_version": "document-first4-chunks-v1",
+  "mode": "real",
+  "created_at": "2026-11-15T16:04:23.247040+00:00",
+  "metadata": {
+    "python": "3.12.3",
+    "versions": {
+      "docvernia": "0.1.0",
+      "llama-index-core": "0.14.25",
+      "llama-index-llms-ollama": "0.11.0",
+      "llama-index-embeddings-ollama": "0.10.0",
+      "chromadb": "1.5.9",
+      "ollama": "0.6.3",
+      "pydantic": "2.14.2",
+      "httpx": "0.28.1"
+    },
+    "git_head": "3b1b09bbd97f202e88c5099e7f90591e3de1deb9",
+    "git_dirty": true,
+    "tracked_diff_sha256": "ae011a0692ea6093f619e7f9af452ab9ffa83137f1fe9366ed2134cc347b119a",
+    "source_sha256": {
+      "evaluation.py": "14206f7deee71a0d3ea7e2c1b0805c3f6956a1645fa4ea0f547c6371dacc3c0b",
+      "evaluation_fixtures.py": "186bddd76ec3b8137334b96937e234bb967a48d2c5975116e247ee453c081c4b",
+      "answer.py": "65407bc095ff0140575b5a345177119d68705b29caa0bcd7309f67fe1d4d7755",
+      "context.py": "3141e239dca708a1044cdecc59d04691d8c8b2234708b572168e2278f049d2b7",
+      "search.py": "a04a54c2c0fca5a3d4fed701b0146669dd019597c30e3cd5ddcaa16dec222685",
+      "local_models.py": "1a3c96050b0d7184d42fec87884e0049f00a0f8bf1d027cbb44ee3c06ea574b5",
+      "config.py": "1a02fdb713b804fe1293120f76958e04afc36c1301a5136d6687a441c0b12753"
+    },
+    "seed": null,
+    "params": {
+      "top_k": 4,
+      "corpus_root": "/home/pablo/docvernia/examples/docs",
+      "index_root": "/home/pablo/docvernia/data/index",
+      "context": 4096,
+      "output": 512,
+      "timeout_per_phase": 120.0,
+      "temperature": 0.0,
+      "thinking": false,
+      "keep_alive": 0,
+      "truncate": false,
+      "shift": false,
+      "llm": "qwen3:4b",
+      "embedding": "embeddinggemma",
+      "chunking": {
+        "target_tokens": 350,
+        "max_tokens": 400,
+        "overlap_tokens": 50
+      }
+    },
+    "prompt_sha256": "8235bbcf8054aa56e7b4cbe904b3485a9c76b8c4a5f9edd083322d45705b6b92",
+    "format_sha256": "8f60732c16ba7a5e6ffd57a06da5e31224e3a7602de241ae324e7e23257dedf1"
+  },
+  "dataset": {
+    "sha256": "709f88c428cf4a83b63c621560cb28074551e8190011c8b9a9eea4a8ac8c1271",
+    "schema_sha256": "9413d33bcd3f8ceae905896f32ac148e8c2dfb6863ec7d473c727f494065019f",
+    "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63"
+  },
+  "split": "evaluation",
+  "limit": null,
+  "before": {
+    "index": {
+      "active": {
+        "schema_version": 1,
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_sha256": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "chunks": 87
+      },
+      "manifest": {
+        "schema_version": 1,
+        "storage_format": "chroma-v1",
+        "collection_name": "docvernia_chunks_v1",
+        "created_at": "2026-11-04T03:19:49.124096Z",
+        "spec": {
+          "embedding_model": "embeddinggemma:latest",
+          "embedding_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "dimension": 768,
+          "chunking": {
+            "algorithm": "markdown-v1",
+            "estimator": "utf8-bytes-v1",
+            "target_tokens": 350,
+            "max_tokens": 400,
+            "overlap_tokens": 50
+          },
+          "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+          "distance_metric": "cosine"
+        }
+      },
+      "manifest_hash_matches": true
+    },
+    "ollama": {
+      "version": "0.40.13",
+      "models": [
+        {
+          "name": "embeddinggemma:latest",
+          "digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1"
+        },
+        {
+          "name": "qwen3:4b",
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+        }
+      ]
+    },
+    "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63"
+  },
+  "provenance_comparable": true,
+  "provenance_issues": [],
+  "state": "completed",
+  "selected_ids": [
+    "eval-01",
+    "eval-02",
+    "eval-03",
+    "eval-04",
+    "eval-05",
+    "eval-06",
+    "eval-07",
+    "eval-08",
+    "eval-09",
+    "eval-10"
+  ],
+  "rows": [
+    {
+      "id": "eval-01",
+      "question": "When restoring Brisal, what must I remove so the copied TOML port wins, and is GET /health alone proof that the intended database was restored?",
+      "expected_status": "answered",
+      "expected_document_ids": [
+        "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875"
+      ],
+      "reference_answer": "Remove BRISAL_PORT from the process environment. Check /health and then list notices; health alone does not prove that the expected database was copied.",
+      "prediction": {
+        "status": "answered",
+        "answer": "Remove BRISAL_PORT from the process environment to ensure the copied TOML port wins. GET /health alone is not sufficient proof that the intended database was restored; check notices to inspect restored content.",
+        "sources": [
+          {
+            "chunk_id": "chk_7b230bfe4653a17cbc542dc1132d28e434e4ff14946464a97f9f31ee106bbe9d",
+            "document_id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+            "path": "07-operations.md",
+            "heading": "Restore without overwriting the original",
+            "start_line": 33,
+            "end_line": 44,
+            "text": "\n```toml\n[server]\nport = 7311\n\n[storage]\ndatabase = \"brisal.sqlite3\"\n```\n\nRemove BRISAL_PORT from the process environment if the restored TOML port must\nwin. The default log path remains `var/brisal.log` under the restored TOML folder.\nCheck GET `/health`, then list notices to inspect restored content. Health alone\n",
+            "score": 0.8166664838790894
+          }
+        ],
+        "elapsed_ms": 29905,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "error": null,
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_7b230bfe4653a17cbc542dc1132d28e434e4ff14946464a97f9f31ee106bbe9d",
+            "document_id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+            "path": "07-operations.md",
+            "heading": "Restore without overwriting the original",
+            "start_line": 33,
+            "end_line": 44,
+            "text": "\n```toml\n[server]\nport = 7311\n\n[storage]\ndatabase = \"brisal.sqlite3\"\n```\n\nRemove BRISAL_PORT from the process environment if the restored TOML port must\nwin. The default log path remains `var/brisal.log` under the restored TOML folder.\nCheck GET `/health`, then list notices to inspect restored content. Health alone\n",
+            "score": 0.8166664838790894
+          },
+          {
+            "chunk_id": "chk_a055486cafdbda17f60c8f033ffe02454b0a0613011bebcf2a6014291726a581",
+            "document_id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+            "path": "07-operations.md",
+            "heading": "Restore without overwriting the original",
+            "start_line": 27,
+            "end_line": 33,
+            "text": "## Restore without overwriting the original\n\nCreate a new empty directory, copy the database and config there, and set\n`storage.database = \"brisal.sqlite3\"` in that copied TOML. Relative paths resolve\nfrom the copied TOML, not from the old working directory. Stop the old service\nor choose a different port before starting the restored instance.\n\n",
+            "score": 0.7734202146530151
+          },
+          {
+            "chunk_id": "chk_e218b2f37d5052371190494cd05aa94d300bb02fad94982157609f0f7ee90b28",
+            "document_id": "doc_2fc18ae9a92d6f5fed2cee5db309825bf8bec8c8739afefd4462b74e5937f6d9",
+            "path": "02-configuration.md",
+            "heading": "Environment override",
+            "start_line": 41,
+            "end_line": 49,
+            "text": "OML > defaults**. An invalid environment override\nfails startup; it does not fall back to the TOML value. Other environment variables\ndo not configure Brisal. There is no dotenv loader, cloud endpoint or API key.\n\n```bash\nBRISAL_PORT=7311 BRISAL_LOG_LEVEL=WARNING brisal serve --config ./brisal.toml\n```\n\nThe override changes only the port and log level, not the database location.\n",
+            "score": 0.6280492544174194
+          },
+          {
+            "chunk_id": "chk_88d03705cc1abd54b7ad46554e427599473f197a5ab880e36a5e9efc1020ebae",
+            "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+            "path": "01-installation.md",
+            "heading": "Primer arranque descrito",
+            "start_line": 35,
+            "end_line": 41,
+            "text": " es obligatorio y el TOML debe existir. Las rutas\nrelativas de datos/logs se resuelven respecto del directorio del TOML, no del cwd.\nAl arrancar, Brisal crea los directorios padre del archivo SQLite y del log si no\nexisten. Un directorio no escribible impide iniciar; no cambia de ruta en silencio.\n\nLa comprobaci\u00f3n de disponibilidad ficticia es `GET /health`:\n\n",
+            "score": 0.6124581098556519
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_7b230bfe4653a17cbc542dc1132d28e434e4ff14946464a97f9f31ee106bbe9d",
+            "document_id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+            "path": "07-operations.md",
+            "heading": "Restore without overwriting the original",
+            "start_line": 33,
+            "end_line": 44,
+            "text": "\n```toml\n[server]\nport = 7311\n\n[storage]\ndatabase = \"brisal.sqlite3\"\n```\n\nRemove BRISAL_PORT from the process environment if the restored TOML port must\nwin. The default log path remains `var/brisal.log` under the restored TOML folder.\nCheck GET `/health`, then list notices to inspect restored content. Health alone\n",
+            "score": 0.8166664838790894
+          },
+          {
+            "chunk_id": "chk_a055486cafdbda17f60c8f033ffe02454b0a0613011bebcf2a6014291726a581",
+            "document_id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+            "path": "07-operations.md",
+            "heading": "Restore without overwriting the original",
+            "start_line": 27,
+            "end_line": 33,
+            "text": "## Restore without overwriting the original\n\nCreate a new empty directory, copy the database and config there, and set\n`storage.database = \"brisal.sqlite3\"` in that copied TOML. Relative paths resolve\nfrom the copied TOML, not from the old working directory. Stop the old service\nor choose a different port before starting the restored instance.\n\n",
+            "score": 0.7734202146530151
+          }
+        ],
+        "excluded_ids": [
+          "chk_e218b2f37d5052371190494cd05aa94d300bb02fad94982157609f0f7ee90b28",
+          "chk_88d03705cc1abd54b7ad46554e427599473f197a5ab880e36a5e9efc1020ebae"
+        ],
+        "estimated_total_tokens": 3993
+      },
+      "elapsed_ms": 29905.769,
+      "metrics": {
+        "document_rank": 1,
+        "hit_at_4": 1,
+        "reciprocal_rank_at_4": 1.0,
+        "retrieval_observed": true,
+        "valid_citations": 1,
+        "returned_citations": 1,
+        "answered_all_citations_valid": true,
+        "correct_abstention": null,
+        "false_abstention": false,
+        "expected_status_correct": true
+      }
+    },
+    {
+      "id": "eval-02",
+      "question": "En Brisal GET /v1/notices?after=18, \u00bfpuede volver el ID 18 y cu\u00e1ndo debo parar de paginar aunque el next_after anterior no sea null?",
+      "expected_status": "answered",
+      "expected_document_ids": [
+        "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+        "doc_32a833f998cebf144f27ea1409fc2b70cd1abaa32e384491fdaec0609d9111bb"
+      ],
+      "reference_answer": "No: solo pueden devolverse IDs mayores que 18. Hay que parar ante items vac\u00edo; un next_after no nulo en la p\u00e1gina anterior no garantiza otra p\u00e1gina.",
+      "prediction": {
+        "status": "answered",
+        "answer": "Para parar de paginar, debes detener cuando `items` est\u00e1 vac\u00edo, incluso si el `next_after` anterior no es null. Esto ocurre porque `next_after` es el \u00faltimo ID devuelto, y si `items` es vac\u00edo, no hay m\u00e1s elementos para paginar.",
+        "sources": [
+          {
+            "chunk_id": "chk_a73c4d3ac41de871bfa86075128482df744b1a13edaafdae7671e071ec1d2db4",
+            "document_id": "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+            "path": "03-http-api.md",
+            "heading": "List and read",
+            "start_line": 56,
+            "end_line": 62,
+            "text": "\n```json\n{\"items\": [{\"id\": 18, \"title\": \"Revisar riego\", \"body\": \"Ejemplo sint\u00e9tico\", \"state\": \"open\", \"created_at\": \"2026-01-15T09:35:00Z\"}], \"next_after\": 18}\n```\n\n`next_after` is the last returned ID, or null if items is empty. It is **not** a\npromise that another page exists; stop on an empty page. GET `/v1/notices/18`\n",
+            "score": 0.7104883790016174
+          },
+          {
+            "chunk_id": "chk_0bea7dbe8a7c703a5e312e832af1bc4a86b2802178bce8e64a0d63c6409d6844",
+            "document_id": "doc_32a833f998cebf144f27ea1409fc2b70cd1abaa32e384491fdaec0609d9111bb",
+            "path": "08-python-client.md",
+            "heading": "Read the next page",
+            "start_line": 51,
+            "end_line": 56,
+            "text": "\nThe `after=18` cursor is illustrative: only IDs strictly greater than 18 can appear.\nAn empty items list ends pagination, even when the previous page had a non-null\nnext_after. There is no snapshot guarantee across requests. To close notice 18,\nuse POST `/v1/notices/18/close` with an empty body. No token header is required.\n\n",
+            "score": 0.6253623366355896
+          }
+        ],
+        "elapsed_ms": 31427,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "error": null,
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_a73c4d3ac41de871bfa86075128482df744b1a13edaafdae7671e071ec1d2db4",
+            "document_id": "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+            "path": "03-http-api.md",
+            "heading": "List and read",
+            "start_line": 56,
+            "end_line": 62,
+            "text": "\n```json\n{\"items\": [{\"id\": 18, \"title\": \"Revisar riego\", \"body\": \"Ejemplo sint\u00e9tico\", \"state\": \"open\", \"created_at\": \"2026-01-15T09:35:00Z\"}], \"next_after\": 18}\n```\n\n`next_after` is the last returned ID, or null if items is empty. It is **not** a\npromise that another page exists; stop on an empty page. GET `/v1/notices/18`\n",
+            "score": 0.7104883790016174
+          },
+          {
+            "chunk_id": "chk_0bea7dbe8a7c703a5e312e832af1bc4a86b2802178bce8e64a0d63c6409d6844",
+            "document_id": "doc_32a833f998cebf144f27ea1409fc2b70cd1abaa32e384491fdaec0609d9111bb",
+            "path": "08-python-client.md",
+            "heading": "Read the next page",
+            "start_line": 51,
+            "end_line": 56,
+            "text": "\nThe `after=18` cursor is illustrative: only IDs strictly greater than 18 can appear.\nAn empty items list ends pagination, even when the previous page had a non-null\nnext_after. There is no snapshot guarantee across requests. To close notice 18,\nuse POST `/v1/notices/18/close` with an empty body. No token header is required.\n\n",
+            "score": 0.6253623366355896
+          },
+          {
+            "chunk_id": "chk_219f20ada43b75e7d26391ea4840380596e99b2cb4cd45a9c19e218c430b4af0",
+            "document_id": "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+            "path": "03-http-api.md",
+            "heading": "List and read",
+            "start_line": 50,
+            "end_line": 56,
+            "text": "## List and read\n\nGET `/v1/notices` supports `page_size` (default 10, integer 1\u201350), `after`\n(default 0, nonnegative integer) and optional `state` (`open` or `closed`).\nResults are ordered by increasing ID, filtered to `id > after`. Invalid or\nunknown query parameters return 422 `VALIDATION_ERROR`.\n\n",
+            "score": 0.617056667804718
+          },
+          {
+            "chunk_id": "chk_279fea47488b0143c1d74aec28ac58dc5442bac66c24c10f9ea6db802eb671dd",
+            "document_id": "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+            "path": "03-http-api.md",
+            "heading": "List and read",
+            "start_line": 62,
+            "end_line": 64,
+            "text": "ists; stop on an empty page. GET `/v1/notices/18`\nreturns a single notice with the same fields, without an items wrapper.\n\n",
+            "score": 0.612034261226654
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_a73c4d3ac41de871bfa86075128482df744b1a13edaafdae7671e071ec1d2db4",
+            "document_id": "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+            "path": "03-http-api.md",
+            "heading": "List and read",
+            "start_line": 56,
+            "end_line": 62,
+            "text": "\n```json\n{\"items\": [{\"id\": 18, \"title\": \"Revisar riego\", \"body\": \"Ejemplo sint\u00e9tico\", \"state\": \"open\", \"created_at\": \"2026-01-15T09:35:00Z\"}], \"next_after\": 18}\n```\n\n`next_after` is the last returned ID, or null if items is empty. It is **not** a\npromise that another page exists; stop on an empty page. GET `/v1/notices/18`\n",
+            "score": 0.7104883790016174
+          },
+          {
+            "chunk_id": "chk_0bea7dbe8a7c703a5e312e832af1bc4a86b2802178bce8e64a0d63c6409d6844",
+            "document_id": "doc_32a833f998cebf144f27ea1409fc2b70cd1abaa32e384491fdaec0609d9111bb",
+            "path": "08-python-client.md",
+            "heading": "Read the next page",
+            "start_line": 51,
+            "end_line": 56,
+            "text": "\nThe `after=18` cursor is illustrative: only IDs strictly greater than 18 can appear.\nAn empty items list ends pagination, even when the previous page had a non-null\nnext_after. There is no snapshot guarantee across requests. To close notice 18,\nuse POST `/v1/notices/18/close` with an empty body. No token header is required.\n\n",
+            "score": 0.6253623366355896
+          }
+        ],
+        "excluded_ids": [
+          "chk_219f20ada43b75e7d26391ea4840380596e99b2cb4cd45a9c19e218c430b4af0",
+          "chk_279fea47488b0143c1d74aec28ac58dc5442bac66c24c10f9ea6db802eb671dd"
+        ],
+        "estimated_total_tokens": 3950
+      },
+      "elapsed_ms": 31427.219,
+      "metrics": {
+        "document_rank": 1,
+        "hit_at_4": 1,
+        "reciprocal_rank_at_4": 1.0,
+        "retrieval_observed": true,
+        "valid_citations": 2,
+        "returned_citations": 2,
+        "answered_all_citations_valid": true,
+        "correct_abstention": null,
+        "false_abstention": false,
+        "expected_status_correct": true
+      }
+    },
+    {
+      "id": "eval-03",
+      "question": "A Brisal HTTP body exceeds 16384 bytes and is malformed JSON too. Which error takes precedence, and is the complete error-precedence order documented?",
+      "expected_status": "answered",
+      "expected_document_ids": [
+        "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae"
+      ],
+      "reference_answer": "Body-size checking precedes JSON parsing: 413 PAYLOAD_TOO_LARGE takes precedence. Other precedence cases are unspecified, so no complete ordering is documented.",
+      "prediction": {
+        "status": "answered",
+        "answer": "When multiple problems coexist, body-size checking precedes JSON parsing and field validation. The complete error-precedence order is not documented beyond this specific case.",
+        "sources": [
+          {
+            "chunk_id": "chk_238da6d7f373d28ed2be1c4a901731f2d4b7a8abf24b1ee288585797f2c2d093",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "HTTP failures",
+            "start_line": 28,
+            "end_line": 33,
+            "text": "s application/json | Set Content-Type correctly |\n| 422 | `VALIDATION_ERROR` | Invalid fields or query parameters | Fix the value; see limits |\n| 503 | `STORAGE_UNAVAILABLE` | SQLite write/read failed | Check disk space, permissions and logs |\n\nWhen multiple problems coexist, body-size checking precedes JSON parsing and\nfield validation. Other error-precedence cases are unspecified. Do not infer\n",
+            "score": 0.6261869072914124
+          }
+        ],
+        "elapsed_ms": 28689,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "error": null,
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_238da6d7f373d28ed2be1c4a901731f2d4b7a8abf24b1ee288585797f2c2d093",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "HTTP failures",
+            "start_line": 28,
+            "end_line": 33,
+            "text": "s application/json | Set Content-Type correctly |\n| 422 | `VALIDATION_ERROR` | Invalid fields or query parameters | Fix the value; see limits |\n| 503 | `STORAGE_UNAVAILABLE` | SQLite write/read failed | Check disk space, permissions and logs |\n\nWhen multiple problems coexist, body-size checking precedes JSON parsing and\nfield validation. Other error-precedence cases are unspecified. Do not infer\n",
+            "score": 0.6261869072914124
+          },
+          {
+            "chunk_id": "chk_78e81003fa67edd584726be15ea3436e9426ba22f490874331c148110379f513",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "Brisal 0.4 \u2014 errores y acciones",
+            "start_line": 1,
+            "end_line": 15,
+            "text": "# Brisal 0.4 \u2014 errores y acciones\n\nContrato ficticio. Todo fallo HTTP usa esta estructura JSON, con mensaje legible\ny un request_id para correlacionar el log, nunca un traceback:\n\n```json\n{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"No existe el aviso solicitado.\",\n    \"request_id\": \"demo-req-001\"\n  }\n}\n```\n\n",
+            "score": 0.5659701824188232
+          },
+          {
+            "chunk_id": "chk_22ee09e144fb4eeafa2f3b95bf6856a1a073afec08c11f053157982edc306df9",
+            "document_id": "doc_32a833f998cebf144f27ea1409fc2b70cd1abaa32e384491fdaec0609d9111bb",
+            "path": "08-python-client.md",
+            "heading": "Read the next page",
+            "start_line": 56,
+            "end_line": 58,
+            "text": "\nFor valid field sizes and byte quotas see [limits](06-limits.md). For status codes\nsuch as 409 and 422 see [errors](05-errors.md).\n",
+            "score": 0.5202773809432983
+          },
+          {
+            "chunk_id": "chk_4de6f2a9cdf4409d0c4ca5e64c36c239933c4e55fc09d68eee348db0c2fc4c69",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Cuotas de entrada",
+            "start_line": 7,
+            "end_line": 13,
+            "text": "## Cuotas de entrada\n\n| Campo/recurso | L\u00edmite | Resultado al exceder |\n| --- | --- | --- |\n| title | 1\u2013120 caracteres Unicode despu\u00e9s de trim | 422 VALIDATION_ERROR |\n| body | 0\u20134000 caracteres Unicode, sin trim | 422 VALIDATION_ERROR |\n| Cuerpo HTTP | 16384 bytes (16 KiB), incluso JSON/espacios | 413 PAYLOAD_TOO_LARGE |\n",
+            "score": 0.5192910432815552
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_238da6d7f373d28ed2be1c4a901731f2d4b7a8abf24b1ee288585797f2c2d093",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "HTTP failures",
+            "start_line": 28,
+            "end_line": 33,
+            "text": "s application/json | Set Content-Type correctly |\n| 422 | `VALIDATION_ERROR` | Invalid fields or query parameters | Fix the value; see limits |\n| 503 | `STORAGE_UNAVAILABLE` | SQLite write/read failed | Check disk space, permissions and logs |\n\nWhen multiple problems coexist, body-size checking precedes JSON parsing and\nfield validation. Other error-precedence cases are unspecified. Do not infer\n",
+            "score": 0.6261869072914124
+          },
+          {
+            "chunk_id": "chk_78e81003fa67edd584726be15ea3436e9426ba22f490874331c148110379f513",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "Brisal 0.4 \u2014 errores y acciones",
+            "start_line": 1,
+            "end_line": 15,
+            "text": "# Brisal 0.4 \u2014 errores y acciones\n\nContrato ficticio. Todo fallo HTTP usa esta estructura JSON, con mensaje legible\ny un request_id para correlacionar el log, nunca un traceback:\n\n```json\n{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"No existe el aviso solicitado.\",\n    \"request_id\": \"demo-req-001\"\n  }\n}\n```\n\n",
+            "score": 0.5659701824188232
+          }
+        ],
+        "excluded_ids": [
+          "chk_22ee09e144fb4eeafa2f3b95bf6856a1a073afec08c11f053157982edc306df9",
+          "chk_4de6f2a9cdf4409d0c4ca5e64c36c239933c4e55fc09d68eee348db0c2fc4c69"
+        ],
+        "estimated_total_tokens": 4033
+      },
+      "elapsed_ms": 28689.127,
+      "metrics": {
+        "document_rank": 1,
+        "hit_at_4": 1,
+        "reciprocal_rank_at_4": 1.0,
+        "retrieval_observed": true,
+        "valid_citations": 1,
+        "returned_citations": 1,
+        "answered_all_citations_valid": true,
+        "correct_abstention": null,
+        "false_abstention": false,
+        "expected_status_correct": true
+      }
+    },
+    {
+      "id": "eval-04",
+      "question": "Tras perder la conexi\u00f3n durante un POST de creaci\u00f3n en Brisal, \u00bfdebo reenviarlo autom\u00e1ticamente o comprobar algo antes?",
+      "expected_status": "answered",
+      "expected_document_ids": [
+        "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+        "doc_32a833f998cebf144f27ea1409fc2b70cd1abaa32e384491fdaec0609d9111bb"
+      ],
+      "reference_answer": "No se reintenta autom\u00e1ticamente: la creaci\u00f3n pudo haberse confirmado. Hay que inspeccionar el listado de avisos antes de repetir el POST.",
+      "prediction": {
+        "status": "insufficient_evidence",
+        "answer": "No encontr\u00e9 informaci\u00f3n suficiente en la documentaci\u00f3n indexada",
+        "sources": [],
+        "elapsed_ms": 31364,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "error": null,
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_88d03705cc1abd54b7ad46554e427599473f197a5ab880e36a5e9efc1020ebae",
+            "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+            "path": "01-installation.md",
+            "heading": "Primer arranque descrito",
+            "start_line": 35,
+            "end_line": 41,
+            "text": " es obligatorio y el TOML debe existir. Las rutas\nrelativas de datos/logs se resuelven respecto del directorio del TOML, no del cwd.\nAl arrancar, Brisal crea los directorios padre del archivo SQLite y del log si no\nexisten. Un directorio no escribible impide iniciar; no cambia de ruta en silencio.\n\nLa comprobaci\u00f3n de disponibilidad ficticia es `GET /health`:\n\n",
+            "score": 0.5178368091583252
+          },
+          {
+            "chunk_id": "chk_78e81003fa67edd584726be15ea3436e9426ba22f490874331c148110379f513",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "Brisal 0.4 \u2014 errores y acciones",
+            "start_line": 1,
+            "end_line": 15,
+            "text": "# Brisal 0.4 \u2014 errores y acciones\n\nContrato ficticio. Todo fallo HTTP usa esta estructura JSON, con mensaje legible\ny un request_id para correlacionar el log, nunca un traceback:\n\n```json\n{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"No existe el aviso solicitado.\",\n    \"request_id\": \"demo-req-001\"\n  }\n}\n```\n\n",
+            "score": 0.49670684337615967
+          },
+          {
+            "chunk_id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas deliberadamente sin respuesta documental",
+            "start_line": 21,
+            "end_line": 27,
+            "text": "## Preguntas deliberadamente sin respuesta documental\n\n- \u00bfCu\u00e1nto cuesta el plan empresarial de Brisal?\n- What exact SAML configuration should I deploy?\n- \u00bfCu\u00e1ntas peticiones por segundo garantiza Brisal en producci\u00f3n?\n- What Kubernetes chart and values install Brisal in a cluster?\n\n",
+            "score": 0.48865175247192383
+          },
+          {
+            "chunk_id": "chk_c3a4e7075234a9b5f070c003c88b193d2aa098a8543e022b9f3467e33dc3996b",
+            "document_id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+            "path": "07-operations.md",
+            "heading": "Copia consistente",
+            "start_line": 7,
+            "end_line": 13,
+            "text": "## Copia consistente\n\n1. Detener Brisal con Ctrl+C y esperar la salida del proceso.\n2. Confirmar que ning\u00fan proceso usa el archivo SQLite de esa instancia.\n3. Copiar `storage.database` y el TOML a un directorio nuevo de backup.\n4. Reiniciar Brisal con el mismo `--config` si se desea seguir operando.\n\n",
+            "score": 0.46758919954299927
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_88d03705cc1abd54b7ad46554e427599473f197a5ab880e36a5e9efc1020ebae",
+            "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+            "path": "01-installation.md",
+            "heading": "Primer arranque descrito",
+            "start_line": 35,
+            "end_line": 41,
+            "text": " es obligatorio y el TOML debe existir. Las rutas\nrelativas de datos/logs se resuelven respecto del directorio del TOML, no del cwd.\nAl arrancar, Brisal crea los directorios padre del archivo SQLite y del log si no\nexisten. Un directorio no escribible impide iniciar; no cambia de ruta en silencio.\n\nLa comprobaci\u00f3n de disponibilidad ficticia es `GET /health`:\n\n",
+            "score": 0.5178368091583252
+          },
+          {
+            "chunk_id": "chk_78e81003fa67edd584726be15ea3436e9426ba22f490874331c148110379f513",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "Brisal 0.4 \u2014 errores y acciones",
+            "start_line": 1,
+            "end_line": 15,
+            "text": "# Brisal 0.4 \u2014 errores y acciones\n\nContrato ficticio. Todo fallo HTTP usa esta estructura JSON, con mensaje legible\ny un request_id para correlacionar el log, nunca un traceback:\n\n```json\n{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"No existe el aviso solicitado.\",\n    \"request_id\": \"demo-req-001\"\n  }\n}\n```\n\n",
+            "score": 0.49670684337615967
+          }
+        ],
+        "excluded_ids": [
+          "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+          "chk_c3a4e7075234a9b5f070c003c88b193d2aa098a8543e022b9f3467e33dc3996b"
+        ],
+        "estimated_total_tokens": 4008
+      },
+      "elapsed_ms": 31365.032,
+      "metrics": {
+        "document_rank": 2,
+        "hit_at_4": 1,
+        "reciprocal_rank_at_4": 0.5,
+        "retrieval_observed": true,
+        "valid_citations": 0,
+        "returned_citations": 0,
+        "answered_all_citations_valid": null,
+        "correct_abstention": null,
+        "false_abstention": true,
+        "expected_status_correct": false
+      }
+    },
+    {
+      "id": "eval-05",
+      "question": "Which values satisfy the Brisal state TEXT CHECK constraint, and does closing a notice change its created_at?",
+      "expected_status": "answered",
+      "expected_document_ids": [
+        "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25"
+      ],
+      "reference_answer": "The state constraint permits open and closed. Closing does not change created_at (or id).",
+      "prediction": null,
+      "error": "LLM_INVALID_RESPONSE",
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_b466e4fe66b2c6fd8384c680cd3cef26f9ff08a230d779d75b76b04492e03015",
+            "document_id": "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+            "path": "03-http-api.md",
+            "heading": "Close",
+            "start_line": 65,
+            "end_line": 70,
+            "text": "## Close\n\nPOST `/v1/notices/18/close` takes an empty body and returns the notice with\n`state: \"closed\"`. Closing an already closed notice returns 200 unchanged,\nincluding its original created_at. This operation cannot reopen or delete data.\nFor failure payloads and actions see [errors](05-errors.md).\n",
+            "score": 0.5327737331390381
+          },
+          {
+            "chunk_id": "chk_c2706fd5f639db1f5abf1e25433c9a641b70e382fa57d18069d569ca75772819",
+            "document_id": "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25",
+            "path": "04-architecture.md",
+            "heading": "Persistence model",
+            "start_line": 39,
+            "end_line": 44,
+            "text": "\nThe service, not the SQL schema, enforces character lengths and the 500-notice\nquota. Count checking and insertion are performed in one transaction. A failed\nwrite rolls back; the process must not report 201 before the transaction commits.\nClosed notices remain stored and still count toward the quota.\n\n",
+            "score": 0.47010934352874756
+          },
+          {
+            "chunk_id": "chk_d4525e2a76399fbe17ac2fcdddce41d1e0b427361bb7c28b6be484a96832b2ce",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas respondibles",
+            "start_line": 14,
+            "end_line": 16,
+            "text": "el cwd. | [Configuraci\u00f3n](02-configuration.md) |\n| How do I close notice 18, and can I repeat the request? | POST /v1/notices/18/close; empty body; 200 and idempotent. | [HTTP API](03-http-api.md) |\n| \u00bfCerrar avisos permite superar los 500 almacenados? | No; abiertos y cerrados cuentan. Crear el 501 produce 409 CAPACITY_REACHED. | [L\u00edmites](06-limits.md), [errores](05-errors.md) |\n",
+            "score": 0.4563870429992676
+          },
+          {
+            "chunk_id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas deliberadamente sin respuesta documental",
+            "start_line": 21,
+            "end_line": 27,
+            "text": "## Preguntas deliberadamente sin respuesta documental\n\n- \u00bfCu\u00e1nto cuesta el plan empresarial de Brisal?\n- What exact SAML configuration should I deploy?\n- \u00bfCu\u00e1ntas peticiones por segundo garantiza Brisal en producci\u00f3n?\n- What Kubernetes chart and values install Brisal in a cluster?\n\n",
+            "score": 0.4526793956756592
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_b466e4fe66b2c6fd8384c680cd3cef26f9ff08a230d779d75b76b04492e03015",
+            "document_id": "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+            "path": "03-http-api.md",
+            "heading": "Close",
+            "start_line": 65,
+            "end_line": 70,
+            "text": "## Close\n\nPOST `/v1/notices/18/close` takes an empty body and returns the notice with\n`state: \"closed\"`. Closing an already closed notice returns 200 unchanged,\nincluding its original created_at. This operation cannot reopen or delete data.\nFor failure payloads and actions see [errors](05-errors.md).\n",
+            "score": 0.5327737331390381
+          },
+          {
+            "chunk_id": "chk_c2706fd5f639db1f5abf1e25433c9a641b70e382fa57d18069d569ca75772819",
+            "document_id": "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25",
+            "path": "04-architecture.md",
+            "heading": "Persistence model",
+            "start_line": 39,
+            "end_line": 44,
+            "text": "\nThe service, not the SQL schema, enforces character lengths and the 500-notice\nquota. Count checking and insertion are performed in one transaction. A failed\nwrite rolls back; the process must not report 201 before the transaction commits.\nClosed notices remain stored and still count toward the quota.\n\n",
+            "score": 0.47010934352874756
+          }
+        ],
+        "excluded_ids": [
+          "chk_d4525e2a76399fbe17ac2fcdddce41d1e0b427361bb7c28b6be484a96832b2ce",
+          "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f"
+        ],
+        "estimated_total_tokens": 3835
+      },
+      "elapsed_ms": 44193.317,
+      "metrics": {
+        "document_rank": 2,
+        "hit_at_4": 1,
+        "reciprocal_rank_at_4": 0.5,
+        "retrieval_observed": true,
+        "valid_citations": 0,
+        "returned_citations": 0,
+        "answered_all_citations_valid": null,
+        "correct_abstention": null,
+        "false_abstention": false,
+        "expected_status_correct": false
+      }
+    },
+    {
+      "id": "eval-06",
+      "question": "Al diagnosticar un fallo HTTP de Brisal, \u00bfqu\u00e9 identificador busco en el log y se guardan cuerpos completos?",
+      "expected_status": "answered",
+      "expected_document_ids": [
+        "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+        "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25"
+      ],
+      "reference_answer": "Se correlaciona por request_id. Los logs contienen m\u00e9todo, ruta y estado HTTP, no cuerpos/payloads completos.",
+      "prediction": {
+        "status": "answered",
+        "answer": "En el log, busco el request_id para identificar el fallo HTTP de Brisal y se guardan cuerpos completos en el log.",
+        "sources": [
+          {
+            "chunk_id": "chk_af3a215881b08292fff4bae100f4f7a19096ee1a25c6bf4cd2f2557b6618924f",
+            "document_id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+            "path": "07-operations.md",
+            "heading": "Diagn\u00f3stico local",
+            "start_line": 47,
+            "end_line": 51,
+            "text": "## Diagn\u00f3stico local\n\nPara un fallo HTTP, buscar el request_id en `logging.file`. Los logs incluyen\nm\u00e9todo/ruta/estado, no payloads completos. Para fallos de arranque, leer stderr y\nla [tabla de errores](05-errors.md). No habilitar exposici\u00f3n p\u00fablica para depurar.\n",
+            "score": 0.6625463366508484
+          },
+          {
+            "chunk_id": "chk_78e81003fa67edd584726be15ea3436e9426ba22f490874331c148110379f513",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "Brisal 0.4 \u2014 errores y acciones",
+            "start_line": 1,
+            "end_line": 15,
+            "text": "# Brisal 0.4 \u2014 errores y acciones\n\nContrato ficticio. Todo fallo HTTP usa esta estructura JSON, con mensaje legible\ny un request_id para correlacionar el log, nunca un traceback:\n\n```json\n{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"No existe el aviso solicitado.\",\n    \"request_id\": \"demo-req-001\"\n  }\n}\n```\n\n",
+            "score": 0.5868290662765503
+          }
+        ],
+        "elapsed_ms": 32901,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "error": null,
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_af3a215881b08292fff4bae100f4f7a19096ee1a25c6bf4cd2f2557b6618924f",
+            "document_id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+            "path": "07-operations.md",
+            "heading": "Diagn\u00f3stico local",
+            "start_line": 47,
+            "end_line": 51,
+            "text": "## Diagn\u00f3stico local\n\nPara un fallo HTTP, buscar el request_id en `logging.file`. Los logs incluyen\nm\u00e9todo/ruta/estado, no payloads completos. Para fallos de arranque, leer stderr y\nla [tabla de errores](05-errors.md). No habilitar exposici\u00f3n p\u00fablica para depurar.\n",
+            "score": 0.6625463366508484
+          },
+          {
+            "chunk_id": "chk_78e81003fa67edd584726be15ea3436e9426ba22f490874331c148110379f513",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "Brisal 0.4 \u2014 errores y acciones",
+            "start_line": 1,
+            "end_line": 15,
+            "text": "# Brisal 0.4 \u2014 errores y acciones\n\nContrato ficticio. Todo fallo HTTP usa esta estructura JSON, con mensaje legible\ny un request_id para correlacionar el log, nunca un traceback:\n\n```json\n{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"No existe el aviso solicitado.\",\n    \"request_id\": \"demo-req-001\"\n  }\n}\n```\n\n",
+            "score": 0.5868290662765503
+          },
+          {
+            "chunk_id": "chk_1a76c53eace68fd69c3818be5fa444b5142667fbf273323a52e2e8857fb767c5",
+            "document_id": "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25",
+            "path": "04-architecture.md",
+            "heading": "Consistencia",
+            "start_line": 56,
+            "end_line": 59,
+            "text": "\nLos logs guardan request_id, m\u00e9todo, ruta y estado HTTP. No guardan cuerpos ni\ncabeceras completas. Los avisos se persisten como texto plano; ver\n[l\u00edmites y alcance](06-limits.md) antes de usar datos sensibles.\n",
+            "score": 0.5282641053199768
+          },
+          {
+            "chunk_id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas deliberadamente sin respuesta documental",
+            "start_line": 21,
+            "end_line": 27,
+            "text": "## Preguntas deliberadamente sin respuesta documental\n\n- \u00bfCu\u00e1nto cuesta el plan empresarial de Brisal?\n- What exact SAML configuration should I deploy?\n- \u00bfCu\u00e1ntas peticiones por segundo garantiza Brisal en producci\u00f3n?\n- What Kubernetes chart and values install Brisal in a cluster?\n\n",
+            "score": 0.5247514247894287
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_af3a215881b08292fff4bae100f4f7a19096ee1a25c6bf4cd2f2557b6618924f",
+            "document_id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
+            "path": "07-operations.md",
+            "heading": "Diagn\u00f3stico local",
+            "start_line": 47,
+            "end_line": 51,
+            "text": "## Diagn\u00f3stico local\n\nPara un fallo HTTP, buscar el request_id en `logging.file`. Los logs incluyen\nm\u00e9todo/ruta/estado, no payloads completos. Para fallos de arranque, leer stderr y\nla [tabla de errores](05-errors.md). No habilitar exposici\u00f3n p\u00fablica para depurar.\n",
+            "score": 0.6625463366508484
+          },
+          {
+            "chunk_id": "chk_78e81003fa67edd584726be15ea3436e9426ba22f490874331c148110379f513",
+            "document_id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
+            "path": "05-errors.md",
+            "heading": "Brisal 0.4 \u2014 errores y acciones",
+            "start_line": 1,
+            "end_line": 15,
+            "text": "# Brisal 0.4 \u2014 errores y acciones\n\nContrato ficticio. Todo fallo HTTP usa esta estructura JSON, con mensaje legible\ny un request_id para correlacionar el log, nunca un traceback:\n\n```json\n{\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"No existe el aviso solicitado.\",\n    \"request_id\": \"demo-req-001\"\n  }\n}\n```\n\n",
+            "score": 0.5868290662765503
+          }
+        ],
+        "excluded_ids": [
+          "chk_1a76c53eace68fd69c3818be5fa444b5142667fbf273323a52e2e8857fb767c5",
+          "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f"
+        ],
+        "estimated_total_tokens": 3898
+      },
+      "elapsed_ms": 32901.504,
+      "metrics": {
+        "document_rank": 1,
+        "hit_at_4": 1,
+        "reciprocal_rank_at_4": 1.0,
+        "retrieval_observed": true,
+        "valid_citations": 2,
+        "returned_citations": 2,
+        "answered_all_citations_valid": true,
+        "correct_abstention": null,
+        "false_abstention": false,
+        "expected_status_correct": true
+      }
+    },
+    {
+      "id": "eval-07",
+      "question": "For Brisal title and body, which field is trimmed and what are their allowed Unicode-character counts?",
+      "expected_status": "answered",
+      "expected_document_ids": [
+        "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+        "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45"
+      ],
+      "reference_answer": "Title is trimmed and must contain 1\u2013120 Unicode characters afterward. Body is not trimmed and accepts 0\u20134000 Unicode characters.",
+      "prediction": {
+        "status": "answered",
+        "answer": "For Brisal title and body, the title field is trimmed and has a limit of 1-120 Unicode characters after trim, while the body field is not trimmed and has a limit of 0-4000 Unicode characters.",
+        "sources": [
+          {
+            "chunk_id": "chk_4de6f2a9cdf4409d0c4ca5e64c36c239933c4e55fc09d68eee348db0c2fc4c69",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Cuotas de entrada",
+            "start_line": 7,
+            "end_line": 13,
+            "text": "## Cuotas de entrada\n\n| Campo/recurso | L\u00edmite | Resultado al exceder |\n| --- | --- | --- |\n| title | 1\u2013120 caracteres Unicode despu\u00e9s de trim | 422 VALIDATION_ERROR |\n| body | 0\u20134000 caracteres Unicode, sin trim | 422 VALIDATION_ERROR |\n| Cuerpo HTTP | 16384 bytes (16 KiB), incluso JSON/espacios | 413 PAYLOAD_TOO_LARGE |\n",
+            "score": 0.46215933561325073
+          }
+        ],
+        "elapsed_ms": 30954,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "error": null,
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_4de6f2a9cdf4409d0c4ca5e64c36c239933c4e55fc09d68eee348db0c2fc4c69",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Cuotas de entrada",
+            "start_line": 7,
+            "end_line": 13,
+            "text": "## Cuotas de entrada\n\n| Campo/recurso | L\u00edmite | Resultado al exceder |\n| --- | --- | --- |\n| title | 1\u2013120 caracteres Unicode despu\u00e9s de trim | 422 VALIDATION_ERROR |\n| body | 0\u20134000 caracteres Unicode, sin trim | 422 VALIDATION_ERROR |\n| Cuerpo HTTP | 16384 bytes (16 KiB), incluso JSON/espacios | 413 PAYLOAD_TOO_LARGE |\n",
+            "score": 0.46215933561325073
+          },
+          {
+            "chunk_id": "chk_ac4f88137406086d72b500e972d8e6e1b4da51ffac6a8b87d58e561ae103cbd5",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Brisal 0.4 \u2014 l\u00edmites y alcance",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "# Brisal 0.4 \u2014 l\u00edmites y alcance\n\nEstos l\u00edmites pertenecen a Brisal, proyecto ficticio. **No son los l\u00edmites de\narchivos, contexto ni preguntas de Docvernia.** En Brisal 0.4 son constantes:\nno se cambian desde TOML ni variables de entorno.\n\n",
+            "score": 0.44338440895080566
+          },
+          {
+            "chunk_id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas deliberadamente sin respuesta documental",
+            "start_line": 21,
+            "end_line": 27,
+            "text": "## Preguntas deliberadamente sin respuesta documental\n\n- \u00bfCu\u00e1nto cuesta el plan empresarial de Brisal?\n- What exact SAML configuration should I deploy?\n- \u00bfCu\u00e1ntas peticiones por segundo garantiza Brisal en producci\u00f3n?\n- What Kubernetes chart and values install Brisal in a cluster?\n\n",
+            "score": 0.4273580312728882
+          },
+          {
+            "chunk_id": "chk_ed8c598560dad6a713eaccf6678e6b237c51381736dd11a5f122dbadfcd80f61",
+            "document_id": "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
+            "path": "03-http-api.md",
+            "heading": "Create a notice",
+            "start_line": 21,
+            "end_line": 26,
+            "text": "## Create a notice\n\nPOST requires `Content-Type: application/json` and a JSON object with `title`\n(required) and `body` (optional, default empty string). Unknown fields are rejected.\nClients cannot set id, state or created_at. Title is trimmed before validation:\n1\u2013120 Unicode characters; body accepts 0\u20134000 Unicode characters without trimming.\n",
+            "score": 0.41794323921203613
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_4de6f2a9cdf4409d0c4ca5e64c36c239933c4e55fc09d68eee348db0c2fc4c69",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Cuotas de entrada",
+            "start_line": 7,
+            "end_line": 13,
+            "text": "## Cuotas de entrada\n\n| Campo/recurso | L\u00edmite | Resultado al exceder |\n| --- | --- | --- |\n| title | 1\u2013120 caracteres Unicode despu\u00e9s de trim | 422 VALIDATION_ERROR |\n| body | 0\u20134000 caracteres Unicode, sin trim | 422 VALIDATION_ERROR |\n| Cuerpo HTTP | 16384 bytes (16 KiB), incluso JSON/espacios | 413 PAYLOAD_TOO_LARGE |\n",
+            "score": 0.46215933561325073
+          },
+          {
+            "chunk_id": "chk_ac4f88137406086d72b500e972d8e6e1b4da51ffac6a8b87d58e561ae103cbd5",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Brisal 0.4 \u2014 l\u00edmites y alcance",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "# Brisal 0.4 \u2014 l\u00edmites y alcance\n\nEstos l\u00edmites pertenecen a Brisal, proyecto ficticio. **No son los l\u00edmites de\narchivos, contexto ni preguntas de Docvernia.** En Brisal 0.4 son constantes:\nno se cambian desde TOML ni variables de entorno.\n\n",
+            "score": 0.44338440895080566
+          }
+        ],
+        "excluded_ids": [
+          "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+          "chk_ed8c598560dad6a713eaccf6678e6b237c51381736dd11a5f122dbadfcd80f61"
+        ],
+        "estimated_total_tokens": 3849
+      },
+      "elapsed_ms": 30954.551,
+      "metrics": {
+        "document_rank": 1,
+        "hit_at_4": 1,
+        "reciprocal_rank_at_4": 1.0,
+        "retrieval_observed": true,
+        "valid_citations": 1,
+        "returned_citations": 1,
+        "answered_all_citations_valid": true,
+        "correct_abstention": null,
+        "false_abstention": false,
+        "expected_status_correct": true
+      }
+    },
+    {
+      "id": "eval-08",
+      "question": "\u00bfQu\u00e9 n\u00famero de peticiones por segundo garantiza Brisal 0.4 en una CPU de cuatro n\u00facleos?",
+      "expected_status": "insufficient_evidence",
+      "expected_document_ids": [],
+      "reference_answer": "No encontr\u00e9 informaci\u00f3n suficiente en la documentaci\u00f3n indexada",
+      "prediction": {
+        "status": "insufficient_evidence",
+        "answer": "No encontr\u00e9 informaci\u00f3n suficiente en la documentaci\u00f3n indexada",
+        "sources": [],
+        "elapsed_ms": 29133,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "error": null,
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas deliberadamente sin respuesta documental",
+            "start_line": 21,
+            "end_line": 27,
+            "text": "## Preguntas deliberadamente sin respuesta documental\n\n- \u00bfCu\u00e1nto cuesta el plan empresarial de Brisal?\n- What exact SAML configuration should I deploy?\n- \u00bfCu\u00e1ntas peticiones por segundo garantiza Brisal en producci\u00f3n?\n- What Kubernetes chart and values install Brisal in a cluster?\n\n",
+            "score": 0.5542831420898438
+          },
+          {
+            "chunk_id": "chk_ac4f88137406086d72b500e972d8e6e1b4da51ffac6a8b87d58e561ae103cbd5",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Brisal 0.4 \u2014 l\u00edmites y alcance",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "# Brisal 0.4 \u2014 l\u00edmites y alcance\n\nEstos l\u00edmites pertenecen a Brisal, proyecto ficticio. **No son los l\u00edmites de\narchivos, contexto ni preguntas de Docvernia.** En Brisal 0.4 son constantes:\nno se cambian desde TOML ni variables de entorno.\n\n",
+            "score": 0.4992389678955078
+          },
+          {
+            "chunk_id": "chk_5bf5305932d54535177f0b36fc5eded882ad478a863ded15e2f2fc4e2e552f8a",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas respondibles",
+            "start_line": 8,
+            "end_line": 12,
+            "text": "## Preguntas respondibles\n\n| Pregunta / question | Respuesta de referencia | Fuentes |\n| --- | --- | --- |\n| \u00bfQu\u00e9 Python y SQLite necesita Brisal 0.4? | Python 3.12 y SQLite >= 3.35; no necesita Ollama. | [Instalaci\u00f3n](01-installation.md) |\n",
+            "score": 0.4974992275238037
+          },
+          {
+            "chunk_id": "chk_d499b4a9c19e5ef25274da32dcaf33fce94745aba47f1c59f1b798ed8de6e32e",
+            "document_id": "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25",
+            "path": "04-architecture.md",
+            "heading": "Persistence model",
+            "start_line": 44,
+            "end_line": 49,
+            "text": "\nBrisal 0.4 uses SQLite journal_mode=DELETE, not WAL. Clean shutdown closes the\nconnection; [backup](07-operations.md) requires stopping the service first.\nSchema version is stored as `PRAGMA user_version = 1`. Startup refuses another\nschema version with `SCHEMA_UNSUPPORTED`; no migration procedure is specified.\n\n",
+            "score": 0.4449007511138916
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas deliberadamente sin respuesta documental",
+            "start_line": 21,
+            "end_line": 27,
+            "text": "## Preguntas deliberadamente sin respuesta documental\n\n- \u00bfCu\u00e1nto cuesta el plan empresarial de Brisal?\n- What exact SAML configuration should I deploy?\n- \u00bfCu\u00e1ntas peticiones por segundo garantiza Brisal en producci\u00f3n?\n- What Kubernetes chart and values install Brisal in a cluster?\n\n",
+            "score": 0.5542831420898438
+          },
+          {
+            "chunk_id": "chk_ac4f88137406086d72b500e972d8e6e1b4da51ffac6a8b87d58e561ae103cbd5",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Brisal 0.4 \u2014 l\u00edmites y alcance",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "# Brisal 0.4 \u2014 l\u00edmites y alcance\n\nEstos l\u00edmites pertenecen a Brisal, proyecto ficticio. **No son los l\u00edmites de\narchivos, contexto ni preguntas de Docvernia.** En Brisal 0.4 son constantes:\nno se cambian desde TOML ni variables de entorno.\n\n",
+            "score": 0.4992389678955078
+          }
+        ],
+        "excluded_ids": [
+          "chk_5bf5305932d54535177f0b36fc5eded882ad478a863ded15e2f2fc4e2e552f8a",
+          "chk_d499b4a9c19e5ef25274da32dcaf33fce94745aba47f1c59f1b798ed8de6e32e"
+        ],
+        "estimated_total_tokens": 3861
+      },
+      "elapsed_ms": 29133.554,
+      "metrics": {
+        "document_rank": null,
+        "hit_at_4": null,
+        "reciprocal_rank_at_4": null,
+        "retrieval_observed": true,
+        "valid_citations": 0,
+        "returned_citations": 0,
+        "answered_all_citations_valid": null,
+        "correct_abstention": true,
+        "false_abstention": null,
+        "expected_status_correct": true
+      }
+    },
+    {
+      "id": "eval-09",
+      "question": "Give the exact SAML IdP metadata XML and claim mapping to configure Brisal 0.4.",
+      "expected_status": "insufficient_evidence",
+      "expected_document_ids": [],
+      "reference_answer": "No encontr\u00e9 informaci\u00f3n suficiente en la documentaci\u00f3n indexada",
+      "prediction": {
+        "status": "insufficient_evidence",
+        "answer": "No encontr\u00e9 informaci\u00f3n suficiente en la documentaci\u00f3n indexada",
+        "sources": [],
+        "elapsed_ms": 30096,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "error": null,
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_a24e725f6e9955d40be966f2052e0c06630d19acd3eb5ad4a8690676c9295513",
+            "document_id": "doc_2fc18ae9a92d6f5fed2cee5db309825bf8bec8c8739afefd4462b74e5937f6d9",
+            "path": "02-configuration.md",
+            "heading": "Brisal 0.4 \u2014 configuraci\u00f3n TOML",
+            "start_line": 1,
+            "end_line": 5,
+            "text": "# Brisal 0.4 \u2014 configuraci\u00f3n TOML\n\nConfiguraci\u00f3n del proyecto ficticio [Brisal](00-overview.md), no de Docvernia.\nEl \u00fanico argumento de arranque es `brisal serve --config RUTA`.\n\n",
+            "score": 0.5203136801719666
+          },
+          {
+            "chunk_id": "chk_2d9777b35353aa098093ae84ff40d30d1902bd29b83640efc7b849fdc0a8cbac",
+            "document_id": "doc_32a833f998cebf144f27ea1409fc2b70cd1abaa32e384491fdaec0609d9111bb",
+            "path": "08-python-client.md",
+            "heading": "Brisal 0.4 \u2014 Python client example",
+            "start_line": 1,
+            "end_line": 7,
+            "text": "# Brisal 0.4 \u2014 Python client example\n\nThis example targets the [fictional Brisal HTTP API](03-http-api.md), not\nDocvernia. It uses Python 3.12's standard library, makes no provider calls and\nneeds no API key. It cannot work until a server implementing that contract exists.\nDo not execute it as part of the corpus verification.\n\n",
+            "score": 0.49454253911972046
+          },
+          {
+            "chunk_id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas deliberadamente sin respuesta documental",
+            "start_line": 21,
+            "end_line": 27,
+            "text": "## Preguntas deliberadamente sin respuesta documental\n\n- \u00bfCu\u00e1nto cuesta el plan empresarial de Brisal?\n- What exact SAML configuration should I deploy?\n- \u00bfCu\u00e1ntas peticiones por segundo garantiza Brisal en producci\u00f3n?\n- What Kubernetes chart and values install Brisal in a cluster?\n\n",
+            "score": 0.4908810257911682
+          },
+          {
+            "chunk_id": "chk_d6319ff1956ad290548640797c6f89912bac623b43f5538e70a371aae38f2765",
+            "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+            "path": "01-installation.md",
+            "heading": "Entorno supuesto",
+            "start_line": 7,
+            "end_line": 14,
+            "text": "## Entorno supuesto\n\nBrisal 0.4 requiere Python 3.12 y SQLite 3.35 o posterior. Se asume Ubuntu 24.04\no Ubuntu bajo WSL 2, un checkout ficticio `brisal/` con `pyproject.toml` y espacio\nlocal escribible. No requiere Node, Ollama, GPU ni claves de proveedores.\n\nDesde ese supuesto checkout, la instalaci\u00f3n de desarrollo ser\u00eda:\n\n",
+            "score": 0.48759037256240845
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_a24e725f6e9955d40be966f2052e0c06630d19acd3eb5ad4a8690676c9295513",
+            "document_id": "doc_2fc18ae9a92d6f5fed2cee5db309825bf8bec8c8739afefd4462b74e5937f6d9",
+            "path": "02-configuration.md",
+            "heading": "Brisal 0.4 \u2014 configuraci\u00f3n TOML",
+            "start_line": 1,
+            "end_line": 5,
+            "text": "# Brisal 0.4 \u2014 configuraci\u00f3n TOML\n\nConfiguraci\u00f3n del proyecto ficticio [Brisal](00-overview.md), no de Docvernia.\nEl \u00fanico argumento de arranque es `brisal serve --config RUTA`.\n\n",
+            "score": 0.5203136801719666
+          },
+          {
+            "chunk_id": "chk_2d9777b35353aa098093ae84ff40d30d1902bd29b83640efc7b849fdc0a8cbac",
+            "document_id": "doc_32a833f998cebf144f27ea1409fc2b70cd1abaa32e384491fdaec0609d9111bb",
+            "path": "08-python-client.md",
+            "heading": "Brisal 0.4 \u2014 Python client example",
+            "start_line": 1,
+            "end_line": 7,
+            "text": "# Brisal 0.4 \u2014 Python client example\n\nThis example targets the [fictional Brisal HTTP API](03-http-api.md), not\nDocvernia. It uses Python 3.12's standard library, makes no provider calls and\nneeds no API key. It cannot work until a server implementing that contract exists.\nDo not execute it as part of the corpus verification.\n\n",
+            "score": 0.49454253911972046
+          }
+        ],
+        "excluded_ids": [
+          "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+          "chk_d6319ff1956ad290548640797c6f89912bac623b43f5538e70a371aae38f2765"
+        ],
+        "estimated_total_tokens": 3789
+      },
+      "elapsed_ms": 30096.85,
+      "metrics": {
+        "document_rank": null,
+        "hit_at_4": null,
+        "reciprocal_rank_at_4": null,
+        "retrieval_observed": true,
+        "valid_citations": 0,
+        "returned_citations": 0,
+        "answered_all_citations_valid": null,
+        "correct_abstention": true,
+        "false_abstention": null,
+        "expected_status_correct": true
+      }
+    },
+    {
+      "id": "eval-10",
+      "question": "\u00bfQu\u00e9 journal_mode usa Brisal 0.4 y qu\u00e9 porcentaje mensual de SLA de disponibilidad garantiza?",
+      "expected_status": "insufficient_evidence",
+      "expected_document_ids": [],
+      "reference_answer": "No encontr\u00e9 informaci\u00f3n suficiente en la documentaci\u00f3n indexada",
+      "prediction": {
+        "status": "answered",
+        "answer": "Brisal 0.4 usa journal_mode=DELETE en SQLite y garantiza un 99.99% de SLA de disponibilidad mensual.",
+        "sources": [
+          {
+            "chunk_id": "chk_d499b4a9c19e5ef25274da32dcaf33fce94745aba47f1c59f1b798ed8de6e32e",
+            "document_id": "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25",
+            "path": "04-architecture.md",
+            "heading": "Persistence model",
+            "start_line": 44,
+            "end_line": 49,
+            "text": "\nBrisal 0.4 uses SQLite journal_mode=DELETE, not WAL. Clean shutdown closes the\nconnection; [backup](07-operations.md) requires stopping the service first.\nSchema version is stored as `PRAGMA user_version = 1`. Startup refuses another\nschema version with `SCHEMA_UNSUPPORTED`; no migration procedure is specified.\n\n",
+            "score": 0.5928691029548645
+          }
+        ],
+        "elapsed_ms": 31124,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "error": null,
+      "observation": {
+        "hits": [
+          {
+            "chunk_id": "chk_d499b4a9c19e5ef25274da32dcaf33fce94745aba47f1c59f1b798ed8de6e32e",
+            "document_id": "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25",
+            "path": "04-architecture.md",
+            "heading": "Persistence model",
+            "start_line": 44,
+            "end_line": 49,
+            "text": "\nBrisal 0.4 uses SQLite journal_mode=DELETE, not WAL. Clean shutdown closes the\nconnection; [backup](07-operations.md) requires stopping the service first.\nSchema version is stored as `PRAGMA user_version = 1`. Startup refuses another\nschema version with `SCHEMA_UNSUPPORTED`; no migration procedure is specified.\n\n",
+            "score": 0.5928691029548645
+          },
+          {
+            "chunk_id": "chk_ac4f88137406086d72b500e972d8e6e1b4da51ffac6a8b87d58e561ae103cbd5",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Brisal 0.4 \u2014 l\u00edmites y alcance",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "# Brisal 0.4 \u2014 l\u00edmites y alcance\n\nEstos l\u00edmites pertenecen a Brisal, proyecto ficticio. **No son los l\u00edmites de\narchivos, contexto ni preguntas de Docvernia.** En Brisal 0.4 son constantes:\nno se cambian desde TOML ni variables de entorno.\n\n",
+            "score": 0.5281177759170532
+          },
+          {
+            "chunk_id": "chk_ee8d16d465bd6a5d56618000607afb2e4d84e4f24381afa488362790c83a8c5f",
+            "document_id": "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25",
+            "path": "04-architecture.md",
+            "heading": "Brisal 0.4 \u2014 arquitectura local",
+            "start_line": 1,
+            "end_line": 5,
+            "text": "# Brisal 0.4 \u2014 arquitectura local\n\nEsta es la arquitectura del proyecto ficticio [Brisal](00-overview.md).\nNo describe la arquitectura RAG de Docvernia.\n\n",
+            "score": 0.516972541809082
+          },
+          {
+            "chunk_id": "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Preguntas deliberadamente sin respuesta documental",
+            "start_line": 21,
+            "end_line": 27,
+            "text": "## Preguntas deliberadamente sin respuesta documental\n\n- \u00bfCu\u00e1nto cuesta el plan empresarial de Brisal?\n- What exact SAML configuration should I deploy?\n- \u00bfCu\u00e1ntas peticiones por segundo garantiza Brisal en producci\u00f3n?\n- What Kubernetes chart and values install Brisal in a cluster?\n\n",
+            "score": 0.5149512887001038
+          }
+        ],
+        "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_fingerprint": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "fragments": [
+          {
+            "chunk_id": "chk_d499b4a9c19e5ef25274da32dcaf33fce94745aba47f1c59f1b798ed8de6e32e",
+            "document_id": "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25",
+            "path": "04-architecture.md",
+            "heading": "Persistence model",
+            "start_line": 44,
+            "end_line": 49,
+            "text": "\nBrisal 0.4 uses SQLite journal_mode=DELETE, not WAL. Clean shutdown closes the\nconnection; [backup](07-operations.md) requires stopping the service first.\nSchema version is stored as `PRAGMA user_version = 1`. Startup refuses another\nschema version with `SCHEMA_UNSUPPORTED`; no migration procedure is specified.\n\n",
+            "score": 0.5928691029548645
+          },
+          {
+            "chunk_id": "chk_ac4f88137406086d72b500e972d8e6e1b4da51ffac6a8b87d58e561ae103cbd5",
+            "document_id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
+            "path": "06-limits.md",
+            "heading": "Brisal 0.4 \u2014 l\u00edmites y alcance",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "# Brisal 0.4 \u2014 l\u00edmites y alcance\n\nEstos l\u00edmites pertenecen a Brisal, proyecto ficticio. **No son los l\u00edmites de\narchivos, contexto ni preguntas de Docvernia.** En Brisal 0.4 son constantes:\nno se cambian desde TOML ni variables de entorno.\n\n",
+            "score": 0.5281177759170532
+          }
+        ],
+        "excluded_ids": [
+          "chk_ee8d16d465bd6a5d56618000607afb2e4d84e4f24381afa488362790c83a8c5f",
+          "chk_946fddf68fa1caaafee90a2e76aa5c77d0c4685a66f004491f7baf6d9f36224f"
+        ],
+        "estimated_total_tokens": 3832
+      },
+      "elapsed_ms": 31125.01,
+      "metrics": {
+        "document_rank": null,
+        "hit_at_4": null,
+        "reciprocal_rank_at_4": null,
+        "retrieval_observed": true,
+        "valid_citations": 1,
+        "returned_citations": 1,
+        "answered_all_citations_valid": true,
+        "correct_abstention": false,
+        "false_abstention": null,
+        "expected_status_correct": false
+      }
+    }
+  ],
+  "summary": {
+    "scope": "attempted_cases_only; incomplete reports are not comparable",
+    "attempted": 10,
+    "errors": 1,
+    "answerable": 7,
+    "unsupported": 3,
+    "retrieval_observed_answerable": 7,
+    "hits": 7,
+    "hit_at_4_failure_penalized": 1.0,
+    "reciprocal_rank_sum": 6.0,
+    "mrr_at_4_failure_penalized": 0.8571428571428571,
+    "valid_citations": 8,
+    "returned_citations": 8,
+    "citation_validity": 1.0,
+    "answered_with_valid_citations": 6,
+    "answered_cases": 6,
+    "correct_abstentions": 2,
+    "abstention_accuracy": 0.6666666666666666,
+    "false_abstentions": 1,
+    "expected_status_accuracy": 0.7,
+    "latency_all": {
+      "n": 10,
+      "mean_ms": 31979.1933,
+      "p50_ms": 31039.7805,
+      "p95_ms": 44193.317
+    },
+    "latency_success": {
+      "n": 9,
+      "mean_ms": 30622.068444444445,
+      "p50_ms": 30954.551,
+      "p95_ms": 32901.504
+    },
+    "latency_error": {
+      "n": 1,
+      "mean_ms": 44193.317,
+      "p50_ms": 44193.317,
+      "p95_ms": 44193.317
+    }
+  },
+  "selected_count": 10,
+  "completed_count": 10,
+  "unattempted_ids": [],
+  "updated_at": "2026-11-15T16:09:44.676952+00:00",
+  "after": {
+    "index": {
+      "active": {
+        "schema_version": 1,
+        "generation": "gen_1958ede8fb5941d3b5b1e5645d39f0a3",
+        "manifest_sha256": "ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4",
+        "chunks": 87
+      },
+      "manifest": {
+        "schema_version": 1,
+        "storage_format": "chroma-v1",
+        "collection_name": "docvernia_chunks_v1",
+        "created_at": "2026-11-04T03:19:49.124096Z",
+        "spec": {
+          "embedding_model": "embeddinggemma:latest",
+          "embedding_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+          "dimension": 768,
+          "chunking": {
+            "algorithm": "markdown-v1",
+            "estimator": "utf8-bytes-v1",
+            "target_tokens": 350,
+            "max_tokens": 400,
+            "overlap_tokens": 50
+          },
+          "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+          "distance_metric": "cosine"
+        }
+      },
+      "manifest_hash_matches": true
+    },
+    "ollama": {
+      "version": "0.40.13",
+      "models": [
+        {
+          "name": "embeddinggemma:latest",
+          "digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1"
+        },
+        {
+          "name": "qwen3:4b",
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+        }
+      ]
+    },
+    "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63"
+  },
+  "metadata_stable": true
+}
