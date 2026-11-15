@@ -1,5 +1,9 @@
 # Dataset manual 08.1 — Brisal 0.4
 
+El [runner08.2](runner.md) añade comandos de fixtures sin GPU y ejecución real
+opt-in, métricas/denominadores y reportes privados. La autoría y las verificaciones
+08.1 descritas aquí siguen siendo históricas, no predicciones ni tuning.
+
 `questions.jsonl` es la versión 1 de **20 preguntas redactadas individualmente**
 contra el corpus ficticio y público `examples/docs/`. No son preguntas ni
 respuestas generadas mediante consultas al sistema. Brisal es una ficción

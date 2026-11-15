@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Literal
 
@@ -17,7 +18,7 @@ from docvernia.context import BuiltContext, ContextError, ContextMessage, build_
 from docvernia.corpus import CorpusError, read_corpus
 from docvernia.doctor import DoctorError
 from docvernia.embeddings import EmbeddingError
-from docvernia.generations import ai_lock, index_lock
+from docvernia.generations import ai_lock, index_lock, read_active
 from docvernia.local_models import LLMResponseError, LocalOllama, create_llm
 from docvernia.manifest import StorageError, canonical_model, corpus_fingerprint
 from docvernia.search import SearchError, SearchHit, SearchService
@@ -54,6 +55,24 @@ class Answer:
     sources: tuple[SearchHit, ...]
     elapsed_ms: int
     models_used: ModelsUsed
+
+
+@dataclass(frozen=True)
+class AnswerObservation:
+    """Internal evaluation snapshot; never contains gold or changes the public Answer."""
+
+    hits: tuple[SearchHit, ...]
+    context: BuiltContext | None
+    corpus_fingerprint: str
+    generation: str
+    manifest_fingerprint: str
+
+
+def _notify(observer: Callable[[AnswerObservation], None], event: AnswerObservation) -> None:
+    try:
+        observer(event)
+    except Exception:
+        raise AnswerError("EVAL_OBSERVER_FAILED") from None
 
 
 class _Reply(BaseModel):
@@ -200,6 +219,15 @@ class AnswerService:
         self._settings = settings
 
     def ask(self, query: str, top_k: int | None = None) -> Answer:
+        return self._ask(query, top_k)
+
+    def _ask(
+        self,
+        query: str,
+        top_k: int | None = None,
+        *,
+        observer: Callable[[AnswerObservation], None] | None = None,
+    ) -> Answer:
         started = time.monotonic()
         search = SearchService(self._settings)
         try:
@@ -207,7 +235,13 @@ class AnswerService:
             with index_lock(self._settings.index_dir):
                 with ai_lock(self._settings.index_dir):
                     fingerprint = corpus_fingerprint(read_corpus(self._settings).documents)
+                    active = read_active(self._settings.index_dir) if observer is not None else None
                     hits = search._search_locked(query, limit)
+                    if observer is not None:
+                        observation = AnswerObservation(
+                            hits, None, fingerprint, active.generation, active.manifest_sha256
+                        )
+                        _notify(observer, observation)
                     context = build_context(
                         query,
                         hits,
@@ -217,6 +251,8 @@ class AnswerService:
                         # de su tamaño para el campo format/control del servidor local.
                         reserved_extra_tokens=FORMAT_RESERVE_TOKENS,
                     )
+                    if observer is not None:
+                        _notify(observer, replace(observation, context=context))
                     if context.fragments:
                         reply, model = _generate(context, self._settings)
                         lookup = {hit.chunk_id: hit for hit in context.fragments}

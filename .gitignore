@@ -33,6 +33,9 @@ node_modules/
 *.gguf
 *.safetensors
 
+# Evaluation reports may contain private question/source text
+/evals/reports/
+
 # Local editor/OS artifacts and logs
 .idea/
 .vscode/
