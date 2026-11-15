@@ -53,7 +53,7 @@ budgets recomputed through the productive `build_context` (same
 instructions/reserves, order of admitted and exclusions), scoring, summary,
 observed identities and hashes of the code and
 effective parameters. It tolerates relocating the checkout's absolute roots; the
-report keeps the paths actually used. It requires the productive sources and
+report keeps the paths actually used. It requires git access to the pinned commit and the
 frozen parameters; it does not certify entailment, human identity nor weights at the exact
 instant of inference. Its output says `human_review: NOT_VERIFIED`. It rejects `-O`/`-OO` or
 `PYTHONOPTIMIZE` that disable assertions; it does not print a PASS without the checks.
@@ -62,8 +62,17 @@ instant of inference. Its output says `human_review: NOT_VERIFIED`. It rejects `
 
 - Productive code run: commit `3b1b09b`; `git_dirty` records the start of
   progress, not algorithm adjustments. Seven hashes of executed sources in the JSON
-  correspond to the final code; backend, frontend, configuration, prompts,
-  chunking, dataset and corpus were not changed in 08.4.
+  correspond to the code of that run; backend, frontend, configuration, prompts,
+  chunking, dataset and corpus were not changed in 08.4. **After the run, those seven
+  modules and the prompt's default-language word (Spanish→English) and abstention message were
+  translated to English.** The recorded hashes are therefore compared by
+  `verify_final.py` with the blobs of those files at the pinned commit
+  `4cccef9e893948bd693bb4fc36324f4d57bfcbdb` (failing closed if git or that commit is missing);
+  it also pins the original system-prompt text (checking it against the recorded `prompt_sha256`)
+  and replays the frozen contexts with it (asserting the replayed system message is that text). The
+  current versions of the seven modules are pinned by hash too, so editing them requires a
+  deliberate re-pin, so budgets and admitted fragments are still recomputed exactly. The
+  run's answers (including the Spanish abstention text) are unchanged in the report.
 - Ollama 0.40.13; `qwen3:4b`, digest
   `359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7`;
   `embeddinggemma:latest`, digest

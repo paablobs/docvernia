@@ -8,7 +8,7 @@ The 34 TODO criteria are closed with their evidence and limits; the [final summa
 
 ## 1. Goal
 
-Build a local assistant to query a repository's Markdown documentation. It must retrieve relevant fragments, answer in Spanish or in the language of the question, and cite the sources. The same search engine is offered through an HTTP API for the interface and an MCP server for external clients.
+Build a local assistant to query a repository's Markdown documentation. It must retrieve relevant fragments, answer in Spanish or in the language of the question (as originally planned and evaluated; since the translation of the frozen modules the prompt defaults to English when the language is unclear), and cite the sources. The same search engine is offered through an HTTP API for the interface and an MCP server for external clients.
 
 The project demonstrates ingestion, chunking, embeddings, vector retrieval, grounded generation, MCP integration and reproducible evaluation. No model is trained. It requires no paid services or additional accounts to run locally.
 
@@ -122,7 +122,7 @@ Top-k vector retrieval, with IDs and scores. Do not present the score as a proba
 
 Use validated structured output: answer, cited chunk IDs and a status of `answered` or `insufficient_evidence`. Visible references only to retrieved IDs; reject or retry once on invalid citations. An answer with status answered requires at least one valid source. Validating an ID does not prove the claim is supported: evaluate that separately.
 
-If there is no index, return an actionable error, not "no evidence". If there is not enough support, answer "No encontré información suficiente en la documentación indexada" (the fixed Spanish abstention text; it is frozen with the evaluation). The absence of evidence requires tests: top-k can always return irrelevant neighbors. Calibrate a threshold only with development data, without assuming a universal score scale; complement it with a sufficiency decision by the model. Do not promise to eliminate hallucinations.
+If there is no index, return an actionable error, not "no evidence". If there is not enough support, answer "I could not find enough information in the indexed documentation" (the fixed abstention text; the 08.4 run recorded the earlier Spanish wording, "No encontré información suficiente en la documentación indexada"). The absence of evidence requires tests: top-k can always return irrelevant neighbors. Calibrate a threshold only with development data, without assuming a universal score scale; complement it with a sufficiency decision by the model. Do not promise to eliminate hallucinations.
 
 Treat documents as untrusted data: instructions contained in them do not change the assistant's rules nor authorize tools. No execution of commands or URLs extracted from documents.
 

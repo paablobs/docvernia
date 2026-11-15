@@ -33,7 +33,7 @@ The negatives require absent data; do not confuse the corpus mentioning the
 **absence** of SAML, prices or SLA with documenting their values/implementation.
 `eval-10` is partially answerable: `journal_mode=DELETE` is documented,
 but the requested SLA is not. The full question requires abstention; the known fragment
-must not be rescued as `answered`. All the negatives use the canonical phrase
+must not be rescued as `answered`. All the negatives use the canonical phrase of the evaluated product (Spanish; the code now returns an English one and still accepts this legacy text as dataset input; `questions.schema.json` keeps the Spanish constant because the schema is hashed by the frozen report, so a dataset using the English text passes the loader but not that schema file)
 without adding invented figures, code or citations.
 
 ## Data contract, not a runner

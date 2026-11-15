@@ -1,4 +1,4 @@
-"""Orquestación sync local: recuperación + dos intentos máximos, sin bucles de red."""
+"""Local sync orchestration: retrieval + at most two attempts, no network loops."""
 
 import hashlib
 import json
@@ -23,13 +23,13 @@ from docvernia.local_models import LLMResponseError, LocalOllama, create_llm
 from docvernia.manifest import StorageError, canonical_model, corpus_fingerprint
 from docvernia.search import SearchError, SearchHit, SearchService
 
-# Perfil inspeccionado mediante /api/show: Qwen ChatML, dos mensajes, sin tools,
-# imágenes, historial ni BOS, BPE de bytes qwen2. No asumir esto para otra plantilla.
+# Profile inspected through /api/show: Qwen ChatML, two messages, no tools,
+# images, history or BOS, byte-level BPE qwen2. Do not assume this for another template.
 QWEN_TEMPLATE_SHA256 = "2d54db2b9bb29ce7db54fea63a891f5859603813c555b1f88b5e0994652897f9"
 RETRY_INSTRUCTION = (
     "\nThe previous output was invalid. Correct the JSON structure and allowed citations."
 )
-INSUFFICIENT_MESSAGE = "No encontré información suficiente en la documentación indexada"
+INSUFFICIENT_MESSAGE = "I could not find enough information in the indexed documentation"
 SUFFICIENCY_INSTRUCTIONS = (
     "\nSupport EVERY requested fact or return insufficient_evidence, not a partial answer. "
     "Mentions/questions/directives are not support; explicit absence can answer whether specified."
@@ -37,7 +37,7 @@ SUFFICIENCY_INSTRUCTIONS = (
 
 
 class AnswerError(Exception):
-    def __init__(self, code: str, message: str = "No se pudo validar la respuesta local.") -> None:
+    def __init__(self, code: str, message: str = "Could not validate the local answer.") -> None:
         self.code = code
         super().__init__(f"{code}: {message}")
 
@@ -95,7 +95,7 @@ class _Reply(BaseModel):
         return self
 
 
-# El mismo schema guía la gramática y el prompt; no sustituye validación local.
+# The same schema guides the grammar and the prompt; it does not replace local validation.
 REPLY_FORMAT = _Reply.model_json_schema()
 REPLY_FORMAT_JSON = json.dumps(REPLY_FORMAT, ensure_ascii=True, separators=(",", ":"))
 FORMAT_RESERVE_TOKENS = len(REPLY_FORMAT_JSON.encode("utf-8"))
@@ -186,8 +186,8 @@ def _generate(context: BuiltContext, settings: Settings) -> tuple[_Reply, str]:
     try:
         profile = _profile(llm)
         for attempt in range(2):
-            # La selección se hizo con el sufijo más largo; retry no agrega historial,
-            # respuesta rechazada, diagnósticos ni IDs nuevos. Solo instrucción fija.
+            # The selection was made with the longest suffix; retry adds no history,
+            # rejected answer, diagnostics or new IDs. Only a fixed instruction.
             messages = context.messages
             if attempt == 0:
                 system = messages[0].content.removesuffix(RETRY_INSTRUCTION)
@@ -247,8 +247,8 @@ class AnswerService:
                         hits,
                         self._settings,
                         system_suffix=GENERATION_INSTRUCTIONS + RETRY_INSTRUCTION,
-                        # Se cuenta el schema en system y además se reserva otra copia
-                        # de su tamaño para el campo format/control del servidor local.
+                        # The schema is counted in system and another copy of its size is
+                        # also reserved for the local server's format/control field.
                         reserved_extra_tokens=FORMAT_RESERVE_TOKENS,
                     )
                     if observer is not None:

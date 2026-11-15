@@ -1,4 +1,4 @@
-"""Configuración local; cargar no crea directorios ni contacta servicios."""
+"""Local configuration; loading creates no directories nor contacts services."""
 
 import os
 import re
@@ -12,25 +12,25 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 def _absolute_root(path: Path) -> Path:
     if not path.is_absolute():
-        raise ValueError("DOCVERNIA_ROOT debe ser una ruta absoluta")
+        raise ValueError("DOCVERNIA_ROOT must be an absolute path")
     path = path.resolve()
     if not path.is_dir():
-        raise ValueError("DOCVERNIA_ROOT debe ser un directorio existente")
+        raise ValueError("DOCVERNIA_ROOT must be an existing directory")
     return path
 
 
 def project_root() -> Path:
-    """Localizar el checkout desde el módulo, nunca desde el cwd."""
+    """Locate the checkout from the module, never from the cwd."""
     for parent in Path(__file__).resolve().parents:
         if (parent / "DOCVERNIA_CODEX_PLAN.md").is_file() and (
             parent / "backend/pyproject.toml"
         ).is_file():
             return parent
-    raise ValueError("Fuera del checkout, definir DOCVERNIA_ROOT con una ruta absoluta")
+    raise ValueError("Outside the checkout, define DOCVERNIA_ROOT with an absolute path")
 
 
 class Settings(BaseSettings):
-    """Usar load_settings() para leer además el .env de la raíz seleccionada."""
+    """Use load_settings() to also read the selected root's .env."""
 
     model_config = SettingsConfigDict(
         env_file=None,
@@ -71,61 +71,61 @@ class Settings(BaseSettings):
             or value.fragment is not None
             or value.path not in (None, "/")
         ):
-            raise ValueError("OLLAMA_BASE_URL no admite credenciales, query, fragmento ni path")
+            raise ValueError("OLLAMA_BASE_URL does not allow credentials, query, fragment or path")
         if value.port == 0:
-            raise ValueError("OLLAMA_BASE_URL debe usar un puerto entre 1 y 65535")
+            raise ValueError("OLLAMA_BASE_URL must use a port between 1 and 65535")
         host = (value.host or "").strip("[]")
         if host == "localhost":
-            # Evitar resolución DNS o alias localhost alterados en el equipo.
+            # Avoid DNS resolution or localhost aliases altered on the machine.
             return AnyHttpUrl.build(scheme=value.scheme, host="127.0.0.1", port=value.port)
         try:
             loopback = ip_address(host).is_loopback
         except ValueError:
             loopback = False
         if not loopback:
-            raise ValueError("OLLAMA_BASE_URL debe usar una IP loopback o localhost")
+            raise ValueError("OLLAMA_BASE_URL must use a loopback IP or localhost")
         return value
 
     @field_validator("llm_model", "embed_model")
     @classmethod
     def model_identifier(cls, value: str) -> str:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", value):
-            raise ValueError("Usar un identificador de modelo Ollama local, sin espacios ni URL")
+            raise ValueError("Use a local Ollama model identifier, without spaces or URL")
         if "://" in value or "cloud" in re.split(r"[.:/-]", value.lower()):
-            raise ValueError("No se admiten URL ni identificadores de modelos cloud")
+            raise ValueError("URLs and cloud model identifiers are not allowed")
         return value
 
     @field_validator("docs_dir", "index_dir", mode="before")
     @classmethod
     def nonempty_path(cls, value: object) -> object:
         if isinstance(value, str) and (not value.strip() or "\x00" in value):
-            raise ValueError("La ruta no puede estar vacía ni contener NUL")
+            raise ValueError("The path cannot be empty nor contain NUL")
         return value
 
     @model_validator(mode="after")
     def resolve_and_validate(self) -> Self:
         if self.llm_max_output_tokens >= self.llm_context_size:
-            raise ValueError("LLM_MAX_OUTPUT_TOKENS debe ser menor que LLM_CONTEXT_SIZE")
+            raise ValueError("LLM_MAX_OUTPUT_TOKENS must be smaller than LLM_CONTEXT_SIZE")
         if self.max_file_bytes > self.max_total_bytes:
-            raise ValueError("MAX_FILE_BYTES no puede superar MAX_TOTAL_BYTES")
+            raise ValueError("MAX_FILE_BYTES cannot exceed MAX_TOTAL_BYTES")
         for name in ("docs_dir", "index_dir"):
             path = getattr(self, name).expanduser()
             path = (path if path.is_absolute() else self.root_dir / path).resolve()
             if path.exists() and not path.is_dir():
-                raise ValueError(f"{name.upper()} debe apuntar a un directorio, no a un archivo")
+                raise ValueError(f"{name.upper()} must point to a directory, not a file")
             object.__setattr__(self, name, path)
         if self.docs_dir.is_relative_to(self.index_dir) or self.index_dir.is_relative_to(
             self.docs_dir
         ):
-            raise ValueError("DOCS_DIR e INDEX_DIR no pueden coincidir ni contenerse")
+            raise ValueError("DOCS_DIR and INDEX_DIR cannot coincide nor contain each other")
         return self
 
 
 def load_settings(root_dir: Path | None = None) -> Settings:
-    """Precedencia: root explícita > DOCVERNIA_ROOT > checkout; env > .env > defaults.
+    """Precedence: explicit root > DOCVERNIA_ROOT > checkout; env > .env > defaults.
 
-    DOCVERNIA_ROOT se selecciona antes de leer dotenv. Ningún .env del cwd o de
-    directorios ancestros se descubre implícitamente. No se guarda caché global.
+    DOCVERNIA_ROOT is selected before reading dotenv. No .env from the cwd or from
+    ancestor directories is discovered implicitly. No global cache is kept.
     """
     if root_dir is None:
         configured_root = os.environ.get("DOCVERNIA_ROOT")

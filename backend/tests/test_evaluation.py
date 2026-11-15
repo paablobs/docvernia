@@ -247,6 +247,32 @@ def test_dataset_rejects_invalid_gold(tmp_path, mutation):
         load_cases(path, Settings(root_dir=ROOT))
 
 
+@pytest.mark.parametrize(
+    "message,accepted",
+    [
+        (answer.INSUFFICIENT_MESSAGE, True),
+        ("No encontré información suficiente en la documentación indexada", True),
+        ("Probably not documented", False),
+    ],
+)
+def test_negative_reference_must_be_a_canonical_abstention_message(tmp_path, message, accepted):
+    rows = [json.loads(line) for line in (ROOT / "evals/questions.jsonl").read_text().splitlines()]
+    negative = next(row for row in rows if row["expected_status"] == "insufficient_evidence")
+    negative["reference_answer"] = message
+    path = tmp_path / "questions.jsonl"
+    path.write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in rows), encoding="utf-8"
+    )
+    path.with_name("questions.schema.json").write_bytes(
+        (ROOT / "evals/questions.schema.json").read_bytes()
+    )
+    if accepted:
+        assert len(load_cases(path, Settings(root_dir=ROOT))[0]) == 20
+    else:
+        with pytest.raises((ValueError, EvaluationError)):
+            load_cases(path, Settings(root_dir=ROOT))
+
+
 def test_fixture_command_never_invokes_real_adapters(tmp_path, monkeypatch, capsys):
     def forbidden(*_):
         pytest.fail("Fixture mode must not request Ollama/index/dataset")

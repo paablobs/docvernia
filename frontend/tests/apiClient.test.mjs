@@ -19,7 +19,7 @@ const model = () => ({ name: 'embeddinggemma:latest', downloaded: 'present', loc
 const status = () => ({ ollama: { state: 'reachable', version: '0.40.13', code: null },
   models: { llm: { ...model(), name: 'qwen3:4b' }, embedding: model() },
   index: { state: 'catalog_validated', documents: 10, semantic_compatibility: 'not_checked', code: null } })
-const answer = () => ({ status: 'insufficient_evidence', answer: 'No encontré información suficiente en la documentación indexada',
+const answer = () => ({ status: 'insufficient_evidence', answer: 'I could not find enough information in the indexed documentation',
   sources: [], elapsed_ms: 1, models_used: { llm: 'qwen3:4b', embedding: 'embeddinggemma:latest' } })
 const json = (value) => new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json; charset=utf-8' } })
 

@@ -10,7 +10,7 @@
 - Next task: none — v1 plan finished; await new authorization
 - State: v1 closed as a functional/documented local prototype; 34 criteria reviewed, failures and limits kept, no blockers in the documentation closure
 - Last commit: 09.5 closure by subject `docs: close v1 with evidence, limitations and publication guide`; see git log for the final hash. Base/origin 207ee3e published at an earlier request; that closure was local only, no push/tag/release.
-- Work after 09.5 (no plan ID, user-requested): sections 41 (PR #1) and 42 (English translation) below.
+- Work after 09.5 (no plan ID, user-requested): sections 41 (PR #1), 42 (English translation) and 43 (frozen modules) below.
 
 ## Estado para retomar
 
@@ -1474,3 +1474,37 @@ checkbox was added or changed. Decisions confirmed with the user before starting
   (`compatibilidad vectorial`, `reintentarlo`) and 14 untranslated backend messages; all fixed
   (browser tests only syntax-checked with `node --check`, not run). Critic found no changed code
   tokens/error codes and no weakened backend assertions.
+
+## 43. Translation of the previously frozen modules (2026-11-15 UTC)
+
+No plan ID: direct user request ("completely translate the frozen files... do it, with the
+refactor it needs"). Branch `chore/translate-frozen-files` from `master` (`4cccef9`, PR #2 merged).
+Overrides the "freeze" decision recorded in section 42.
+
+- Translated: `answer.py`, `context.py`, `search.py`, `local_models.py`, `config.py`,
+  `evaluation.py` comments, docstrings and messages. Product text changes: abstention message →
+  "I could not find enough information in the indexed documentation"; system-prompt rule "default
+  to Spanish when unclear" → "default to English" (same byte length, so budgets are unchanged).
+- Refactor: `evaluation.Case` still accepts the earlier Spanish abstention text
+  (`LEGACY_INSUFFICIENT_MESSAGES`) so `evals/questions.jsonl` and its dataset hash stay unchanged.
+  `evals/verify_final.py` compares the recorded `source_sha256` with the blobs of the seven files at
+  the pinned commit `4cccef9` (identical to the recorded hashes; fails closed without git), pins the
+  historical system prompt, checks it against the recorded `prompt_sha256`, and replays the frozen
+  contexts with it (asserting the replayed system message equals the pinned text); the translated modules are pinned by hash as well (re-pin after deliberate edits). Mutation checks: changing the pinned prompt, or pointing the commit at the
+  translated tree, makes the verifier fail. No check was weakened.
+- Consequence: the 08.4 evaluation describes the old prompt/abstention text; a new evaluation is
+  needed before quoting its numbers for the current product. NOT run here (reserved split must
+  not be repeated without authorization).
+- Tests updated for the new text: `test_config.py` (`match=`), `test_context.py` (prompt),
+  frontend test data (abstention string).
+- Docs updated: README "Language", plan (abstention wording), `evals/final-results.md`,
+  `evals/README.md`.
+- Verification (2026-11-15, no Ollama/GPU/models): `UV_OFFLINE=true ./scripts/check.sh` → exit 0,
+  Ruff/format PASS, **1170 pytest PASS** (+3 new), ESLint, **70 Node PASS**, build; `evals/verify_final.py`
+  → PASS 10 rows, report SHA `ccc9b14…` unchanged; `scripts/test_verify_clean.py` 17 OK. Not run:
+  browser tests (no Chromium), any real evaluation. Remote CI not observed.
+- Commit by subject `chore: translate the previously frozen modules to English`; hash via `git log -1 --oneline`.
+- Section 42 said the hashes "cannot be rebuilt from git": wrong in hindsight — the 08.4 hashes equal the blobs of those files at `master` before the translation.
+- Critic findings fixed: verifier no longer lets the replaying code change unnoticed (hash pins),
+  replay prompt asserted, new test `test_negative_reference_must_be_a_canonical_abstention_message`,
+  two leftover Spanish messages in `context.py` and one comment in `answer.py` translated.
