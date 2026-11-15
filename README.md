@@ -445,7 +445,11 @@ navegador/host asistente operativo ni un vídeo. No reemplaza la evaluación con
   una tarea autorizada por vez, intención y cierre guardados, verificación y commit
   local explícito. No push ni creación de remotos sin petición del usuario.
 
-La documentación de 09.2 contrasta comandos con el código; **no certifica todavía
-una instalación RAG completa desde un segundo entorno limpio** (tarea 09.4).
-No declara cerrada toda la v1. Evidencia detallada de hitos anteriores se conserva
-en PROGRESS y en Git; no equivale a pruebas nuevas de este cierre documental.
+La [verificación de instalación limpia09.4](docs/clean-install.md), con
+[evidencia JSON real](docs/clean-install-evidence.json), instala ambos locks en
+una copia nueva, ejecuta doctor/index/ask, reinicia la API, recupera el mismo
+índice mediante búsqueda HTTP y MCP y pasa los checks. Usa únicamente archivos
+versionados más un arnés identificado por SHA; requiere toolchain y Ollama/modelos
+existentes y permite cachés de paquetes: no es un sistema operativo virgen.
+No declara cerrada toda la v1 ni calidad general, GPU, host interactivo o CI remota
+certificados. Evidencia de hitos anteriores permanece en PROGRESS y Git.

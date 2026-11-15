@@ -1,12 +1,32 @@
 # Progreso de Docvernia
 
-- Última tarea completada: 09.3 — Demo y licencia
+- Última tarea completada: 09.4 — Verificación desde instalación limpia
 - Tarea en curso: ninguna
-- Próxima tarea: 09.4 — Verificación desde limpio; no iniciada, esperar autorización
-- Estado: 09.3 cerrada con demo HTTP/MCP real y licencias separadas; captura UI no disponible/documentada, sin inventar evidencia ni hacer push
-- Último commit: cierre09.3 por asunto `docs: add honest demo and third-party license notices`; consultar `git log -1 --oneline` y reconciliar si hubo interrupción antes del commit. Base/origin e355e1d; publicación requiere petición separada.
+- Próxima tarea: 09.5 — Cerrar v1; no iniciada, esperar autorización
+- Estado: 09.4 cerrada con instalación nueva/ask/reinicio/MCP/checks reales y evidencia pública; sin bloqueos del criterio, sin push
+- Último commit: cierre09.4 por asunto `test: verify clean installation with real Ollama and MCP`; consultar git log para hash definitivo. Base/origin e9329da, publicación solo por petición separada.
 
 ## Estado para retomar
+
+**Cierre09.4,2026-11-15UTC.** Misma corrida recuperada tras cancelación terminada PASS, sin repetirask: entorno nuevo desde archivos versionados/overlay SHA explícito, locks/doctor/index87chunks/únicoaskHTTP200/otroPIDAPI+búsqueda/MCPstdio real/checks. Guía/README/evidencia pública guardados sin rutas personales ni archivos privados necesarios; prerrequisitos toolchain/Ollama/modelos y cachés permitidos explícitos, no OS virgen. Primer intento FAILED detenido antesask para corregir arnés conservado, ninguna respuesta descartada. Nuevos1165backend/70Node/lint/typecheck/build +17helpers y guardas offline/frozen08.4 PASS,337warningsChroma existentes visibles. Criticb606bdd1/verifiera3c716fb PASS completos leídos con límites, principal verifica cierre y solo09.4 checkbox; detalle sección39. Siete rutas propias/commit local por asunto de cabecera, sin push. No producto/deps/locks/modelos/drivers/globals/corpus/reporte08.4/índice principal reconstruidos; metadata original conserva tresSHA, no auditoría de todo fichero operativo Chroma. Sin bloqueo de09.4; no certifica calidad general/UI/GPU/host interactivo/CI remota ni cierra v1. Siguiente09.5 no iniciada y requiere autorización.
+
+### Avances09.4 (históricos; cierre confirmado arriba)
+
+**Verificación integral09.4 terminada,2026-11-15T19:48:53UTC.** Se esperó MISMO runner111924, sin nueva corrida: reporte passed19:08:28.098296–19:48:53.282171UTC. Index2133.720s/10docs87chunks/768medida/0errores, nueva gen_bd8408c7a17644b695a4c34b1d5fd095. Probe158.170s: únicoPOSTaskHTTP200/answeredPython3.12SQLite>=3.35/89973ms/fuente real09-demo-questions8–12; otroPIDAPI/igualdocumento+búsqueda4hits; SDKstdioMCP3tools10docs/gettextoexacto/search4hits, ACTIVE/inputarchivados/locks/modeldigestsestables. Checks129.460s: Ruff52/1165pytest119.02s/337warningsChroma existentes/70Node0skip/ESLint/TS/Vitebuild178 PASS. Logs/report/checkpoint leídos completos, cuerpo guardado antesvalidación coincide con respuesta publicada; procesos propios terminados/puerto libre. Docs/clean-install-evidence.json selecciona campos públicos sin rutas privadas, conserva intento inicialfailed por correcciones antesask (no respuesta descartada). Guía y README enlazan evidencia con alcance explícito. Recuperación repitió17unitests1.495s/Ruff/format/guardas PASS; metadataoriginal verificada desde raíz tresSHAiguales, fallo previo era cwd incorrecto. Falta revisión final de fuente/evidencia+guardas offline, marcar SOLO09.4 al confirmar criterio, cerrarregistro/commit local propio. No nueva inferencia ni09.5/push.
+
+**Recuperación09.4,2026-11-15T19:38UTC.** Usuario confirma cancelación; AGENTS y plan releídos completos, PROGRESS/nuevos archivos y diff inspeccionados: todo el cuerpo histórico desde Cierre09.3 byteidéntico a la base leída íntegra al inicio, añadidos09.4 leídos completos; no cambios ajenos observados. HEAD/origin e9329da, solo PROGRESS modificado y3archivos propios nuevos (arnés522líneas/tests224/guía95), nada staged. Proceso111924 y su index111974 SIGUEN VIVOS, report.json running/current_phase=index, sin ACTIVE/probe/ask-checkpoint. No asumir paso finalizado ni lanzar otra corrida. Overlay actual y ejecutado coinciden SHA870e6171baa5b85168d56f3a9e72b5a21bdb588c43ce7c4f2b7c8eba10c0d412. Implementación y tests anteriores guardados, falta terminar índice/ask/reinicio/MCP/checks y publicar evidencia/actualizarREADME/plan/cierre/commit local. Última espera de la sesión anterior fue CANCELADA, no PASS. Comprobación metadata original inicialmente invocada desde cwd padre falló por rutas relativas (no prueba pérdida); repetir desde raíz. Próxima acción: verificar helpers/metadata desde raíz y esperar MISMA corrida acotada, inspeccionar errores/checkpoints si termina. No09.5/push ni reconstruir índice original.
+
+**Inicio09.4,2026-11-15UTC.** AGENTS35/plan319/PROGRESS1179 leídos íntegros; Git status/diffs staged-unstaged/untracked limpios y master/origin e9329da sincronizados tras publicación09.3 pedida separadamente. No interrupción. Intención ANTES de implementación: crear copia NUEVA solo archivos versionados, sin .env/venv/node_modules/índice ni archivos privados; instalar ambos lockfiles con toolchain existente, doctor, indexar corpus público con modelos Ollama existentes, preguntar, cerrar/reiniciar procesos y recuperar mismo índice/consultar tools MCP con SDK oficial, ejecutar checks. Registrar instrucciones y evidencia reproducible sin rutas personales ni depender de scripts privados. Usar caché de paquetes permitida pero entornos/índice nuevos; prerequisitos Python3.12/uv/Node/Ollama/modelos existentes explícitos, no prometer OS/máquina virgen. Índice original no se abre/reconstruye; sin cambios de deps/locks/globals/drivers/Ollama/modelos ni reservadas/tuning/UIcapture/09.5/push. Principal único escritor/ejecutor, asesoría readonly acotada si aporta valor. Guardar continuidad antes de indexado largo (~87chunks/batch1/keepalive0, no acelerar cambiando defaults); verificar estado y alcance reales al cerrar/localcommit explícito si identidad Git. Siguiente acción: inspeccionar configuración/CLI y diseñar arnés reproducible portable de instalación limpia.
+
+**Avance09.4,2026-11-15T19:00UTC.** Arnés portable scripts/verify_clean.py guardado/lint-compilación PASS; architecte90a9214 read-only leído/aplicado, critic499123a2 en revisión estática. Corrida real NUEVA única en /tmp/docvernia-clean-sgz0612u (ubicación local efímera, no dependencia del producto), proceso propio108266/log /tmp/docvernia-09.4-run.log: archive del commit e9329da + overlay del arnés SHA en report.json, HOME/venv/npm/index nuevos, sin .env/config heredada. Instalaciones lockfile PASS0.265s/3.021s y doctor PASS0.765s; index arrancó19:00:48UTC con defaults87chunks/batch1/keepalive0 y límite90min, NO terminado todavía/NO marcar09.4. Solo caché de paquetes y toolchain/Ollama/modelos existentes reutilizados, índice principal sin abrir como store/reindexar. Hashes metadata original guardados /tmp/docvernia-09.4-original-index-before.sha256. Si interrupción: inspeccionar PID/log/report.json de esta corrida antes de lanzar otra; una terminación incierta de index no autoriza asumir éxito ni reindexar automáticamente. Pendientes ask/API reinicio+documento persistido/MCPsearch real/checks/evidencia pública/guardas/cierre. No09.5 ni push.
+
+**Corrección09.4,2026-11-15UTC.** Critic499123a2 CHANGES REQUIRED leído completo: preflight bind sinSO_REUSEADDR puede rechazar TIME_WAIT del proceso propio; /ask no se persistía antes de validación/fallos posteriores (HTTPError perdía body). Confirmados/corregidos en arnés, no producto: socketreusable sin aceptar listener existente y checkpoint acotado status/body de /ask ANTES de validar/reiniciar, incluidos503/timeout sin retry. Para no alterar el overlay en una corrida activa ni arriesgar perder una respuesta, principal detuvo SOLO runner108266 duranteINDEX; reporte inicial FAILED conservado, sinACTIVE niask/probe ni respuesta descartada. No reindexar original: siguiente intento será OTRO entorno vacío, no reutilizar el staging anterior.15tests unitarios de arnés PASS0.930s (bind/listener, cuerpo HTTPError/JSON inválido/timeout, sin retry, cleanup/proceso señalado, optin/-O) y Ruff/format PASS. Revisión focal35670035 pendiente antes de lanzar siguiente corrida. Este aborto corrige infraestructura de verificación antes de generación/ask (sí hubo embeddings parciales del indexado), no reintento del LLM hasta acertar;09.4 sigue pendiente.
+
+**Revisión adicional09.4.** Critic35670035 detectó falta de checkpoint si el body.read falla tras HTTP200; corregido para OSError/HTTPException conservando status conocido/error/incompleto, sin retry. Test nuevo cubreTimeoutError eIncompleteRead conread/open una sola vez;16unit tests +Ruff/format PASS. Revisión focald59eea93 pendiente, sin haber lanzado otra corrida ni hecho ask. Todos los hallazgos confirmados se corrigen antes de continuar, sin debilitar tests ni reparar producto/UI fuera de alcance.
+
+**Corrida corregida09.4,2026-11-15T19:08UTC.** Criticd59eea93 PASS estático leído completo (sin ejecución propia). Segunda copia NUEVA /tmp/docvernia-clean-i7j71ac1, runner propio111924/log /tmp/docvernia-09.4-run-final.log, arnés corregido inmutable dentro de esa copia y SHA registrado. Instalaciones locks PASS0.165s/2.773s, doctor PASS0.666s; INDEX inició19:08:31UTC, no finalizado aún. Primer temporal fallido conservado, no reutilizado ni ocultado;0ask en ese intento. No editar el overlay de la corrida activa. Próxima acción: documentación/guardas offline mientras indexa; después inspeccionar reporte/checkpoint/respuesta real/reinicio/MCP/checks antes de marcar09.4. Si compacción/interrupción, retomar esta corrida por PID/log/report, NO lanzar una tercera automáticamente.
+
+### Historial09.3
 
 **Cierre09.3,2026-11-15UTC.** Guion60–90s/documentación/licencia MIT propia y textos de terceros guardados y enlazados; corpus demo incluido sin cambios. Evidencia real HTTP una pregunta respondida con fuente exacta y una abstención, SDKstdioMCP10docs/documento original; no son resultados de UI ni benchmark reservado nuevo. Captura opcional no disponible tras timeout CDP previo a /ask; no imagen/vídeo inventado. Guardas/licencias28/enlaces74/bloquesbash19/Python1/112archivos protegidos PASS, nuevos1165backend/70Node/lint/typecheck/build y verificador08.4 intacto PASS. Critic0d5d2dc3/verifier9c7702d2 PASS leídos con límites; principal verificó y cierra solo09.3, detalle sección38. No pesos ni cambios de producto/deps/locks/modelos/Ollama/drivers/globals/reindexado/reservadas/CIremota/host interactivo/instalaciónlimpia09.4. No bloqueo obligatorio de09.3; captura UI, fallo de arnés opcional y alcance jurídico/transitivo permanecen explícitos, no reparados/certificados. Nueve rutas propias, commit local por asunto de cabecera sin push. Siguiente09.4 no iniciada y requiere autorización.
 
@@ -1094,6 +1114,8 @@ Seis rutas documentales/commit local de cierre por asunto de cabecera, sin push.
 
 - 2026-11-15 — 09.3 iniciada tras lectura íntegra/reconciliación e355e1d limpio-sincronizado e intención guardada. Guion60–90s, evidencia HTTP/MCP real y licencia MIT/avisos separados sin pesos guardados; captura UI opcional no disponible/documentada sin inventar imagen. Guardas74enlaces/28licencias/112archivos protegidos y1165backend/70Node/linttypecheckbuild/verificador08.4 intacto PASS; critic/verifier PASS acotados. **09.3 completada** con límites explícitos, nueve rutas propias/commit local sin push; siguiente09.4 no iniciada.
 
+- 2026-11-15 — 09.4 iniciada con lectura completa/Git e9329da limpio reconciliados e intención guardada; arnés portable/17tests/guía/evidencia pública. Primer intentoFAILED detenido antesask por hallazgos del arnés corregidos; segundo entorno nuevo continuó MISMA corrida tras cancelación y pasó locks/doctor/index87chunks/ask/reinicio/búsquedaHTTP+SDKMCP/checks.1165backend/70Node/Ruff/ESLint/TS/build/guardas offline/frozen08.4 PASS,337warningsChroma existentes visibles; critic/verifier finales PASS read-only. **09.4 completada** con prerrequisitos y alcance explícitos, siete rutas propias/commit local sin push; siguiente09.5 no iniciada.
+
 ## 36. Tarea09.1 — Automatizar checks (2026-11-15 UTC)
 
 **CERRADA.** Solo .github/workflows/checks.yml, docs/ci.md, plan y progreso; cuatro rutas propias. Base154f1e1 con cierre08.4 local, origin1c0808f/ahead1 al inicio, sin interrupción ni cambios ajenos. Inicio guardado antes de implementar; principal único escritor/ejecutor del commit local, no push ni configuración Git modificada. No09.2README/arquitectura,09.3demo/licencia,09.4instalaciónRAGlimpia ni09.5.
@@ -1177,3 +1199,106 @@ Plan SOLO09.2 marcada; cuatro rutas propias preparadas explícitamente y commit 
 ### Cierre y límites
 
 Plan SOLO09.3 marcada y nueve rutas propias preparadas explícitamente, commit local por asunto de cabecera sin push/remotos nuevos. No cambios de implementación/helper/deps/locks/config global/Ollama/drivers/modelos/pesos/corpus/reindexado/prompt/reporte08.4; los dos POST demo usan servicios existentes y pueden escribir artefactos operativos de Chroma, pero no se activa/reconstruye ninguna generación ni se promete inmutabilidad byteabsoluta de todos los ficheros runtime. Los fallos semánticos04.4/08.4 permanecen sin corregir/relabelar; demo conocida no los convierte en PASS. Sin certificación de UI/GPU/host interactivo/CI remota/auditoría legal/exhaustiva o instalación limpia09.4. No bloqueo obligatorio del criterio09.3; captura UI y bug del arnés opcional son límites pendientes explícitos fuera de esta implementación. Siguiente **09.4**, no iniciada y requiere autorización.
+
+## 39. Tarea09.4 — Verificación desde instalación limpia (2026-11-15 UTC)
+
+**CERRADA.** Solo scripts/verify_clean.py, scripts/test_verify_clean.py, docs/clean-install.md,
+docs/clean-install-evidence.json, README.md, plan y progreso: siete rutas propias.
+Inicio antes de implementación tras leer AGENTS35/plan319/PROGRESS1179 y reconciliar
+e9329da limpio-sincronizado; no cambios ajenos ni tarea previa interrumpida al inicio.
+Principal único escritor/ejecutor; commit local por asunto de cabecera con identidad
+Git existente, sin configuración global ni push.09.5 no iniciada.
+
+### Implementación y procedencia
+
+- Arnés stdlib portable con opt-in `python3.12 scripts/verify_clean.py --run`, sin depender
+  de scripts privados: resuelve commit y archiva solo archivos versionados a raíz nueva;
+  overlay explícito de sí mismo/SHA. HOME/venv/node_modules/índice nuevos, sin .env ni
+  documentos privados, configuración uv/npm vacía/env permitido. Toolchain/PATH, paquetes
+  cacheados y Ollama/modelos existentes son prerrequisitos; no máquina virgen/sandbox.
+- Instala locks sin actualización ni globals, doctor metadata-only, index real con defaults,
+  API propia/únicoPOSTask/checkpoint antes validación (máximo retry estructurado del producto
+  no modificado), stop/wait/nuevoPID/same-document+search real, SDKstdioMCP independiente
+  list/get/search con IDs/textos/líneas contra chunks offline y checks en la copia nueva.
+  Verifica importaciones dentro de esa copia, única generación/ACTIVE/modeldigests e inputs
+  archivados/locks iguales; no prueba solo health/metadata ni usa el índice del desarrollador.
+- Timeouts por fase y limpieza de grupos propios; no adjuntarse/matar procesos ajenos/Ollama.
+  Report/checkpoint/logs se conservan privados, sin eliminación automática de datos. Publicación
+  consciente de campos allowlist del corpus ficticio, no ambientes/logs/rutas absolutas.
+
+### Intentos y recuperación, sin selección de respuestas
+
+- Intento inicial /tmp/docvernia-clean-sgz0612u,19:00:44.238715–19:03:26.636461UTC: install/doctor
+  pasaron, index parcial; principal lo detuvo para corregir hallazgos confirmados antes de ask.
+  Reporte `failed`, sinACTIVE/probe/ask-checkpoint, staging/logs conservados; hubo embeddings,
+  no respuesta LLM descartada ni intento de embellecer resultados. SHA reporte
+  003707c554156f9b2506dbecb3902ae3ec7823a315beab7ddecbb574d8cfbcbe.
+- Hallazgos critic499123a2/35670035 corregidos: bind conSO_REUSEADDR toleraTIME_WAIT pero rechaza
+  listener; checkpoint de status/body anteHTTPError/JSON inválido y de status conocido/error ante
+  body.read TimeoutError/IncompleteRead, sin retry externo. Tests reales de cierre/reuso de puerto
+  y listener, mocks aislados para fallos HTTP, opt-in/-O, JSON finito, hashbytes y procesos/cleanup.
+  Criticd59eea93 PASS focal tras fixes, no tests debilitados ni cambios al producto/helperUI.
+- Corrida corregida NUEVA /tmp/docvernia-clean-i7j71ac1, PID111924: supervisión cancelada mientras
+  indexaba; recuperación inspeccionó instrucciones/diffs/archivos y comprobó runner111924 vivo,
+  MISMO overlay SHA. Se esperó MISMA corrida, sin tercera ni repetirask. Reporte final `passed`,
+ 19:08:28.098296–19:48:53.282171UTC. Basee9329da682047ed06b8a0223c751516f0e76912e + overlay
+  870e6171baa5b85168d56f3a9e72b5a21bdb588c43ce7c4f2b7c8eba10c0d412. Fuentes/overlay no editados
+  durante ejecución. Reporte, checkpoint y checks completos leídos por principal.
+
+### Verificación real observada
+
+- Python3.12.3/uv0.13.6/Node24.11.1/npm11.6.2/Ollama0.40.13. Installbackend0.165s,
+  frontend2.773s, doctor0.666s, index2133.720s, ask-restart-MCP158.170s, checks129.460s: PASS.
+  Cachés permitidas explican instalación rápida; entornos instalados/índice fueron nuevos.
+- Index10documentos/87chunks/dimensión768 MEDIDA/0errores, sin warningdurabilidad, única nueva
+  gen_bd8408c7a17644b695a4c34b1d5fd095. ManifestSHAe359bfb76a7c381863cba13329b6ce984c1734b686df4babf3665cab00425631.
+- ÚnicoPOSTask HTTP200/answered «Brisal 0.4 necesita Python 3.12 y SQLite >= 3.35»,89973ms;
+  fuente09-demo-questions.md/Preguntas respondibles/líneas8–12, tabla pública exacta conservada.
+  Checkpoint guardado antes de validación coincide con respuesta publicada. Pregunta conocida,
+  no holdout ni evidencia de calidad general/entailment ni promesa de90segundos en demo.
+- OtroPIDAPI recuperó documento01-installation íntegro e igual y4hits de búsqueda vectorial real;
+  SDKstdioMCP independiente inicializó/listó3tools/10docs/gettextooriginal/search4hits válidos.
+  ACTIVE bytes se mantuvieron tras ask/reinicio/MCP, una generación y todos los inputs archivados
+  y locks idénticos; modelos digests antes/después iguales (valores completos en JSON público).
+- `UV_OFFLINE=true bash scripts/check.sh` en copia nueva: Ruff52archivos/**1165pytest PASS**
+  en119.02s/**337warningsChroma legacy embedding function config existentes visibles**;
+  ESLint/**70Node PASS/0skip**/typecheck/Vite8.3.5build178módulos. Procesos propios API/MCP/runner
+  terminados y puerto libre. Sin afirmar GPU/UI/navegador/host interactivo/CI remota certificados.
+
+### Guardas finales y revisión independiente
+
+- Principal `python3.12 scripts/test_verify_clean.py`: **17tests PASS**,1.495s en recuperación;
+  Ruff lint/format de ambos scripts PASS. Tests unitarios no se presentan como inferencia real.
+- /tmp/docvernia-09.4-evidence-check.py/log bloquea conexiones/DNS antes de imports: PASS al
+  regenerar87chunks/DTO strict/procedencia metadata completa, checkpoint == respuesta pública,
+  JSON público == campos originales, todos los archivos de copia nueva byteidénticos Gitbase,
+  locks/modelos/ACTIVE/única generación/reinicio/MCP/primerfailed sinask. Usa Settings de raíz
+  nueva sin.env del desarrollador, no abre el store original. Logs privados originales intactos.
+- /tmp/docvernia-09.4-guard.py --closed/log PASS: **118tracked protegidos byteidénticos**,33enlaces
+  locales/anclas,16bloquesbash parseados,2AST, siete rutas permitidas, plan SOLO09.4 cambia
+  checkbox, SHA overlay coincide con corrida/evidencia y respuestas/reinicio/MCP/ACTIVE/modelos
+  completos. diff-check y Ruffformat/lint PASS. Sin escribir ni versionar harness global.
+- `uv run --locked --offline --project backend python evals/verify_final.py` PASS10filas/SHA
+  ccc9b1411092cf73572ef40859ce1ad521f98d6476128158eb2b5ca57c1c024e/métricas08.4 originales,
+  human_reviewNOT_VERIFIED límite del comprobador, no revoca declaración humana histórica.
+  Sin nueva inferencia/reservadas/tuning/relabel; falsedades/abstención2de3 permanecen.
+- TresSHA previos de ACTIVE/dosmanifests del índice original verificados iguales desde raíz.
+  Primer comando en cwd padre falló por rutas relativas, no pérdida; corregido cwd y PASS.
+  Esto NO es auditoría byteabsoluta de todos los ficheros operativos Chroma. No reindex original.
+- Settings/perfiles user confiables inspeccionados sin conflicto, runtime nativo/userScope/fresh/
+  readonly/máximo2simultáneos aquí, sin overrides/modelos/proveedores sustituidos. Architecte90a9214
+  asesoría aplicada; critic499123a2/35670035 findings corregidos, d59eea93 PASS focal;
+  criticb606bdd1-e6fe-499d-89e3-d9025f0fa8fa **PASS final estático** y
+  verifiera3c716fb-6770-4a36-9fd6-c922f23bd55e **PASS aceptación acotada09.4**, informes completos
+  leídos. Ninguno ejecutó shell/tests/inferencia propios ni certifica SO/host/GPU/calidad general.
+  Todos los runs contabilizados, sin fallo proveedor/auth; principal conserva administración/commit.
+
+### Cierre y límites
+
+Criterio09.4 completo con prerrequisitos explícitos, documentación reproducible y evidencia real
+sin rutas personales/archivos privados necesarios. Sin cambios de core/frontend/deps/locks/config
+modelos/drivers/Ollama/globales/corpus/frozen08.4 ni reconstrucción del índice principal. Solo
+índice NUEVO de verificación; ambos temporales/logs conservados. No auditoría jurídica/transitiva,
+UI/GPU/host interactivo/CI remota ni corrección de fallos semánticos históricos; no v1 cerrada.
+Sin bloqueos de este criterio. Plan únicamente09.4 marcada; siguiente **09.5**, no iniciada y
+requiere autorización. Siete rutas propias guardadas para commit local explícito; no push.
