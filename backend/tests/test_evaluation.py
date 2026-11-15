@@ -151,6 +151,25 @@ def test_real_executor_retains_candidates_on_generation_timeout(indexed, llm_htt
     assert result["elapsed_ms"] >= 0
 
 
+@pytest.mark.parametrize("top_k", [1, 2, 4, 20])
+def test_executor_and_metadata_use_same_configured_top_k(top_k, indexed, llm_http, monkeypatch):
+    settings = indexed[0].model_copy(update={"retrieval_top_k": top_k})
+    original = answer.SearchService._search_locked
+    observed = []
+
+    def search(self, query, limit):
+        observed.append((query, limit))
+        return original(self, query, limit)
+
+    monkeypatch.setattr(answer.SearchService, "_search_locked", search)
+    result = evaluation.real_executor(settings)("query without gold")
+    assert observed == [("query without gold", top_k)]
+    assert result["error"] is None
+    assert 1 <= len(result["observation"]["hits"]) <= top_k
+    assert evaluation.metadata(settings)["params"]["top_k"] == top_k
+    assert_unlocked(settings)
+
+
 def test_report_exclusive_atomic_mode_and_recomputable_checkpoints(tmp_path):
     settings = Settings(root_dir=ROOT)
     path = tmp_path / "report.json"

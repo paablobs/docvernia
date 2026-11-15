@@ -427,7 +427,7 @@ def real_executor(settings):
 
         started = time.monotonic()
         try:
-            prediction = asdict(service._ask(question, 4, observer=collect))
+            prediction = asdict(service._ask(question, settings.retrieval_top_k, observer=collect))
             error = None
         except AnswerError as failure:
             prediction, error = None, failure.code
@@ -488,7 +488,7 @@ def metadata(settings) -> dict:
         },
         "seed": None,  # No seed is set by the production factory; never invent one.
         "params": {
-            "top_k": 4,
+            "top_k": settings.retrieval_top_k,
             "corpus_root": str(settings.docs_dir),
             "index_root": str(settings.index_dir),
             "context": settings.llm_context_size,

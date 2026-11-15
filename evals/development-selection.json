@@ -1,0 +1,1212 @@
+{
+  "k4": {
+    "private_report_sha256": "87f1e49aaaf8b89e81ec255f2429f60aea46cdab0fa5dcfc6976e7e35a8e5047",
+    "top_k": 4,
+    "created_at": "2026-11-15T01:32:49.591601+00:00",
+    "updated_at": "2026-11-15T01:38:36.442729+00:00",
+    "prompt_sha256": "8235bbcf8054aa56e7b4cbe904b3485a9c76b8c4a5f9edd083322d45705b6b92",
+    "source_sha256": {
+      "evaluation.py": "14206f7deee71a0d3ea7e2c1b0805c3f6956a1645fa4ea0f547c6371dacc3c0b",
+      "evaluation_fixtures.py": "186bddd76ec3b8137334b96937e234bb967a48d2c5975116e247ee453c081c4b",
+      "answer.py": "65407bc095ff0140575b5a345177119d68705b29caa0bcd7309f67fe1d4d7755",
+      "context.py": "3141e239dca708a1044cdecc59d04691d8c8b2234708b572168e2278f049d2b7",
+      "search.py": "a04a54c2c0fca5a3d4fed701b0146669dd019597c30e3cd5ddcaa16dec222685",
+      "local_models.py": "1a3c96050b0d7184d42fec87884e0049f00a0f8bf1d027cbb44ee3c06ea574b5",
+      "config.py": "1a02fdb713b804fe1293120f76958e04afc36c1301a5136d6687a441c0b12753"
+    },
+    "versions": {
+      "docvernia": "0.1.0",
+      "llama-index-core": "0.14.25",
+      "llama-index-llms-ollama": "0.11.0",
+      "llama-index-embeddings-ollama": "0.10.0",
+      "chromadb": "1.5.9",
+      "ollama": "0.6.3",
+      "pydantic": "2.14.2",
+      "httpx": "0.28.1"
+    },
+    "summary": {
+      "scope": "attempted_cases_only; incomplete reports are not comparable",
+      "attempted": 10,
+      "errors": 0,
+      "answerable": 7,
+      "unsupported": 3,
+      "retrieval_observed_answerable": 7,
+      "hits": 7,
+      "hit_at_4_failure_penalized": 1.0,
+      "reciprocal_rank_sum": 7.0,
+      "mrr_at_4_failure_penalized": 1.0,
+      "valid_citations": 6,
+      "returned_citations": 6,
+      "citation_validity": 1.0,
+      "answered_with_valid_citations": 6,
+      "answered_cases": 6,
+      "correct_abstentions": 3,
+      "abstention_accuracy": 1.0,
+      "false_abstentions": 1,
+      "expected_status_accuracy": 0.9,
+      "latency_all": {
+        "n": 10,
+        "mean_ms": 36096.001299999996,
+        "p50_ms": 36232.735,
+        "p95_ms": 40157.113
+      },
+      "latency_success": {
+        "n": 10,
+        "mean_ms": 36096.001299999996,
+        "p50_ms": 36232.735,
+        "p95_ms": 40157.113
+      },
+      "latency_error": {
+        "n": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "cases": [
+      {
+        "id": "dev-01",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3878,
+        "elapsed_ms": 37248.756,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "complete_correct",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-02",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3928,
+        "elapsed_ms": 40157.113,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "complete_correct",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-03",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 4030,
+        "elapsed_ms": 39231.248,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "contradicts_corpus",
+        "explicit_false_claims_in_valid_output": 2
+      },
+      {
+        "id": "dev-04",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3877,
+        "elapsed_ms": 32853.547,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "reference_omissions_no_false_assertion",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-05",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3998,
+        "elapsed_ms": 34528.288,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "contradicts_corpus",
+        "explicit_false_claims_in_valid_output": 2
+      },
+      {
+        "id": "dev-06",
+        "expected_status": "answered",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3968,
+        "elapsed_ms": 36328.222,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": null,
+          "false_abstention": true,
+          "expected_status_correct": false
+        },
+        "principal_manual_verdict": "false_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-07",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3944,
+        "elapsed_ms": 38951.768,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "contradicts_corpus",
+        "explicit_false_claims_in_valid_output": 2
+      },
+      {
+        "id": "dev-08",
+        "expected_status": "insufficient_evidence",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3839,
+        "elapsed_ms": 36137.248,
+        "metrics": {
+          "document_rank": null,
+          "hit_at_4": null,
+          "reciprocal_rank_at_4": null,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": true,
+          "false_abstention": null,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "correct_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-09",
+        "expected_status": "insufficient_evidence",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3907,
+        "elapsed_ms": 32820.652,
+        "metrics": {
+          "document_rank": null,
+          "hit_at_4": null,
+          "reciprocal_rank_at_4": null,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": true,
+          "false_abstention": null,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "correct_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-10",
+        "expected_status": "insufficient_evidence",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3799,
+        "elapsed_ms": 32703.171,
+        "metrics": {
+          "document_rank": null,
+          "hit_at_4": null,
+          "reciprocal_rank_at_4": null,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": true,
+          "false_abstention": null,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "correct_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      }
+    ],
+    "manual_review_scope": "Principal review against frozen reference rubric, not independent human review or entailment certification."
+  },
+  "k2": {
+    "private_report_sha256": "eef2479b6a751008c9865b97301a22dc80bc3503793693fa90e92959eae99e75",
+    "top_k": 2,
+    "created_at": "2026-11-15T01:38:36.988612+00:00",
+    "updated_at": "2026-11-15T01:43:58.173619+00:00",
+    "prompt_sha256": "8235bbcf8054aa56e7b4cbe904b3485a9c76b8c4a5f9edd083322d45705b6b92",
+    "source_sha256": {
+      "evaluation.py": "14206f7deee71a0d3ea7e2c1b0805c3f6956a1645fa4ea0f547c6371dacc3c0b",
+      "evaluation_fixtures.py": "186bddd76ec3b8137334b96937e234bb967a48d2c5975116e247ee453c081c4b",
+      "answer.py": "65407bc095ff0140575b5a345177119d68705b29caa0bcd7309f67fe1d4d7755",
+      "context.py": "3141e239dca708a1044cdecc59d04691d8c8b2234708b572168e2278f049d2b7",
+      "search.py": "a04a54c2c0fca5a3d4fed701b0146669dd019597c30e3cd5ddcaa16dec222685",
+      "local_models.py": "1a3c96050b0d7184d42fec87884e0049f00a0f8bf1d027cbb44ee3c06ea574b5",
+      "config.py": "1a02fdb713b804fe1293120f76958e04afc36c1301a5136d6687a441c0b12753"
+    },
+    "versions": {
+      "docvernia": "0.1.0",
+      "llama-index-core": "0.14.25",
+      "llama-index-llms-ollama": "0.11.0",
+      "llama-index-embeddings-ollama": "0.10.0",
+      "chromadb": "1.5.9",
+      "ollama": "0.6.3",
+      "pydantic": "2.14.2",
+      "httpx": "0.28.1"
+    },
+    "summary": {
+      "scope": "attempted_cases_only; incomplete reports are not comparable",
+      "attempted": 10,
+      "errors": 0,
+      "answerable": 7,
+      "unsupported": 3,
+      "retrieval_observed_answerable": 7,
+      "hits": 7,
+      "hit_at_4_failure_penalized": 1.0,
+      "reciprocal_rank_sum": 7.0,
+      "mrr_at_4_failure_penalized": 1.0,
+      "valid_citations": 6,
+      "returned_citations": 6,
+      "citation_validity": 1.0,
+      "answered_with_valid_citations": 6,
+      "answered_cases": 6,
+      "correct_abstentions": 3,
+      "abstention_accuracy": 1.0,
+      "false_abstentions": 1,
+      "expected_status_accuracy": 0.9,
+      "latency_all": {
+        "n": 10,
+        "mean_ms": 33391.582,
+        "p50_ms": 33685.4405,
+        "p95_ms": 37713.688
+      },
+      "latency_success": {
+        "n": 10,
+        "mean_ms": 33391.582,
+        "p50_ms": 33685.4405,
+        "p95_ms": 37713.688
+      },
+      "latency_error": {
+        "n": 0,
+        "mean_ms": null,
+        "p50_ms": null,
+        "p95_ms": null
+      }
+    },
+    "cases": [
+      {
+        "id": "dev-01",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 3878,
+        "elapsed_ms": 32585.418,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "complete_correct",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-02",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 3928,
+        "elapsed_ms": 34471.693,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "complete_correct",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-03",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 4030,
+        "elapsed_ms": 37713.688,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "contradicts_corpus",
+        "explicit_false_claims_in_valid_output": 2
+      },
+      {
+        "id": "dev-04",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 3877,
+        "elapsed_ms": 32923.259,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "reference_omissions_no_false_assertion",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-05",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 3998,
+        "elapsed_ms": 37063.296,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "contradicts_corpus",
+        "explicit_false_claims_in_valid_output": 2
+      },
+      {
+        "id": "dev-06",
+        "expected_status": "answered",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 3968,
+        "elapsed_ms": 34447.622,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": null,
+          "false_abstention": true,
+          "expected_status_correct": false
+        },
+        "principal_manual_verdict": "false_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-07",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 3944,
+        "elapsed_ms": 34726.311,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "contradicts_corpus",
+        "explicit_false_claims_in_valid_output": 2
+      },
+      {
+        "id": "dev-08",
+        "expected_status": "insufficient_evidence",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 3839,
+        "elapsed_ms": 30530.18,
+        "metrics": {
+          "document_rank": null,
+          "hit_at_4": null,
+          "reciprocal_rank_at_4": null,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": true,
+          "false_abstention": null,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "correct_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-09",
+        "expected_status": "insufficient_evidence",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 3907,
+        "elapsed_ms": 29077.381,
+        "metrics": {
+          "document_rank": null,
+          "hit_at_4": null,
+          "reciprocal_rank_at_4": null,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": true,
+          "false_abstention": null,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "correct_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-10",
+        "expected_status": "insufficient_evidence",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 2,
+        "admitted_count": 2,
+        "budget_total": 3799,
+        "elapsed_ms": 30376.972,
+        "metrics": {
+          "document_rank": null,
+          "hit_at_4": null,
+          "reciprocal_rank_at_4": null,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": true,
+          "false_abstention": null,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "correct_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      }
+    ],
+    "same_admitted_ids_as_baseline": true,
+    "same_answer_texts_as_baseline": 10,
+    "manual_review_scope": "Principal review against frozen reference rubric, not independent human review or entailment certification."
+  },
+  "k4-premises": {
+    "private_report_sha256": "0a3232a0d665859072e2fc1a31026ff9188945034af01487f4de0908063f582d",
+    "top_k": 4,
+    "created_at": "2026-11-15T01:45:59.524550+00:00",
+    "updated_at": "2026-11-15T01:51:20.633412+00:00",
+    "prompt_sha256": "bc3d095227e910409633c4bd4d5e1c86c0cac6156d5bacde83f2653d92b0453b",
+    "source_sha256": {
+      "evaluation.py": "14206f7deee71a0d3ea7e2c1b0805c3f6956a1645fa4ea0f547c6371dacc3c0b",
+      "evaluation_fixtures.py": "186bddd76ec3b8137334b96937e234bb967a48d2c5975116e247ee453c081c4b",
+      "answer.py": "96e8b1aa6db9df24d3c275c4a5c5dc0f3ee8e9b59987eb2b737934b19b16c4f6",
+      "context.py": "3141e239dca708a1044cdecc59d04691d8c8b2234708b572168e2278f049d2b7",
+      "search.py": "a04a54c2c0fca5a3d4fed701b0146669dd019597c30e3cd5ddcaa16dec222685",
+      "local_models.py": "1a3c96050b0d7184d42fec87884e0049f00a0f8bf1d027cbb44ee3c06ea574b5",
+      "config.py": "1a02fdb713b804fe1293120f76958e04afc36c1301a5136d6687a441c0b12753"
+    },
+    "versions": {
+      "docvernia": "0.1.0",
+      "llama-index-core": "0.14.25",
+      "llama-index-llms-ollama": "0.11.0",
+      "llama-index-embeddings-ollama": "0.10.0",
+      "chromadb": "1.5.9",
+      "ollama": "0.6.3",
+      "pydantic": "2.14.2",
+      "httpx": "0.28.1"
+    },
+    "summary": {
+      "scope": "attempted_cases_only; incomplete reports are not comparable",
+      "attempted": 10,
+      "errors": 1,
+      "answerable": 7,
+      "unsupported": 3,
+      "retrieval_observed_answerable": 7,
+      "hits": 7,
+      "hit_at_4_failure_penalized": 1.0,
+      "reciprocal_rank_sum": 7.0,
+      "mrr_at_4_failure_penalized": 1.0,
+      "valid_citations": 5,
+      "returned_citations": 5,
+      "citation_validity": 1.0,
+      "answered_with_valid_citations": 5,
+      "answered_cases": 5,
+      "correct_abstentions": 3,
+      "abstention_accuracy": 1.0,
+      "false_abstentions": 1,
+      "expected_status_accuracy": 0.8,
+      "latency_all": {
+        "n": 10,
+        "mean_ms": 33417.4476,
+        "p50_ms": 31222.423,
+        "p95_ms": 49637.407
+      },
+      "latency_success": {
+        "n": 9,
+        "mean_ms": 31615.229888888887,
+        "p50_ms": 30971.21,
+        "p95_ms": 35305.722
+      },
+      "latency_error": {
+        "n": 1,
+        "mean_ms": 49637.407,
+        "p50_ms": 49637.407,
+        "p95_ms": 49637.407
+      }
+    },
+    "cases": [
+      {
+        "id": "dev-01",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3878,
+        "elapsed_ms": 30806.03,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "complete_correct",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-02",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3928,
+        "elapsed_ms": 31473.636,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "complete_correct",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-03",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 4030,
+        "elapsed_ms": 35305.722,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "partial_explanation_still_byte_rationale",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-04",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3877,
+        "elapsed_ms": 33257.174,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "reference_omissions_no_false_assertion",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-05",
+        "expected_status": "answered",
+        "status": null,
+        "error": "LLM_INVALID_RESPONSE",
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3998,
+        "elapsed_ms": 49637.407,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": false
+        },
+        "principal_manual_verdict": "operational_error_not_a_correct_answer",
+        "explicit_false_claims_in_valid_output": null
+      },
+      {
+        "id": "dev-06",
+        "expected_status": "answered",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3968,
+        "elapsed_ms": 30925.017,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": null,
+          "false_abstention": true,
+          "expected_status_correct": false
+        },
+        "principal_manual_verdict": "false_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-07",
+        "expected_status": "answered",
+        "status": "answered",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3944,
+        "elapsed_ms": 33357.433,
+        "metrics": {
+          "document_rank": 1,
+          "hit_at_4": 1,
+          "reciprocal_rank_at_4": 1.0,
+          "retrieval_observed": true,
+          "valid_citations": 1,
+          "returned_citations": 1,
+          "answered_all_citations_valid": true,
+          "correct_abstention": null,
+          "false_abstention": false,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "contradicts_corpus",
+        "explicit_false_claims_in_valid_output": 2
+      },
+      {
+        "id": "dev-08",
+        "expected_status": "insufficient_evidence",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3839,
+        "elapsed_ms": 30971.21,
+        "metrics": {
+          "document_rank": null,
+          "hit_at_4": null,
+          "reciprocal_rank_at_4": null,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": true,
+          "false_abstention": null,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "correct_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-09",
+        "expected_status": "insufficient_evidence",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3907,
+        "elapsed_ms": 27819.782,
+        "metrics": {
+          "document_rank": null,
+          "hit_at_4": null,
+          "reciprocal_rank_at_4": null,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": true,
+          "false_abstention": null,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "correct_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      },
+      {
+        "id": "dev-10",
+        "expected_status": "insufficient_evidence",
+        "status": "insufficient_evidence",
+        "error": null,
+        "candidate_count": 4,
+        "admitted_count": 2,
+        "budget_total": 3799,
+        "elapsed_ms": 30621.065,
+        "metrics": {
+          "document_rank": null,
+          "hit_at_4": null,
+          "reciprocal_rank_at_4": null,
+          "retrieval_observed": true,
+          "valid_citations": 0,
+          "returned_citations": 0,
+          "answered_all_citations_valid": null,
+          "correct_abstention": true,
+          "false_abstention": null,
+          "expected_status_correct": true
+        },
+        "principal_manual_verdict": "correct_abstention",
+        "explicit_false_claims_in_valid_output": 0
+      }
+    ],
+    "same_admitted_ids_as_baseline": true,
+    "same_answer_texts_as_baseline": 4,
+    "manual_review_scope": "Principal review against frozen reference rubric, not independent human review or entailment certification."
+  },
+  "score_gate_diagnostic_not_applied": [
+    {
+      "floor": 0,
+      "tp": 7,
+      "fp": 3,
+      "fn": 0,
+      "tn": 0
+    },
+    {
+      "floor": 0.3,
+      "tp": 7,
+      "fp": 3,
+      "fn": 0,
+      "tn": 0
+    },
+    {
+      "floor": 0.4,
+      "tp": 7,
+      "fp": 3,
+      "fn": 0,
+      "tn": 0
+    },
+    {
+      "floor": 0.5,
+      "tp": 7,
+      "fp": 2,
+      "fn": 0,
+      "tn": 1
+    },
+    {
+      "floor": 0.6,
+      "tp": 5,
+      "fp": 0,
+      "fn": 2,
+      "tn": 3
+    },
+    {
+      "floor": 0.7,
+      "tp": 1,
+      "fp": 0,
+      "fn": 6,
+      "tn": 3
+    },
+    {
+      "floor": 0.8,
+      "tp": 0,
+      "fp": 0,
+      "fn": 7,
+      "tn": 3
+    },
+    {
+      "floor": 0.9,
+      "tp": 0,
+      "fp": 0,
+      "fn": 7,
+      "tn": 3
+    }
+  ],
+  "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+  "dataset_sha256": "709f88c428cf4a83b63c621560cb28074551e8190011c8b9a9eea4a8ac8c1271",
+  "scope": "Only ten development cases; repeated three times, not thirty independent cases; no reserved predictions.",
+  "chunking_oracle_not_retrieval": {
+    "method": "Offline gold-only overlap oracle/first4; not semantic retrieval, not model quality, no evaluation questions processed",
+    "corpus_fingerprint": "0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63",
+    "dataset_sha256": "709f88c428cf4a83b63c621560cb28074551e8190011c8b9a9eea4a8ac8c1271",
+    "results": [
+      {
+        "config": {
+          "target_tokens": 300,
+          "max_tokens": 400,
+          "overlap_tokens": 50
+        },
+        "chunks": 108,
+        "gold_only_oracle_not_retrieval": [
+          {
+            "id": "dev-01",
+            "quotes": 1,
+            "quotes_contained_in_single_chunk": 1,
+            "oracle_admitted": 1,
+            "oracle_full_quotes_after_budget": 1,
+            "estimated_total_tokens": 3249
+          },
+          {
+            "id": "dev-02",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 3712
+          },
+          {
+            "id": "dev-03",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 3808
+          },
+          {
+            "id": "dev-04",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 3844
+          },
+          {
+            "id": "dev-05",
+            "quotes": 3,
+            "quotes_contained_in_single_chunk": 3,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 3,
+            "estimated_total_tokens": 3800
+          },
+          {
+            "id": "dev-06",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 1,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 1,
+            "estimated_total_tokens": 3710
+          },
+          {
+            "id": "dev-07",
+            "quotes": 3,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 3695
+          }
+        ]
+      },
+      {
+        "config": {
+          "target_tokens": 350,
+          "max_tokens": 400,
+          "overlap_tokens": 50
+        },
+        "chunks": 87,
+        "gold_only_oracle_not_retrieval": [
+          {
+            "id": "dev-01",
+            "quotes": 1,
+            "quotes_contained_in_single_chunk": 1,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 1,
+            "estimated_total_tokens": 4021
+          },
+          {
+            "id": "dev-02",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 1,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 3315
+          },
+          {
+            "id": "dev-03",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 4045
+          },
+          {
+            "id": "dev-04",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 1,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 3289
+          },
+          {
+            "id": "dev-05",
+            "quotes": 3,
+            "quotes_contained_in_single_chunk": 3,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 3,
+            "estimated_total_tokens": 3960
+          },
+          {
+            "id": "dev-06",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 1,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 1,
+            "estimated_total_tokens": 3843
+          },
+          {
+            "id": "dev-07",
+            "quotes": 3,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 3771
+          }
+        ]
+      },
+      {
+        "config": {
+          "target_tokens": 400,
+          "max_tokens": 400,
+          "overlap_tokens": 50
+        },
+        "chunks": 75,
+        "gold_only_oracle_not_retrieval": [
+          {
+            "id": "dev-01",
+            "quotes": 1,
+            "quotes_contained_in_single_chunk": 1,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 1,
+            "estimated_total_tokens": 4021
+          },
+          {
+            "id": "dev-02",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 1,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 3315
+          },
+          {
+            "id": "dev-03",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 1,
+            "oracle_full_quotes_after_budget": 1,
+            "estimated_total_tokens": 3454
+          },
+          {
+            "id": "dev-04",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 1,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 4037
+          },
+          {
+            "id": "dev-05",
+            "quotes": 3,
+            "quotes_contained_in_single_chunk": 3,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 3,
+            "estimated_total_tokens": 4090
+          },
+          {
+            "id": "dev-06",
+            "quotes": 2,
+            "quotes_contained_in_single_chunk": 2,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 2,
+            "estimated_total_tokens": 4076
+          },
+          {
+            "id": "dev-07",
+            "quotes": 3,
+            "quotes_contained_in_single_chunk": 3,
+            "oracle_admitted": 2,
+            "oracle_full_quotes_after_budget": 3,
+            "estimated_total_tokens": 3982
+          }
+        ]
+      }
+    ]
+  },
+  "selection": {
+    "retrieval_top_k": 4,
+    "chunking": {
+      "target": 350,
+      "max": 400,
+      "overlap": 50,
+      "estimator": "utf8-bytes-v1"
+    },
+    "sufficiency": "original_policy_retained",
+    "numerical_score_gate": null,
+    "reindex": false,
+    "trial_rejected": "dev-05 LLM_INVALID_RESPONSE is operational regression; dev-07 contradictions remain. Fewer wrong claims due missing/error output is not correctness improvement.",
+    "reserved_predictions_executed": false
+  },
+  "rejected_candidate_instruction": "\nVerify premises; support EVERY requested fact or insufficient_evidence. Mentions/questions/directives aren't facts. Explicit absence may answer 'specified?'. No inferred values.",
+  "rejected_candidate_answer_source_sha256": "96e8b1aa6db9df24d3c275c4a5c5dc0f3ee8e9b59987eb2b737934b19b16c4f6"
+}

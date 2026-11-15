@@ -3,6 +3,11 @@
 El [runner08.2](runner.md) añade comandos de fixtures sin GPU y ejecución real
 opt-in, métricas/denominadores y reportes privados. La autoría y las verificaciones
 08.1 descritas aquí siguen siendo históricas, no predicciones ni tuning.
+La [selección08.3](tuning.md) registra exclusivamente desarrollo, comparaciones y
+fallos reales; el [agregado](development-selection.json) no publica los reportes
+privados completos. Se conservan k4/chunking350-400-50/política original tras
+rechazar la variante de premisas por regresión. Los diez `evaluation` no se han
+consultado para predicciones.
 
 `questions.jsonl` es la versión 1 de **20 preguntas redactadas individualmente**
 contra el corpus ficticio y público `examples/docs/`. No son preguntas ni
@@ -106,7 +111,7 @@ citas no sustituye esa lectura ni demuestra que el modelo las vaya a respetar.
 
 ## Separación y limitaciones
 
-Los diez `development` están disponibles para futuros ajustes de 08.3. Reservar
+Los diez `development` se destinaron a los ajustes de 08.3 (ver resultados arriba). Reservar
 los diez `evaluation` para la evaluación final 08.4: no ejecutar predicciones,
 escoger umbrales, variar prompts, comparar configuraciones ni seleccionar
 resultados sobre ellos durante el ajuste. 08.2 puede validar lógica con fixtures

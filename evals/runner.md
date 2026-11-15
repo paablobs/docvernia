@@ -39,6 +39,24 @@ validación ya definidos en AnswerService se mantienen; no son un nuevo retry.
 El timeout de 120 s por fase es el configurado en Settings, **no una deadline
 global**. Cancelar no prueba que una inferencia ya enviada al servidor termine.
 
+### Top-k de desarrollo (08.3)
+
+El runner ahora respeta `RETRIEVAL_TOP_K` de Settings tanto en la llamada real
+como en `metadata.params.top_k` (default 4, rango 1…20). Antes estaba fijado a 4
+en ambos lugares. Para una comparación deliberada, sin cambiar `.env` ni los
+valores del servicio:
+
+```bash
+RETRIEVAL_TOP_K=2 uv run --project backend --locked --offline \
+  python -m docvernia.evaluation --real --split development
+```
+
+El scoring conserva su nombre/ventana **primeros cuatro chunks** y deduplicación
+documental: con k=2 solo dispone de hasta dos, no recupera otros para rellenar
+ni los llama hit@2. Comparar conteos y presupuesto/cobertura además del agregado.
+Cada proceso/archivo identifica su configuración; no mezclar filas de corridas ni
+reintentar para seleccionar un resultado favorable. Decisiones en `tuning.md`.
+
 El selector `evaluation` existe para 08.4, pero requiere además el flag deliberado
 `--allow-reserved`; sin él se rechaza antes de contactar Ollama. **No ejecutarlo
 ahora** ni usar sus diez casos para ajustar en 08.3. Validar estructura/fuentes
