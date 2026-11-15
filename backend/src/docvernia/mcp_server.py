@@ -61,8 +61,7 @@ def _failure(code: str) -> CallToolResult:
         {
             "code": code,
             "message": (
-                "Revisa el código: argumentos, corpus/índice y Ollama local. "
-                "Sin reparación automática."
+                "Check the code: arguments, corpus/index and local Ollama. No automatic repair."
             ),
             "details": {},
         },
@@ -82,17 +81,17 @@ def create_server(settings: Settings | None = None) -> Server:
         "search_docs": (
             ConfiguredSearch,
             SearchResponse,
-            "Buscar fragmentos originales, sin responder.",
+            "Search original fragments, without answering.",
         ),
         "list_documents": (
             NoArguments,
             DocumentListResponse,
-            "Listar documentos del corpus activo.",
+            "List documents of the active corpus.",
         ),
         "get_document": (
             DocumentArguments,
             DocumentResponse,
-            "Leer texto original por ID conocido.",
+            "Read original text by a known ID.",
         ),
     }
 

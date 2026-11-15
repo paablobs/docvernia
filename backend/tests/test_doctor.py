@@ -142,7 +142,7 @@ def test_missing_or_wrong_tag_is_actionable(
         check_ollama(settings)
     assert error.value.code == "MODEL_MISSING"
     assert all(name in str(error.value) for name in missing)
-    assert "ollama list" in str(error.value) and "no descarga" in str(error.value)
+    assert "ollama list" in str(error.value) and "does not download" in str(error.value)
     assert len(requests) == 2 and clients[0].is_closed
 
 
@@ -312,7 +312,7 @@ def test_cli_success_with_real_checker_and_escaped_version(
     captured = capsys.readouterr()
     assert not captured.err
     assert "qwen3:4b" in captured.out and "embeddinggemma:latest" in captured.out
-    assert "solo metadatos" in captured.out and "No verifica" in captured.out
+    assert "metadata only" in captured.out and "Does not verify" in captured.out
     assert "dev\\n\\u001b[31m" in captured.out
     assert "\x1b" not in captured.out
 
@@ -322,12 +322,12 @@ def test_cli_diagnostic_error_to_stderr(settings: Settings, monkeypatch, capsys,
     monkeypatch.setattr("docvernia.config.load_settings", lambda: settings)
 
     def failed(_):
-        raise DoctorError(code, "Acción segura.")
+        raise DoctorError(code, "Safe action.")
 
     monkeypatch.setattr("docvernia.doctor.check_ollama", failed)
     assert main(["doctor"]) == 1
     captured = capsys.readouterr()
-    assert not captured.out and captured.err == f"{code}: Acción segura.\n"
+    assert not captured.out and captured.err == f"{code}: Safe action.\n"
 
 
 @pytest.mark.parametrize("exception", [ValueError, PermissionError, UnicodeDecodeError])
@@ -338,7 +338,7 @@ def test_cli_configuration_error_before_http(monkeypatch, capsys, exception) -> 
         raise exception("secret-config /private/path")
 
     def unexpected(_):
-        pytest.fail("No debe contactar Ollama si la configuración es inválida")
+        pytest.fail("Must not contact Ollama if the configuration is invalid")
 
     monkeypatch.setattr("docvernia.config.load_settings", invalid)
     monkeypatch.setattr("docvernia.doctor.check_ollama", unexpected)

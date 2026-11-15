@@ -66,7 +66,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
         assert.equal(call.credentials, 'omit'); assert.equal(call.redirect, 'error')
         assert.equal(call.cache, 'no-store'); assert.equal(call.referrerPolicy, 'no-referrer')
       }
-      assert.match(await evaluate('document.body.innerText'), /compatibilidad vectorial/)
+      assert.match(await evaluate('document.body.innerText'), /Vector compatibility/)
       assert.equal(await evaluate('document.querySelector("form button").disabled'), true)
       await input(' ¿Python? 🦉\n ')
       await submit()
@@ -79,12 +79,12 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
     await t.test('busy/missing/empty/remote/invalid status block safely; manual refresh restores without losing question', async () => {
       await navigate(); await input('Pregunta preservada')
       for (const [modify, expected] of [
-        ['f.status.index.state="busy"; f.status.index.documents=null', 'Índice ocupado'],
-        ['f.status.index.state="missing"; f.status.index.documents=null', 'Índice ausente'],
-        ['f.status.index.documents=0', 'Índice vacío'],
-        ['f.status.models.llm.downloaded="missing"', 'Falta un modelo'],
-        ['f.status.models.llm.locality="remote"', 'Error de estado'],
-        ['f.status.index.documents="SECRET_INVALID"', 'No se pudo consultar la API local'],
+        ['f.status.index.state="busy"; f.status.index.documents=null', 'Index busy'],
+        ['f.status.index.state="missing"; f.status.index.documents=null', 'Index missing'],
+        ['f.status.index.documents=0', 'Index empty'],
+        ['f.status.models.llm.downloaded="missing"', 'Model missing'],
+        ['f.status.models.llm.locality="remote"', 'Status error'],
+        ['f.status.index.documents="SECRET_INVALID"', 'Could not query the local API'],
       ]) {
         await evaluate(`{ const f=window.apiMock; f.status=${JSON.stringify(status)}; ${modify}; }`)
         await clickRefresh()
@@ -105,7 +105,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
         const before = await evaluate('window.apiMock.calls.length')
         await evaluate('document.querySelector("textarea").focus()')
         await submit()
-        await until('document.querySelector(".request-error").textContent.includes("reintentarlo") && !document.querySelector("textarea").disabled')
+        await until('document.querySelector(".request-error").textContent.includes("you can retry") && !document.querySelector("textarea").disabled')
         assert.equal(await evaluate('window.apiMock.calls.length'), before + 1)
         assert.equal(await evaluate('document.querySelector("textarea").value'), 'Error recuperable')
         assert.equal(await evaluate('document.body.innerText.includes("SECRET")'), false)
@@ -127,7 +127,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
       await until('document.querySelector("textarea").disabled && document.querySelector("form button").disabled')
       assert.equal(await evaluate('document.activeElement === document.body'), true)
       await evaluate('window.apiMock.pendingAsk.shift()({message:"SECRET"},409)')
-      await until('document.querySelector(".request-error").textContent.includes("reintentarlo") && document.activeElement === document.querySelector("form button")')
+      await until('document.querySelector(".request-error").textContent.includes("you can retry") && document.activeElement === document.querySelector("form button")')
       assert.equal(await evaluate('document.querySelector("textarea").value'), 'Fallo diferido')
       assert.equal(await evaluate('document.body.innerText.includes("SECRET")'), false)
       assert.equal(await evaluate('window.apiMock.calls.filter(c=>c.method==="POST").length'), 1)
@@ -185,7 +185,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
       await navigate(); await input('Mantener respuesta'); await submit()
       await until('Boolean(document.querySelector(".answer-panel"))')
       await evaluate('window.apiMock.offline=true'); await clickRefresh()
-      await until('document.body.innerText.includes("No se pudo consultar la API local")')
+      await until('document.body.innerText.includes("Could not query the local API")')
       assert.equal(await evaluate('document.querySelector("textarea").value'), 'Mantener respuesta')
       assert.equal(await evaluate('Boolean(document.querySelector(".answer-panel"))'), true)
       await evaluate('window.apiMock.offline=false'); await clickRefresh()

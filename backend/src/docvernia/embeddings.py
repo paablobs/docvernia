@@ -1,4 +1,4 @@
-"""Embeddings explícitos, sin almacenamiento, probes ni dimensión prefijada."""
+"""Explicit embeddings, without storage, probes or a preset dimension."""
 
 import math
 from collections.abc import Iterator, Sequence
@@ -12,7 +12,7 @@ from ollama import ResponseError
 
 
 class EmbeddingError(Exception):
-    """Código y mensaje controlados: nunca incluir texto, vectores o error remoto."""
+    """Controlled code and message: never include text, vectors or remote errors."""
 
     def __init__(self, code: str, message: str) -> None:
         self.code = code
@@ -29,36 +29,36 @@ class EmbeddingBatch:
 def _validated_vectors(
     value: object, count: int, expected_dimension: int | None = None
 ) -> tuple[tuple[float, ...], ...]:
-    """Validar también JSON crudo antes de que el SDK convierta bool/str a float."""
+    """Also validate raw JSON before the SDK converts bool/str to float."""
     if not isinstance(value, (list, tuple)) or len(value) != count:
-        raise EmbeddingError("EMBED_INVALID_RESPONSE", "Cantidad de vectores inesperada.")
+        raise EmbeddingError("EMBED_INVALID_RESPONSE", "Unexpected number of vectors.")
     result: list[tuple[float, ...]] = []
     dimension = expected_dimension
     for vector in value:
         if not isinstance(vector, (list, tuple)) or not vector:
-            raise EmbeddingError("EMBED_INVALID_RESPONSE", "Vector ausente o inválido.")
+            raise EmbeddingError("EMBED_INVALID_RESPONSE", "Missing or invalid vector.")
         numbers: list[float] = []
         for number in vector:
             if isinstance(number, bool) or not isinstance(number, (int, float)):
-                raise EmbeddingError("EMBED_INVALID_RESPONSE", "Vector no numérico.")
+                raise EmbeddingError("EMBED_INVALID_RESPONSE", "Non-numeric vector.")
             try:
                 converted = float(number)
             except OverflowError:
-                raise EmbeddingError("EMBED_INVALID_RESPONSE", "Vector no finito.") from None
+                raise EmbeddingError("EMBED_INVALID_RESPONSE", "Non-finite vector.") from None
             if not math.isfinite(converted):
-                raise EmbeddingError("EMBED_INVALID_RESPONSE", "Vector no finito.")
+                raise EmbeddingError("EMBED_INVALID_RESPONSE", "Non-finite vector.")
             numbers.append(converted)
         if not any(numbers):
-            raise EmbeddingError("EMBED_INVALID_RESPONSE", "Vector nulo.")
+            raise EmbeddingError("EMBED_INVALID_RESPONSE", "Null vector.")
         if dimension is not None and len(numbers) != dimension:
-            raise EmbeddingError("EMBED_DIMENSION_MISMATCH", "Dimensión de embedding incompatible.")
+            raise EmbeddingError("EMBED_DIMENSION_MISMATCH", "Incompatible embedding dimension.")
         dimension = len(numbers)
         result.append(tuple(numbers))
     return tuple(result)
 
 
 class EmbeddingModel(Protocol):
-    """El servicio recibe y posee un adaptador explícito, no un proveedor global."""
+    """The service receives and owns an explicit adapter, not a global provider."""
 
     model_name: str
 
@@ -72,18 +72,18 @@ class EmbeddingModel(Protocol):
 
 
 class EmbeddingService:
-    """Servicio síncrono, secuencial y sin reintentos; usar como context manager.
+    """Synchronous, sequential service without retries; use as a context manager.
 
-    La dimensión observada se publica solo al terminar una operación completa.
-    expected_dimension valida compatibilidad; no reduce ni configura la salida.
-    La instancia posee el cliente sync; no usar/reconfigurar el modelo por fuera.
+    The observed dimension is published only when a whole operation finishes.
+    expected_dimension validates compatibility; it neither reduces nor configures the output.
+    The instance owns the sync client; do not use/reconfigure the model from outside.
     """
 
     def __init__(self, model: EmbeddingModel, *, expected_dimension: int | None = None) -> None:
         if expected_dimension is not None and (
             type(expected_dimension) is not int or expected_dimension <= 0
         ):
-            raise ValueError("expected_dimension debe ser un entero positivo o None")
+            raise ValueError("expected_dimension must be a positive integer or None")
         self._model = model
         self._expected_dimension = expected_dimension
         self._dimension: int | None = None
@@ -97,10 +97,10 @@ class EmbeddingService:
     @contextmanager
     def _operation(self) -> Iterator[None]:
         if not self._lock.acquire(blocking=False):
-            raise EmbeddingError("EMBED_BUSY", "No usar la instancia concurrentemente.")
+            raise EmbeddingError("EMBED_BUSY", "Do not use the instance concurrently.")
         try:
             if self._closed:
-                raise EmbeddingError("EMBED_CLOSED", "El servicio está cerrado.")
+                raise EmbeddingError("EMBED_CLOSED", "The service is closed.")
             yield
         finally:
             self._lock.release()
@@ -114,7 +114,7 @@ class EmbeddingService:
 
     def close(self) -> None:
         if not self._lock.acquire(blocking=False):
-            raise EmbeddingError("EMBED_BUSY", "No cerrar durante otra operación.")
+            raise EmbeddingError("EMBED_BUSY", "Do not close during another operation.")
         try:
             if not self._closed:
                 self._closed = True
@@ -131,17 +131,15 @@ class EmbeddingService:
     def _embed(self, texts: Sequence[str], *, query: bool) -> EmbeddingBatch:
         with self._operation():
             if isinstance(texts, (str, bytes)) or not isinstance(texts, Sequence) or not texts:
-                raise EmbeddingError("EMBED_INPUT_INVALID", "Se requiere una secuencia no vacía.")
+                raise EmbeddingError("EMBED_INPUT_INVALID", "A non-empty sequence is required.")
             inputs = tuple(texts)
             for text in inputs:
                 if not isinstance(text, str) or not text.strip() or "\x00" in text:
-                    raise EmbeddingError(
-                        "EMBED_INPUT_INVALID", "Se requiere texto no vacío válido."
-                    )
+                    raise EmbeddingError("EMBED_INPUT_INVALID", "Valid non-empty text is required.")
                 try:
                     text.encode("utf-8", errors="strict")
                 except UnicodeEncodeError:
-                    raise EmbeddingError("EMBED_INPUT_INVALID", "Texto UTF-8 inválido.") from None
+                    raise EmbeddingError("EMBED_INPUT_INVALID", "Invalid UTF-8 text.") from None
             vectors: list[tuple[float, ...]] = []
             dimension = self._dimension or self._expected_dimension
             for text in inputs:
@@ -153,21 +151,21 @@ class EmbeddingService:
                     )
                     checked = _validated_vectors(raw, 1, dimension)
                 except httpx.TimeoutException:
-                    raise EmbeddingError("EMBED_TIMEOUT", "Revisar Ollama y el timeout.") from None
+                    raise EmbeddingError("EMBED_TIMEOUT", "Check Ollama and the timeout.") from None
                 except (httpx.RequestError, ConnectionError):
-                    raise EmbeddingError("EMBED_UNAVAILABLE", "Ollama no está accesible.") from None
+                    raise EmbeddingError("EMBED_UNAVAILABLE", "Ollama is not reachable.") from None
                 except ResponseError as error:
                     code = "EMBED_MODEL_MISSING" if error.status_code == 404 else "EMBED_HTTP_ERROR"
                     raise EmbeddingError(
-                        code, "Revisar modelo, servicio y límites de entrada."
+                        code, "Check the model, service and input limits."
                     ) from None
                 except (ValueError, TypeError, KeyError, IndexError, OverflowError, AttributeError):
-                    # SDK fijado: ResponseError intenta .get() sobre JSON de error
-                    # incluso si es lista/null/escalar. No dejar escapar ese parseo.
-                    raise EmbeddingError("EMBED_INVALID_RESPONSE", "Respuesta no válida.") from None
+                    # Pinned SDK: ResponseError tries .get() on the error JSON
+                    # even if it is a list/null/scalar. Do not let that parsing escape.
+                    raise EmbeddingError("EMBED_INVALID_RESPONSE", "Invalid response.") from None
                 dimension = len(checked[0])
                 vectors.extend(checked)
-            # inputs no vacío y todos los vectores verificados antes de publicar estado.
+            # inputs non-empty and all vectors verified before publishing state.
             assert dimension is not None
             self._dimension = dimension
             return EmbeddingBatch(self._model.model_name, dimension, tuple(vectors))

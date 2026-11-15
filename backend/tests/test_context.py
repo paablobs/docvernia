@@ -1,4 +1,4 @@
-"""Constructor offline: oráculo sobre mensajes finales, nunca inferencia/tokenizer."""
+"""Offline builder: oracle over final messages, never inference/tokenizer."""
 
 import hashlib
 import json
@@ -317,7 +317,7 @@ def test_twenty_hits_deterministic_no_mutations_or_factories(settings, monkeypat
     from docvernia import local_models
 
     def forbidden(*args, **kwargs):
-        pytest.fail("No I/O, modelos ni generación en constructor")
+        pytest.fail("No I/O, models or generation in the builder")
 
     monkeypatch.setattr(local_models, "create_llm", forbidden)
     monkeypatch.setattr(local_models, "create_embed_model", forbidden)
@@ -333,7 +333,7 @@ def test_twenty_hits_deterministic_no_mutations_or_factories(settings, monkeypat
 
 
 def test_independent_budget_oracle_many_shapes(settings):
-    # Variar contexto/salida/escapes: cota y partición completa sin llamadas reales.
+    # Vary context/output/escapes: bound and full partition without real calls.
     for size in (2048, 4096, 8192):
         for output in (128, 512):
             config = Settings(

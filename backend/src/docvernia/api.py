@@ -1,4 +1,4 @@
-"""Adaptadores HTTP locales en threadpool, CORS explícito y errores sin contenidos."""
+"""Local HTTP adapters in a threadpool, explicit CORS and errors without contents."""
 
 from fastapi import FastAPI, Path, Request
 from fastapi.exceptions import RequestValidationError
@@ -40,13 +40,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "operation_spans": False,
             "auto_configure": False,
         },
-        description="Asistente documental local: estado, catálogo, búsqueda y preguntas citadas.",
+        description="Local documentation assistant: status, catalog, search and cited questions.",
         docs_url=None,
         redoc_url=None,
         responses={code: {"model": ErrorResponse} for code in (400, 403, 404, 409, 422, 500, 503)},
     )
     app.state.settings = settings
-    # add_middleware inserta al principio: Origin/Host → CORS → sanitizer → routing.
+    # add_middleware inserts at the front: Origin/Host → CORS → sanitizer → routing.
     app.add_middleware(PrivateExceptionMiddleware)
     app.add_middleware(
         CORSMiddleware,
@@ -61,7 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
-        # No usar error.errors(): input/loc/ctx pueden contener secretos del cuerpo.
+        # Do not use error.errors(): input/loc/ctx can contain secrets from the body.
         return error_response("INVALID_INPUT")
 
     @app.exception_handler(HTTPException)
@@ -131,7 +131,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         from docvernia.answer import AnswerError, AnswerService
 
         try:
-            # El servicio posee SH→AI EX hasta terminar; no adquirir locks en HTTP.
+            # The service holds SH→AI EX until it finishes; do not acquire locks in HTTP.
             return AnswerResponse.model_validate(
                 AnswerService(settings).ask(body.query, body.top_k)
             )

@@ -1,4 +1,4 @@
-"""Catálogo sobre generaciones Chroma reales/sintéticas, sin Ollama ni red."""
+"""Catalog over real/synthetic Chroma generations, without Ollama or network."""
 
 import json
 import os
@@ -85,7 +85,7 @@ def test_list_get_raw_text_title_id_order_and_immutability(indexed):
             document.text = "changed"
     with pytest.raises(FrozenInstanceError):
         summaries[0].path = "/outside.md"
-    # Toda apertura se cierra; no lock residual después de devolver DTOs.
+    # Every open is closed; no residual lock after returning DTOs.
     with index_lock(settings.index_dir, exclusive=True):
         pass
     assert service.list_documents() == summaries
@@ -116,7 +116,7 @@ def test_list_get_raw_text_title_id_order_and_immutability(indexed):
 )
 def test_invalid_ids_rejected_before_any_io(tmp_path, monkeypatch, value):
     def forbidden(*args, **kwargs):
-        pytest.fail("ID inválido no debe abrir filesystem")
+        pytest.fail("An invalid ID must not open the filesystem")
 
     monkeypatch.setattr(catalog, "read_corpus", forbidden)
     monkeypatch.setattr(catalog, "index_lock", forbidden)
@@ -160,7 +160,7 @@ def test_changed_sources_fail_closed_and_request_reindex(indexed, operation, cha
         target.symlink_to(outside)
     else:
         os.link(target, settings.root_dir / "outside.md")
-    with pytest.raises(CatalogError, match="reindexar") as error:
+    with pytest.raises(CatalogError, match="reindex") as error:
         service.list_documents() if operation == "list" else service.get_document(known)
     assert error.value.code in {"INDEX_INCOMPATIBLE", "UNSAFE_PATH"}
     assert "PRIVATE" not in str(error.value) and str(settings.docs_dir) not in str(error.value)
@@ -191,7 +191,7 @@ def test_source_errors_are_safe(indexed, change):
         (settings.docs_dir / "a.md").write_bytes(value)
         if change == "oversize":
             settings = settings.model_copy(update={"max_file_bytes": 50})
-    with pytest.raises(CatalogError, match="reindexar") as error:
+    with pytest.raises(CatalogError, match="reindex") as error:
         DocumentCatalog(settings).list_documents()
     assert error.value.code in {"INVALID_UTF8", "INVALID_CONTENT", "FILE_SIZE_LIMIT", "READ_ERROR"}
     assert str(settings.docs_dir) not in str(error.value)
@@ -258,8 +258,8 @@ def test_coherently_corrupt_persisted_provenance_rejected_not_just_count(indexed
         raw.update(updates)
         raw["_node_content"] = json.dumps(node)
         store._collection.update(ids=[chunk_id], metadatas=[raw])
-        # La lectura estricta antigua permite estos metadatos bien tipados y
-        # coherentes internamente, pero no coteja las coordenadas con la fuente.
+        # The old strict read allows this well-typed and internally consistent
+        # metadata, but does not check the coordinates against the source.
         assert all(
             store.get_nodes([chunk_id])[0].metadata[key] == value for key, value in updates.items()
         )
@@ -297,7 +297,7 @@ def test_model_name_changed_rejects_without_opening_backend(indexed, monkeypatch
     settings = settings.model_copy(update={"embed_model": "another:tag"})
 
     def forbidden(*args, **kwargs):
-        pytest.fail("Compatibilidad debe fallar antes de cliente Chroma")
+        pytest.fail("Compatibility must fail before the Chroma client")
 
     monkeypatch.setattr(IndexStore, "_open_validated", forbidden)
     with pytest.raises(CatalogError) as error:
@@ -427,7 +427,7 @@ def test_failure_closes_store_before_releasing_shared_lock(indexed, monkeypatch)
     def close(self):
         with pytest.raises(StorageError, match="INDEX_BUSY"):
             with index_lock(settings.index_dir, exclusive=True):
-                pytest.fail("El lock SH debe seguir tomado durante close")
+                pytest.fail("The SH lock must still be held during close")
         original(self)
         closed.append(1)
 

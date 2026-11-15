@@ -1,4 +1,4 @@
-"""Cliente de pruebas con el mismo hostname loopback que el arranque soportado."""
+"""Test client with the same loopback hostname as the supported startup."""
 
 from fastapi.testclient import TestClient as StarletteTestClient
 

@@ -9,11 +9,11 @@ export const ANSWER_LIMIT_BYTES = 4 * 1024 * 1024
 
 export const CHECKING: ScreenState = {
   ollama: 'checking', index: 'checking',
-  availability: { ready: false, reason: 'Comprobando metadatos de la API local…' },
+  availability: { ready: false, reason: 'Checking local API metadata…' },
 }
 export const STATUS_FAILED: ScreenState = {
   ollama: 'error', index: 'error',
-  availability: { ready: false, reason: 'No se pudo consultar la API local. Comprueba http://127.0.0.1:8000 y actualiza el estado.' },
+  availability: { ready: false, reason: 'Could not query the local API. Check http://127.0.0.1:8000 and refresh the status.' },
 }
 
 function object(value: unknown): Record<string, unknown> {
@@ -64,7 +64,7 @@ export function projectStatus(value: unknown): ScreenState {
   return {
     ollama: ollamaView, index: indexView,
     availability: ollamaView === 'available' && indexView === 'available' ? { ready: true } :
-      { ready: false, reason: 'No se habilita el envío con estos metadatos. Revisa Ollama y el índice; después actualiza el estado.' },
+      { ready: false, reason: 'Submitting is not enabled with this metadata. Check Ollama and the index, then refresh the status.' },
   }
 }
 

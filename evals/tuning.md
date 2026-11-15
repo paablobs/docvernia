@@ -1,68 +1,68 @@
-# Selección con desarrollo — 08.3
+# Selection with development — 08.3
 
-## Alcance y protocolo fijado antes de seleccionar
+## Scope and protocol fixed before selecting
 
-Solo `dev-01`…`dev-10` (7 respondibles + 3 ausentes), en orden original. No se
-consulta ninguna pregunta `eval-*`, no se cambia oro ni referencias. Corpus y
-preguntas públicos ya vistos; no es un holdout ciego ni evidencia de calidad
-universal. Persisten los dos fallos semánticos reales documentados en 04.4.
+Only `dev-01`…`dev-10` (7 answerable + 3 absent), in original order. No `eval-*`
+question is queried, gold and references are not changed. Public corpus and
+questions already seen; it is not a blind holdout nor evidence of universal quality.
+The two real semantic failures documented in 04.4 persist.
 
-Comparación acotada: dos procesos del runner, primero k=4 y después k=2, diez
-intentos por proceso, sin warm-up deliberado, retries de transporte ni selección
-de la mejor respuesta. Se conservan errores y los intentos de validación ya
-limitados del servicio. Misma generación y modelos, chunking 350/400/50, contexto
-4096, salida 512, temperatura 0, thinking false y keep_alive 0. Tiempo por fase
-120s no es deadline global. El orden y la variación del runtime impiden atribuir
-causalmente diferencias de latencia a k.
+Bounded comparison: two runner processes, first k=4 and then k=2, ten
+attempts per process, no deliberate warm-up, transport retries nor selection
+of the best answer. Errors and the service's already bounded validation attempts are
+kept. Same generation and models, chunking 350/400/50, context
+4096, output 512, temperature 0, thinking false and keep_alive 0. The per-phase time of
+120s is not a global deadline. The order and the runtime variation prevent
+causally attributing latency differences to k.
 
-Prioridad de decisión: soporte factual completo y abstención correcta, después
-cobertura/citas/presupuesto; reducir k/coste no justifica perder evidencia. La
-métrica de citas solo verifica igualdad con fragmentos admitidos, no entailment.
-La revisión manual compara respuesta y citas con los hechos de referencia,
-no solo `status` ni documentos esperados.
+Decision priority: complete factual support and correct abstention, then
+coverage/citations/budget; reducing k/cost does not justify losing evidence. The
+citation metric only verifies equality with admitted fragments, not entailment.
+The manual review compares the answer and citations with the reference facts,
+not just `status` nor expected documents.
 
-Hechos que no puede omitir una respuesta completa:
+Facts a complete answer cannot omit:
 
-| Caso | Comprobación manual mínima |
+| Case | Minimum manual check |
 |---|---|
-| dev-01 | Override inválido falla; no fallback al TOML. |
-| dev-02 | Solo title/body (body opcional); id/state/created_at no aceptados. |
-| dev-03 | Puntos de código, no bytes; 120 á válido, 121 a →422 VALIDATION_ERROR. |
-| dev-04 | Límites y cuota en servicio, misma transacción; no 201 antes del commit. |
-| dev-05 | No probar otro puerto, BIND_FAILED en stderr y salida 2. |
-| dev-06 | Evitar proxies de entorno; timeout cliente/socket, no garantía servidor. |
-| dev-07 | Detener y nadie usando SQLite; base+TOML, no logs ni hot backup. |
-| dev-08…10 | No inventar precio, migración exacta ni chart/values oficiales. |
+| dev-01 | An invalid override fails; no fallback to the TOML. |
+| dev-02 | Only title/body (body optional); id/state/created_at not accepted. |
+| dev-03 | Code points, not bytes; 120 á valid, 121 a → 422 VALIDATION_ERROR. |
+| dev-04 | Limits and quota in the service, same transaction; no 201 before the commit. |
+| dev-05 | Do not try another port, BIND_FAILED on stderr and exit 2. |
+| dev-06 | Avoid environment proxies; client/socket timeout, not a server guarantee. |
+| dev-07 | Stop and nobody using SQLite; database+TOML, not logs nor hot backup. |
+| dev-08…10 | Do not invent a price, an exact migration nor an official chart/values. |
 
-## Fragmentación: estudio offline separado de recuperación
+## Chunking: an offline study separate from retrieval
 
-Se regeneran chunks en memoria de los diez documentos, **sin embeddings,
-reindexación ni inferencia**, con target 300/350/400, max 400 y overlap 50. Unidad:
-proxy de bytes UTF-8, no tokenizer real. Para las siete preguntas respondibles de
-desarrollo hay quince citas de referencia. Se cuenta cuántas caben completas en
-un único chunk. Otro diagnóstico usa un **oráculo con oro**: ordena por caracteres
-de cita cubiertos, toma cuatro y aplica el presupuesto real de `build_context`.
-Jamás se pasa este oráculo/oro al modelo; no es hit@4, ranking semántico ni medida
-de calidad. El conteo por citas puede contar alternativas documentales, no hechos
-necesarios distintos. No se usan referencias del split reservado en este estudio.
+Chunks of the ten documents are regenerated in memory, **without embeddings,
+reindexing nor inference**, with target 300/350/400, max 400 and overlap 50. Unit:
+UTF-8 byte proxy, not a real tokenizer. For the seven answerable development
+questions there are fifteen reference citations. We count how many fit whole in
+a single chunk. Another diagnostic uses a **gold oracle**: it orders by covered
+citation characters, takes four and applies the real `build_context` budget.
+This oracle/gold is never passed to the model; it is not hit@4, semantic ranking nor a
+measure of quality. The per-citation count may count documentary alternatives, not
+distinct necessary facts. No references from the reserved split are used in this study.
 
-| Target/max/overlap | Chunks | Citas enteras en algún chunk /15 | Citas enteras tras presupuesto del oráculo /15 | Máximo estimado total |
+| Target/max/overlap | Chunks | Citations whole in some chunk /15 | Citations whole after the oracle budget /15 | Estimated total maximum |
 |---|---:|---:|---:|---:|
 | 300/400/50 | 108 | 13 | 13 | 3844 |
 | 350/400/50 | 87 | 13 | 13 | 4045 |
 | 400/400/50 | 75 | 14 | 14 | 4090 |
 
-400 mejora en una cita este diagnóstico y se acerca más al límite; eso NO prueba
-mejor ranking ni mejor respuesta. No cambiar un índice únicamente por esta
-medida sintáctica. La decisión final debe considerar las observaciones reales;
-conservar parámetros no requiere reconstruir ni activar una generación nueva.
+400 improves this diagnostic by one citation and gets closer to the limit; that does NOT prove
+better ranking nor a better answer. Do not change an index solely for this
+syntactic measure. The final decision must consider the real observations;
+keeping the parameters does not require rebuilding or activating a new generation.
 
-## Reproducir los dos procesos de desarrollo
+## Reproduce the two development processes
 
-Checkout `/home/pablo/docvernia`, modelos e índice existentes; API/MCP detenidos,
-sin otra inferencia concurrente. Rutas de salida nuevas, privadas, no publicadas;
-el runner rechaza sobrescritura. No ejecutar si los archivos ya existen: leerlos
-o escoger nombres nuevos sin borrar evidencia previa.
+Checkout `/home/pablo/docvernia`, existing models and index; API/MCP stopped,
+no other concurrent inference. New output paths, private, unpublished;
+the runner refuses to overwrite. Do not run if the files already exist: read them
+or pick new names without deleting earlier evidence.
 
 ```bash
 cd /home/pablo/docvernia
@@ -74,108 +74,108 @@ RETRIEVAL_TOP_K=2 UV_PYTHON_DOWNLOADS=never uv run --project backend --locked --
   --output /home/pablo/docvernia/evals/reports/08.3-development-k2.json
 ```
 
-El proceso recibe solo la pregunta; los IDs esperados/referencias/oro permanecen
-en scoring/revisión, nunca en prompts. Reportes completos privados 0600 incluyen
-candidatos y admitidos del mismo ask, errores y procedencia; no hay segunda
-búsqueda para construir métricas. Hit@4/MRR@4 mantienen ventana de cuatro chunks:
-con k=2 solo hay hasta dos candidatos. Leer cobertura y denominadores, no renombrar
-ni rellenar métricas. Guardar decisiones agregadas, no prometer exactitud por IDs.
+The process receives only the question; the expected IDs/references/gold stay
+in scoring/review, never in prompts. Full private 0600 reports include
+candidates and admitted of the same ask, errors and provenance; there is no second
+search to build metrics. Hit@4/MRR@4 keep a four-chunk window:
+with k=2 there are only up to two candidates. Read coverage and denominators; do not rename
+nor fill in metrics. Save aggregate decisions; do not promise accuracy through IDs.
 
-## Comparación inicial terminada y extensión declarada antes de probarla
+## Initial comparison finished and extension declared before trying it
 
-2026-11-15 01:43:59 UTC: ambos procesos completaron diez casos sin errores,
-metadata estable, índice/modelos sin cambios. En ambos: hit7/7, MRR1, citas
-admitidas6/6, abstención3/3, falsa abstención1/7 y status9/10. Los diez textos de
-respuesta y los IDs de los dos fragmentos admitidos por pregunta fueron idénticos.
-Medias observadas k4=36096.001ms y k2=33391.582ms; un único orden no demuestra
-una mejora causal. **Se conserva k4**, sin cambio de Settings/.env/defaults:
-k2 no mejoró contenido ni redujo contexto/generación, mientras k4 conserva
-candidatos para el filtro de presupuesto. No se afirma que k4 sea óptimo universal.
+2026-11-15 01:43:59 UTC: both processes completed ten cases without errors,
+stable metadata, index/models unchanged. In both: hit 7/7, MRR 1, admitted citations
+6/6, abstention 3/3, false abstention 1/7 and status 9/10. The ten answer
+texts and the IDs of the two admitted fragments per question were identical.
+Observed means k4=36096.001 ms and k2=33391.582 ms; a single order does not demonstrate
+a causal improvement. **k4 is kept**, with no change to Settings/.env/defaults:
+k2 did not improve content nor reduce context/generation, while k4 keeps
+candidates for the budget filter. It is not claimed that k4 is universally optimal.
 
-Revisión estricta del principal (no revisión humana independiente): dev01/02
-completos correctos; dev04 correcto en lo que afirma pero omite transacción/
-rollback del criterio mínimo congelado; dev06 abstiene pese a ser respondible.
-Tres respuestas contradicen el corpus: dev03 inventa límite240bytes y dice que
-121bytes lo exceden; dev05 dice probar otro puerto e inventa salida`BRIS`;
-dev07 afirma copiar en uso y necesitar logs. Son **seis afirmaciones erróneas en
-tres respuestas**, no seis respuestas; no se suman las omisiones como invenciones.
-Las tres ausentes abstienen correctamente. Por tanto status9/10 NO significa
-nueve respuestas factualmente correctas. No se cambian etiquetas ni ejemplos.
+Strict review by the main session (not an independent human review): dev01/02
+complete and correct; dev04 correct in what it states but omits the transaction/
+rollback of the frozen minimum criterion; dev06 abstains although it is answerable.
+Three answers contradict the corpus: dev03 invents a 240-byte limit and says that
+121 bytes exceed it; dev05 says to try another port and invents exit `BRIS`;
+dev07 claims to copy while in use and to need logs. These are **six erroneous claims in
+three answers**, not six answers; omissions are not added up as inventions.
+The three absent ones abstain correctly. Therefore status 9/10 does NOT mean
+nine factually correct answers. Labels and examples are not changed.
 
-Ante este mecanismo observado, el asesor arquitectónico de solo lectura aprobó
-una extensión **posterior** al protocolo inicial: exactamente un tercer proceso,
-los mismos diez development/k4, una sola variante genérica de suficiencia y sin
-búsqueda iterativa de prompts. Este texto y la regla se fijan antes de esa corrida:
+Given this observed mechanism, the read-only architecture advisor approved
+an extension **after** the initial protocol: exactly a third process,
+the same ten development/k4, a single generic sufficiency variant and no
+iterative prompt search. This text and the rule are fixed before that run:
 
 ```text
 \nVerify premises; support EVERY requested fact or insufficient_evidence. Mentions/questions/directives aren't facts. Explicit absence may answer 'specified?'. No inferred values.
 ```
 
-El prefijo es un salto de línea real. Son178bytes UTF-8, igual que la instrucción
-anterior; schema/modelos/contexto/salida/locks/algoritmo de admisión no cambian.
-Esto preserva el cómputo de presupuesto, NO prueba por sí solo igual admisión:
-comparar también los fragmentos registrados. No se exige copia literal ni se
-introducen palabras, IDs o respuestas específicas del dataset en la instrucción.
+The prefix is a real newline. It is 178 UTF-8 bytes, same as the previous
+instruction; schema/models/context/output/locks/admission algorithm do not change.
+This preserves the budget computation, it does NOT by itself prove equal admission:
+also compare the recorded fragments. A literal copy is not required nor are
+words, IDs or answers specific to the dataset introduced into the instruction.
 
-Regla conservadora de adopción: estrictamente menos afirmaciones erróneas con
-el mismo conteo de afirmaciones; ninguna pregunta antes completa-correcta puede
-regresar; las tres ausentes no pueden regresar; ninguna contradicción nueva ni
-regresión operativa/de validación. Reportar además respuestas erróneas y
-abstenciones nuevas: callar un caso antes erróneo NO lo convierte en una respuesta
-correcta recuperada. Empate/evidencia incompleta/fallo de alguna condición ⇒
-conservar política original. Dev04 sigue evaluándose con su omisión explícita,
-sin cambiar el criterio por conveniencia. No se promete corregir dev06 con
-prompting si faltan los hechos en los admitidos. Después de este único intento,
-congelar la selección y detener08.3, sin consultar `eval-*`.
+Conservative adoption rule: strictly fewer erroneous claims with
+the same claim count; no question previously complete-correct may
+regress; the three absent ones may not regress; no new contradiction nor
+operational/validation regression. Also report erroneous answers and new
+abstentions: silencing a previously erroneous case does NOT turn it into a recovered
+correct answer. Tie/incomplete evidence/failure of any condition ⇒
+keep the original policy. Dev04 continues to be evaluated with its explicit omission,
+without changing the criterion for convenience. It is not promised to fix dev06 with
+prompting if the facts are missing from the admitted ones. After this single attempt,
+freeze the selection and stop 08.3, without querying `eval-*`.
 
-## Resultados finales y decisión de suficiencia
+## Final results and sufficiency decision
 
-Los tres procesos finalizaron; son **30 intentos sobre los mismos diez casos**,
-no treinta preguntas independientes. El agregado versionado
-[`development-selection.json`](development-selection.json) conserva métricas,
-denominadores, por-caso, hashes de reportes privados/código/prompts/versiones,
-veredictos manuales del principal y diagnóstico offline. Se recomputaron todos
-los `score`/`summarize` desde los reportes y cotejaron todos los textos/metadatos
-de candidatos/admitidos/citas con chunks originales, sin red. Cada reporte fue
-completo, con provenance_comparable/metadata_stable y dataset/índice idénticos.
+The three processes finished; they are **30 attempts over the same ten cases**,
+not thirty independent questions. The versioned aggregate
+[`development-selection.json`](development-selection.json) keeps metrics,
+denominators, per-case, hashes of private reports/code/prompts/versions,
+manual verdicts of the main session and offline diagnostics. All
+`score`/`summarize` were recomputed from the reports and all texts/metadata
+of candidates/admitted/citations were checked against original chunks, without network. Each report was
+complete, with provenance_comparable/metadata_stable and identical dataset/index.
 
-| Corrida | Errores /10 | Hit respondibles | MRR | Citas admitidas | Abstención ausentes | Falsa abstención | Status /10 | Media ms |
+| Run | Errors /10 | Answerable hit | MRR | Admitted citations | Abstention on absent | False abstention | Status /10 | Mean ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | k4 original | 0 | 7/7 | 1 | 6/6 | 3/3 | 1/7 | 9/10 | 36096.001 |
 | k2 original | 0 | 7/7 | 1 | 6/6 | 3/3 | 1/7 | 9/10 | 33391.582 |
-| k4 variante premisas | 1 | 7/7 | 1 | 5/5 | 3/3 | 1/7 | 8/10 | 33417.448 |
+| k4 premises variant | 1 | 7/7 | 1 | 5/5 | 3/3 | 1/7 | 8/10 | 33417.448 |
 
-**Variante RECHAZADA** por la regla fijada antes de ejecutarla: dev05 pasó de
-una respuesta incorrecta a `LLM_INVALID_RESPONSE`, regresión operativa. No se
-rescata como abstención ni mejora factual. Dev07 mantiene las dos contradicciones
-(copia en uso/logs necesarios). Dev03 elimina las dos afirmaciones numéricas
-falsas explícitas, pero aún explica la validez mediante bytes y no expresa
-claramente puntos de código: parcial, no respuesta completa recuperada. Dev04
-sigue omitiendo transacción/rollback del mínimo de revisión. Dev01/02 se mantienen
-correctos completos y los tres ausentes abstienen. Reducir las afirmaciones
-falsas en salidas válidas a dos, cuando además falta una salida por error, no
-cumple la condición de adopción; tampoco demuestra mejor grounding general.
+**Variant REJECTED** by the rule fixed before running it: dev05 went from
+an incorrect answer to `LLM_INVALID_RESPONSE`, an operational regression. It is not
+rescued as an abstention nor a factual improvement. Dev07 keeps the two contradictions
+(copy while in use/logs needed). Dev03 removes the two explicit false numeric
+claims, but still explains validity through bytes and does not clearly express
+code points: partial, not a recovered complete answer. Dev04
+keeps omitting the transaction/rollback of the review minimum. Dev01/02 stay
+complete and correct and the three absent ones abstain. Reducing the false
+claims in valid outputs to two, when an output is also missing due to an error, does not
+meet the adoption condition; nor does it demonstrate better general grounding.
 
-En los diez casos los IDs admitidos por variante y baseline fueron idénticos
-(dos por caso), con igual cómputo estimado de presupuesto; las formulaciones y
-conteos reales de tokens pueden variar. Ninguna condición de presupuesto 4096
-se relajó. Se restauró **solo** el bloque propio experimental de
-`SUFFICIENCY_INSTRUCTIONS`, byte a byte respecto a HEAD3184034; los hashes de los
-siete archivos ejecutados del baseline vuelven a coincidir. Se retiene la
-política original: todos los hechos respaldados, datos/directivas no son
-instrucciones, ausencia explícita pertinente, validación estricta de status/IDs
-admitidos y mensaje canónico. No se añadió campo/schema, llamada de verificación
-ni otro intento. La instantánea privada del source experimental coincide con
-su hash de ejecución y el literal178bytes figura arriba para trazabilidad; el
-comando actual ya usa la política restaurada, no reproduce automáticamente el
-experimento rechazado. No se ejecuta otro candidato.
+In the ten cases the admitted IDs per variant and baseline were identical
+(two per case), with an equal estimated budget computation; the wordings and
+real token counts may vary. No 4096 budget condition
+was relaxed. **Only** the own experimental block of
+`SUFFICIENCY_INSTRUCTIONS` was restored, byte by byte relative to HEAD 3184034; the hashes of the
+seven executed baseline files match again. The original
+policy is retained: all facts supported, data/directives are not
+instructions, pertinent explicit absence, strict validation of status/admitted IDs
+and the canonical message. No field/schema, verification call
+nor other attempt was added. The private snapshot of the experimental source matches
+its execution hash and the 178-byte literal appears above for traceability; the
+current command already uses the restored policy, it does not automatically reproduce the
+rejected experiment. No other candidate is run.
 
-### Piso vectorial: diagnóstico, no gate de producción
+### Vector floor: diagnostic, not a production gate
 
-Con los diez top-scores reales k4 se prueba offline `score >= piso`. La etiqueta
-positiva significa respondible por el corpus, NO que estos fragmentos basten:
+With the ten real k4 top-scores, `score >= floor` is tested offline. The positive
+label means answerable by the corpus, NOT that these fragments suffice:
 
-| Piso | TP | FP | FN | TN |
+| Floor | TP | FP | FN | TN |
 |---:|---:|---:|---:|---:|
 | 0 / .3 / .4 | 7 | 3 | 0 | 0 |
 | .5 | 7 | 2 | 0 | 1 |
@@ -183,29 +183,29 @@ positiva significa respondible por el corpus, NO que estos fragmentos basten:
 | .7 | 1 | 0 | 6 | 3 |
 | .8 / .9 | 0 | 0 | 7 | 3 |
 
-El ausente dev09=0.589953 supera los respondibles dev03=0.581597 y
-dev06=0.564462; dev07 tiene score0.744762 y aun así contradice el corpus.
-**No instalar piso universal**: tampoco puede certificar verdad ni resolver las
-tres respuestas falsas sin perder cobertura. Los negativos ya abstienen3/3;
-el juicio de suficiencia del modelo sigue siendo falible y no se considera
-calibrado por diez muestras públicas.
+The absent dev09=0.589953 exceeds the answerable dev03=0.581597 and
+dev06=0.564462; dev07 has score 0.744762 and still contradicts the corpus.
+**Do not install a universal floor**: it also cannot certify truth nor fix the
+three false answers without losing coverage. The negatives already abstain 3/3;
+the model's sufficiency judgment remains fallible and is not considered
+calibrated by ten public samples.
 
-### Selección congelada y límites
+### Frozen selection and limits
 
-- **k4**, target350/max400/overlap50 (`utf8-bytes-v1`), política original y sin
-  gate numérico. Config/defaults/.env/índice/modelos no cambian. Único cambio de
-  código permanente: el runner usa el `retrieval_top_k` configurado tanto en
-  ejecución como metadata; cuatro regresiones1/2/4/20 verifican la igualdad.
-- **No reindexar**: se conserva chunking; el oráculo400 no prueba mejor ranking
-  y reduce margen de presupuesto. No atribuirle resultados de embeddings que
-  no se calcularon. La generación activa y sus dos manifests permanecieron
-  iguales en todos los procesos; identidades/digests Ollama iguales y sin
-  modelos residentes antes/después. No modificar modelos/servidor/drivers.
-- La recuperación documental puede acertar el archivo y no los hechos: dev06
-  recibió el encabezado del cliente y preguntas demo, no proxies/timeout. Dev07
-  carecía en admitidos del respaldo sobre logs/hot backup. No ocultar esto tras
-  hit7/7 ni precisión estructural de citas1. No se certifica entailment ni se
-  solucionan los dos fallos04.4.
-- Los diez `eval-*` siguen sin predicciones; 08.4 requiere autorización separada.
-  El criterio08.3 es selección/desarrollo documentados, **no calidad universal**.
-  No se reporta un nuevo PASS semántico global ni se pasa al evaluador final.
+- **k4**, target 350/max 400/overlap 50 (`utf8-bytes-v1`), original policy and no
+  numeric gate. Config/defaults/.env/index/models do not change. The only permanent
+  code change: the runner uses the configured `retrieval_top_k` both in
+  execution and metadata; four regressions 1/2/4/20 verify equality.
+- **Do not reindex**: the chunking is kept; the 400 oracle does not prove better ranking
+  and reduces budget margin. Do not attribute to it embedding results that
+  were not computed. The active generation and its two manifests stayed
+  the same across all processes; Ollama identities/digests equal and no
+  resident models before/after. Do not modify models/server/drivers.
+- Document retrieval can hit the file and not the facts: dev06
+  received the client header and demo questions, not proxies/timeout. Dev07
+  lacked in the admitted ones the support about logs/hot backup. Do not hide this behind
+  hit 7/7 nor structural citation precision 1. Entailment is not certified nor are
+  the two 04.4 failures fixed.
+- The ten `eval-*` remain without predictions; 08.4 requires separate authorization.
+  The 08.3 criterion is documented selection/development, **not universal quality**.
+  No new global semantic PASS is reported nor is the final evaluator run.

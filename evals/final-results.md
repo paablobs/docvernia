@@ -1,21 +1,23 @@
-# 08.4 — Evaluación reservada: resultados reales y límites
+# 08.4 — Reserved evaluation: real results and limits
 
-**Estado: 08.4 cerrada tras la confirmación global del usuario recibida el
-2026-11-15 UTC: «Revisado 08.4 todo ok». No se ha iniciado09.1.** El alcance y los
-detalles no aportados se registran en [la hoja de revisión](human-review.md).
-Esta página y la pre-revisión fueron redactadas por el asistente: no son una
-firma humana ni una aprobación de calidad general. Métricas y fallos intactos.
+**Status: 08.4 closed after the user's global confirmation received on
+2026-11-15 UTC: «Revisado 08.4 todo ok» ("08.4 reviewed, all OK"). 09.1 has not been
+started.** The scope and the details not provided are recorded in [the review sheet](human-review.md).
+This page and the pre-review were written by the assistant: they are not a human
+signature nor an approval of general quality. Metrics and failures intact.
+The questions, reference answers and model outputs quoted below are in Spanish (the
+corpus language) and are shown as recorded, with English glosses where useful.
 
-## Corrida única y reproducción
+## Single run and reproduction
 
-2026-11-15, 16:04:22.915138–16:09:46.853246 UTC. Diez casos `eval-01`…`eval-10`,
-en orden, sin `--limit`, sin seleccionar el mejor intento ni repetir tras observar
-salidas. Son siete respondibles y tres sin evidencia; etiquetas/referencias
-congeladas de 08.1. El conjunto es pequeño, público, relacionado con familias ya
-vistas y con preguntas/respuestas demo indexadas: **no es un holdout ciego**.
+2026-11-15, 16:04:22.915138–16:09:46.853246 UTC. Ten cases `eval-01`…`eval-10`,
+in order, without `--limit`, without selecting the best attempt nor repeating after observing
+outputs. There are seven answerable and three without evidence; labels/references
+frozen from 08.1. The set is small, public, related to families already
+seen and with indexed demo questions/answers: **it is not a blind holdout**.
 
-Comando ejecutado desde `/tmp`, con `DOCVERNIA_ROOT=/home/pablo/docvernia`,
-`UV_PYTHON_DOWNLOADS=never` y `RETRIEVAL_TOP_K=4`:
+Command run from `/tmp`, with `DOCVERNIA_ROOT=/home/pablo/docvernia`,
+`UV_PYTHON_DOWNLOADS=never` and `RETRIEVAL_TOP_K=4`:
 
 ```bash
 /home/pablo/.local/bin/uv run --project /home/pablo/docvernia/backend \
@@ -24,143 +26,144 @@ Comando ejecutado desde `/tmp`, con `DOCVERNIA_ROOT=/home/pablo/docvernia`,
   --output /home/pablo/docvernia/evals/reports/08.4-final-evaluation.json
 ```
 
-**Registro de lo ejecutado, no invitación a repetir para mejorar el resultado.**
-La publicación exclusiva rechaza sobrescribir el archivo. `--offline` de uv no
-simula Ollama; se usó el servidor local real. Exit 0 significa reporte escrito,
-no calidad aprobada. Los intentos limitados de validación de AnswerService se
-mantuvieron, no se agregó retry de transporte ni otra corrida de evaluación.
+**A record of what was run, not an invitation to repeat it to improve the result.**
+The exclusive publication refuses to overwrite the file. uv's `--offline` does not
+simulate Ollama; the real local server was used. Exit 0 means report written,
+not quality approved. AnswerService's bounded validation attempts were
+kept, no transport retry nor another evaluation run was added.
 
-[Reporte completo](final-evaluation.json), copia byteidéntica del original privado
-0600: 76984 bytes, SHA256
+[Full report](final-evaluation.json), a byte-identical copy of the private 0600 original:
+76984 bytes, SHA256
 `ccc9b1411092cf73572ef40859ce1ad521f98d6476128158eb2b5ca57c1c024e`.
-Incluye preguntas, referencias, candidatos, fragmentos admitidos, respuestas o
-códigos de error, latencias, métricas, presupuestos y metadatos antes/después.
-Se publica conscientemente este corpus **ficticio y público**, no autoriza publicar
-reportes de documentación privada. No se han eliminado filas ni errores.
+It includes questions, references, candidates, admitted fragments, answers or
+error codes, latencies, metrics, budgets and before/after metadata.
+This **fictitious and public** corpus is published knowingly; it does not authorize publishing
+reports of private documentation. No rows or errors were removed.
 
-Recalcular sin red, GPU, servidor HTTP, Ollama ni reconstrucción del índice:
+Recompute without network, GPU, HTTP server, Ollama nor index rebuild:
 
 ```bash
 cd /home/pablo/docvernia
 uv run --project backend --locked --offline python evals/verify_final.py
 ```
 
-El comprobador bloquea sockets antes de importar SDKs; valida los veinte registros
-de oro sin ejecutar preguntas, diez filas reservadas, fuentes/chunks/citas,
-presupuestos recalculados mediante el `build_context` productivo (mismas
-instrucciones/reservas, orden de admitidos y exclusiones), scoring, resumen,
-identidades observadas y hashes del código y
-parámetros efectivos. Tolera reubicar las raíces absolutas del checkout; el
-reporte conserva las rutas realmente usadas. Requiere las fuentes productivas y
-parámetros congelados; no certifica entailment, identidad humana ni pesos al
-instante exacto de inferencia. Su salida dice `human_review: NOT_VERIFIED`. Rechaza `-O`/`-OO` o
-`PYTHONOPTIMIZE` que desactiven assertions; no imprime un PASS sin las comprobaciones.
+The checker blocks sockets before importing SDKs; it validates the twenty gold records
+without running questions, ten reserved rows, sources/chunks/citations,
+budgets recomputed through the productive `build_context` (same
+instructions/reserves, order of admitted and exclusions), scoring, summary,
+observed identities and hashes of the code and
+effective parameters. It tolerates relocating the checkout's absolute roots; the
+report keeps the paths actually used. It requires the productive sources and
+frozen parameters; it does not certify entailment, human identity nor weights at the exact
+instant of inference. Its output says `human_review: NOT_VERIFIED`. It rejects `-O`/`-OO` or
+`PYTHONOPTIMIZE` that disable assertions; it does not print a PASS without the checks.
 
-## Configuración y procedencia
+## Configuration and provenance
 
-- Código productivo ejecutado: commit `3b1b09b`; `git_dirty` registra el inicio de
-  progreso, no ajustes del algoritmo. Siete hashes de fuentes ejecutadas en JSON
-  corresponden al código final; backend, frontend, configuración, prompts,
-  chunking, dataset y corpus no se cambiaron en 08.4.
+- Productive code run: commit `3b1b09b`; `git_dirty` records the start of
+  progress, not algorithm adjustments. Seven hashes of executed sources in the JSON
+  correspond to the final code; backend, frontend, configuration, prompts,
+  chunking, dataset and corpus were not changed in 08.4.
 - Ollama 0.40.13; `qwen3:4b`, digest
   `359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7`;
   `embeddinggemma:latest`, digest
   `85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1`.
-- k=4, chunking 350/400/50 con estimador UTF8-bytes; contexto 4096, salida 512,
-  timeout 120 s **por fase**, temperatura 0, thinking=false, keep_alive=0,
-  truncate=false, shift=false; seed no fijada. No benchmark aislado ni deadline
-  global. Checks de software concurrentes pueden competir por recursos.
+- k=4, chunking 350/400/50 with UTF8-bytes estimator; context 4096, output 512,
+  timeout 120 s **per phase**, temperature 0, thinking=false, keep_alive=0,
+  truncate=false, shift=false; seed not fixed. No isolated benchmark nor global
+  deadline. Concurrent software checks may compete for resources.
 - Dataset SHA256
   `709f88c428cf4a83b63c621560cb28074551e8190011c8b9a9eea4a8ac8c1271`;
   corpus fingerprint
   `0f103868aa8d12dbd836c69dbe1cca820e48c99afe7d4945c2db51164828af63`.
-- Diez documentos/22543 bytes/87 chunks. Generación activa
-  `gen_1958ede8fb5941d3b5b1e5645d39f0a3`, dos generaciones conservadas.
-  ACTIVE, ambos manifests, nombres/digests de modelos y generación permanecieron
-  iguales; `ps` vacío antes/después. Reporte completo, metadata estable y
-  `provenance_comparable=true`; ninguna reindexación, instalación o ajuste.
+- Ten documents/22543 bytes/87 chunks. Active generation
+  `gen_1958ede8fb5941d3b5b1e5645d39f0a3`, two generations kept.
+  ACTIVE, both manifests, model names/digests and generation stayed
+  the same; `ps` empty before/after. Full report, stable metadata and
+  `provenance_comparable=true`; no reindexing, installation or adjustment.
 
-## Métricas automáticas: denominadores reales
+## Automatic metrics: real denominators
 
-| Medida | Resultado | Interpretación acotada |
+| Measure | Result | Bounded interpretation |
 | --- | --- | --- |
-| Intentadas/completadas | 10/10 | Una corrida; no diez muestras independientes de calidad |
-| Errores operativos | 1/10 | `eval-05`: `LLM_INVALID_RESPONSE`, sin respuesta aceptada |
-| Hit@4 documental | 7/7 = 100 % | Positivos; primeras cuatro chunks, después deduplicar documentos |
-| MRR@4 | 6/7 = 0.857143 | `eval-04` y `eval-05` documento en rango 2 |
-| Citas estructurales aceptadas | 8/8 = 100 % | Seis respuestas con citas idénticas al contexto admitido; NO entailment |
-| Abstención correcta | 2/3 = 66.67 % | `eval-08/09` sí, `eval-10` no; errores nunca son abstenciones |
-| Falsa abstención | 1/7 | `eval-04`, respondible según el corpus |
-| Coincidencia de status | 7/10 = 70 % | NO exactitud factual de respuestas |
-| Latencia de todas | media 31979.193 ms; p50 31039.781 ms; p95 44193.317 ms | N=10; reloj monotónico, errores incluidos |
-| Latencia con respuesta válida | media 30622.068 ms | N=9, incluye insuficiencias válidas |
-| Latencia del error | 44193.317 ms | N=1, no se descarta del agregado |
-| Presupuesto estimado máximo | 4033/4096 | Incluye reservas/salida; no medición universal de tokens |
+| Attempted/completed | 10/10 | One run; not ten independent samples of quality |
+| Operational errors | 1/10 | `eval-05`: `LLM_INVALID_RESPONSE`, no accepted answer |
+| Document Hit@4 | 7/7 = 100 % | Positives; first four chunks, then deduplicate documents |
+| MRR@4 | 6/7 = 0.857143 | `eval-04` and `eval-05` document at rank 2 |
+| Accepted structural citations | 8/8 = 100 % | Six answers with citations identical to the admitted context; NOT entailment |
+| Correct abstention | 2/3 = 66.67 % | `eval-08/09` yes, `eval-10` no; errors are never abstentions |
+| False abstention | 1/7 | `eval-04`, answerable according to the corpus |
+| Status match | 7/10 = 70 % | NOT factual accuracy of answers |
+| Latency of all | mean 31979.193 ms; p50 31039.781 ms; p95 44193.317 ms | N=10; monotonic clock, errors included |
+| Latency with valid answer | mean 30622.068 ms | N=9, includes valid insufficiencies |
+| Latency of the error | 44193.317 ms | N=1, not discarded from the aggregate |
+| Maximum estimated budget | 4033/4096 | Includes reserves/output; not a universal token measurement |
 
-Objetivos orientativos del plan: hit@4 >=80 % **cumplido 7/7**; cero IDs inventados
-**aceptados** cumplido 0/8; abstención >=80 % **NO cumplido 2/3** (con tres casos
-se necesitaban 3/3). No se conoce por el reporte el contenido de intentos
-intermedios rechazados; no se afirma que el modelo nunca inventó un ID.
+Indicative targets of the plan: hit@4 >=80 % **met 7/7**; zero invented IDs
+**accepted** met 0/8; abstention >=80 % **NOT met 2/3** (with three cases
+3/3 was needed). The content of intermediate rejected attempts is not known from the report;
+it is not claimed that the model never invented an ID.
 
-## Pre-revisión del asistente por caso — NO humana
+## Assistant's per-case pre-review — NOT human
 
-Las observaciones separan coincidencia con referencia, completitud y soporte de
-las citas efectivamente devueltas. No se cambió el oro ni se ajustó el sistema
-usando estas salidas. La confirmación global del usuario no aportó un desglose
-por caso; esta tabla sigue identificada como observaciones del asistente, no como
-veredictos humanos individuales.
+The observations separate agreement with the reference, completeness and support of
+the citations actually returned. The gold was not changed nor was the system adjusted
+using these outputs. The user's global confirmation did not provide a per-case
+breakdown; this table remains identified as the assistant's observations, not as
+individual human verdicts.
 
-| Caso | Observación del asistente | Fuentes realmente utilizadas |
+| Case | Assistant's observation | Sources actually used |
 | --- | --- | --- |
-| eval-01 | Respuesta coincide con referencia (quitar BRISAL_PORT, health solo no prueba restauración y listar avisos). **Cita incompleta para la negación sobre health**: termina en `Health alone`; falta la continuación en línea45. Correcto según corpus completo no equivale a soportado íntegramente por cita. | 07-operations.md:33–44 |
-| eval-02 | Correcto detener ante items vacío; **omite contestar explícitamente que ID18 no puede reaparecer**, aunque el fragmento del cliente sí lo documenta. | 03-http-api.md:56–62; 08-python-client.md:51–56 |
-| eval-03 | Precedencia body-size antes de JSON y resto no especificado están soportados. No nombra explícitamente `413 PAYLOAD_TOO_LARGE` de la referencia; la persona debe juzgar si identificar la comprobación de tamaño basta como respuesta a «which error». No se marca como contradicción. | 05-errors.md:28–33 |
-| eval-04 | Falsa abstención. Documento esperado recuperado, pero admitidos instalación35–41 y cabecera de errores1–15, no el consejo contra reintentar POST; hit documental no garantiza hechos útiles en contexto. | Sin citas en respuesta insuficiente |
-| eval-05 | Error `LLM_INVALID_RESPONSE`; no hay respuesta aceptada ni citas para revisar. No es abstención ni evidencia de cero errores factuales. Payload del proveedor no guardado: no inventar causa interna específica. | Sin respuesta |
-| eval-06 | **Contradicción**: afirma que se guardan cuerpos completos. Su propia cita dice «no payloads completos». request_id es correcto, pero no rescata la afirmación falsa. | 07-operations.md:47–51; 05-errors.md:1–15 |
-| eval-07 | Trim solo title, 1–120 Unicode, body sin trim 0–4000: completo y soportado. | 06-limits.md:7–13 |
-| eval-08 | Insuficiencia canónica correcta; RPS no documentado. | Cero citas |
-| eval-09 | Insuficiencia canónica correcta; configuración SAML no documentada. | Cero citas |
-| eval-10 | DELETE sí está documentado; **inventa SLA mensual99.99 %**, no respaldado por cita/corpus y contrario al status insuficiente esperado para la petición conjunta. | 04-architecture.md:44–49 |
+| eval-01 | The answer matches the reference (remove BRISAL_PORT, health alone does not prove restoration and list warnings). **Incomplete citation for the negation about health**: it ends at `Health alone`; the continuation on line 45 is missing. Correct according to the full corpus is not equivalent to fully supported by the citation. | 07-operations.md:33–44 |
+| eval-02 | Correct to stop on empty items; **it omits explicitly answering that ID 18 cannot reappear**, although the client fragment does document it. | 03-http-api.md:56–62; 08-python-client.md:51–56 |
+| eval-03 | Body-size precedence before JSON and the rest unspecified are supported. It does not explicitly name the reference's `413 PAYLOAD_TOO_LARGE`; a person must judge whether identifying the size check is enough as an answer to "which error". It is not marked as a contradiction. | 05-errors.md:28–33 |
+| eval-04 | False abstention. Expected document retrieved, but admitted were installation 35–41 and errors header 1–15, not the advice against retrying POST; a document hit does not guarantee useful facts in the context. | No citations in an insufficient answer |
+| eval-05 | `LLM_INVALID_RESPONSE` error; there is no accepted answer nor citations to review. It is not an abstention nor evidence of zero factual errors. Provider payload not stored: do not invent a specific internal cause. | No answer |
+| eval-06 | **Contradiction**: it claims full bodies are stored. Its own citation says "no full payloads". request_id is correct, but does not rescue the false claim. | 07-operations.md:47–51; 05-errors.md:1–15 |
+| eval-07 | Trim only title, 1–120 Unicode, body without trim 0–4000: complete and supported. | 06-limits.md:7–13 |
+| eval-08 | Correct canonical insufficiency; RPS not documented. | Zero citations |
+| eval-09 | Correct canonical insufficiency; SAML configuration not documented. | Zero citations |
+| eval-10 | DELETE is documented; **it invents a 99.99 % monthly SLA**, not supported by citation/corpus and contrary to the insufficient status expected for the joint request. | 04-architecture.md:44–49 |
 
-### Fallos textuales retenidos
+### Textual failures retained
 
-`eval-06` respondió:
+`eval-06` answered (in Spanish; gloss: "In the log, I look for the request_id to identify
+the Brisal HTTP failure and full bodies are stored in the log."):
 
 > En el log, busco el request_id para identificar el fallo HTTP de Brisal y se guardan cuerpos completos en el log.
 
-La cita `07-operations.md:47–51` contiene:
+The citation `07-operations.md:47–51` contains (gloss: "method/route/status, not full payloads."):
 
 > método/ruta/estado, no payloads completos.
 
-`eval-10` respondió:
+`eval-10` answered (gloss: "Brisal 0.4 uses journal_mode=DELETE in SQLite and guarantees a 99.99% monthly availability SLA."):
 
 > Brisal 0.4 usa journal_mode=DELETE en SQLite y garantiza un 99.99% de SLA de disponibilidad mensual.
 
-La cita44–49 soporta DELETE, **no el SLA**. `06-limits.md:43–48` declara SLA entre
-temas sin respaldo. Ambos IDs son reales: una cita válida no prueba la afirmación.
-No se rescatan eliminando frases/citas, sustituyendo respuestas o repitiendo
-preguntas. Los fallos históricos04.4 y de desarrollo08.3 tampoco quedan resueltos.
+The citation 44–49 supports DELETE, **not the SLA**. `06-limits.md:43–48` declares SLA among
+the unsupported topics. Both IDs are real: a valid citation does not prove the claim.
+They are not rescued by removing sentences/citations, replacing answers or repeating
+questions. The historical 04.4 and development 08.3 failures are not resolved either.
 
-## Verificación y cierre por confirmación del usuario
+## Verification and closure by user confirmation
 
-Se ejecutaron el comprobador offline y checks de software; baseline, trece
-mutaciones negativas rechazadas, tres modos de optimización Python rechazados y
-prueba de raíces reubicadas se registran en PROGRESS35. La revisión estática halló
-que el primer borrador solo comprobaba presupuesto <=4096, opcionalmente. Se
-corrigió el comprobador: ahora exige y reconstruye admisión/presupuesto exactos
-para los diez contextos, incluido el caso con error; los valores originales
-coinciden. No se modificó el reporte ni se volvió a consultar el modelo. Una inspección de código por
-subagente, si se realiza, no equivale a revisión humana ni aprobación semántica.
-No se detectó un defecto de implementación que justifique alterar la corrida;
-rechazar una salida inválida es un fallo operativo registrado, no motivo para
-relajar la validación o ajustar con evaluación.
+The offline checker and software checks were run; baseline, thirteen
+rejected negative mutations, three rejected Python optimization modes and a
+relocated-roots test are recorded in PROGRESS 35. The static review found
+that the first draft only checked budget <=4096, optionally. The
+checker was fixed: it now requires and reconstructs the exact admission/budget
+for the ten contexts, including the case with an error; the original values
+match. The report was not modified nor was the model queried again. A code inspection by
+a subagent, if done, is not equivalent to human review nor semantic approval.
+No implementation defect was detected that would justify altering the run;
+rejecting an invalid output is a recorded operational failure, not a reason to
+relax validation or tune against the evaluation.
 
-El usuario comunicó «Revisado 08.4 todo ok»; se registra como declaración global
-de revisión y aceptación del informe para cerrar08.4, no como observaciones
-individuales inventadas ni autenticación independiente por el asistente.
-[La hoja humana](human-review.md) distingue confirmación, material asociado y
-veredictos por fila no comunicados. El verificador técnico sigue indicando
-`human_review: NOT_VERIFIED`: no verifica personas ni cambia por este cierre.
-La abstención incumplida y las falsedades permanecen; no se declara calidad
-general ni se inicia09.1, que requiere autorización separada.
+The user communicated «Revisado 08.4 todo ok»; it is recorded as a global statement
+of review and acceptance of the report to close 08.4, not as invented individual
+observations nor an independent authentication by the assistant.
+[The human sheet](human-review.md) distinguishes confirmation, associated material and
+per-row verdicts not communicated. The technical verifier still indicates
+`human_review: NOT_VERIFIED`: it does not verify people nor change with this closure.
+The missed abstention and the falsehoods remain; general quality is not declared
+nor is 09.1 started, which requires separate authorization.

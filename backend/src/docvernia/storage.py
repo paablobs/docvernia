@@ -1,4 +1,4 @@
-"""Persistencia local de bajo nivel; NO rebuild, activación ni bloqueo entre procesos."""
+"""Low-level local persistence; NOT rebuild, activation or cross-process locking."""
 
 import json
 import math
@@ -49,7 +49,7 @@ def _chunk_coordinates(chunk: Chunk) -> tuple[int, ...]:
 
 
 def _float32_vectors(value: object, count: int, dimension: int) -> tuple[tuple[float, ...], ...]:
-    """Validar la representación que Chroma realmente almacena/consulta."""
+    """Validate the representation Chroma actually stores/queries."""
     vectors = _validated_vectors(value, count, dimension)
     return _validated_vectors(
         tuple(
@@ -62,8 +62,8 @@ def _float32_vectors(value: object, count: int, dimension: int) -> tuple[tuple[f
 
 
 def _settings() -> ChromaSettings:
-    # Defaults tipados del SDK sin ejecutar BaseSettings/env/.env. Constantes propias;
-    # nunca permitir que CHROMA_API_IMPL/OTEL/credenciales conviertan esto en HTTP.
+    # Typed SDK defaults without running BaseSettings/env/.env. Own constants;
+    # never let CHROMA_API_IMPL/OTEL/credentials turn this into HTTP.
     return ChromaSettings.model_construct(
         chroma_api_impl="chromadb.api.rust.RustBindingsAPI",
         anonymized_telemetry=False,
@@ -76,7 +76,7 @@ def _settings() -> ChromaSettings:
 
 def _path(path: Path) -> Path:
     if not path.is_absolute() or path.is_symlink():
-        raise StorageError("INDEX_PATH", "Usar directorio absoluto no symlink.")
+        raise StorageError("INDEX_PATH", "Use an absolute, non-symlink directory.")
     return path.resolve()
 
 
@@ -101,22 +101,22 @@ def _read_manifest(path: Path) -> IndexManifest:
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
         with os.fdopen(fd, "rb") as handle:
             if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
-                raise ValueError("Manifest no regular")
+                raise ValueError("Manifest is not a regular file")
             raw = handle.read(MAX_MANIFEST_BYTES + 1)
         if not 0 < len(raw) <= MAX_MANIFEST_BYTES:
-            raise ValueError("Manifest fuera de límite")
+            raise ValueError("Manifest out of bounds")
         json.loads(raw, object_pairs_hook=_unique_object)
         return IndexManifest.model_validate_json(raw)
     except (OSError, ValueError):
-        raise StorageError("INDEX_INVALID", "Manifest ausente o inválido; reindexar.") from None
+        raise StorageError("INDEX_INVALID", "Manifest missing or invalid; reindex.") from None
 
 
 class IndexStore:
-    """Posee un PersistentClient; cerrar con `with`. Solo vectores precalculados.
+    """Owns a PersistentClient; close with `with`. Precomputed vectors only.
 
-    Append no es transacción de generación. Un fallo puede dejar datos parciales y
-    envenena este handle. El futuro rebuild debe descartar su staging, nunca activar
-    una generación incompleta. Directorio de confianza, sin garantía de sandbox/TOCTOU.
+    Append is not a generation transaction. A failure can leave partial data and
+    poisons this handle. A future rebuild must discard its staging, never activate
+    an incomplete generation. Trusted directory, no sandbox/TOCTOU guarantee.
     """
 
     def __init__(self, manifest: IndexManifest, client: ClientAPI, collection: Collection) -> None:
@@ -130,7 +130,7 @@ class IndexStore:
 
     @classmethod
     def create(cls, path: Path, spec: IndexSpec) -> Self:
-        """Crear SOLO directorio nuevo; jamás reemplazar ni borrar contenido previo."""
+        """Create ONLY a new directory; never replace or delete previous content."""
         spec.chunking.require_supported()
         path = _path(path)
         manifest = IndexManifest(created_at=datetime.now(UTC), spec=spec)
@@ -152,12 +152,12 @@ class IndexStore:
             if client is not None:
                 client.close()
             raise StorageError(
-                "INDEX_CREATE", "No se pudo crear índice nuevo; revisar ruta."
+                "INDEX_CREATE", "Could not create a new index; check the path."
             ) from None
 
     @classmethod
     def open(cls, path: Path, expected: IndexSpec) -> Self:
-        """Validar antes de abrir Chroma: nunca crear una BD/colección al leer."""
+        """Validate before opening Chroma: never create a DB/collection on read."""
         path = _path(path)
         manifest = _read_manifest(path / "manifest.json")
         manifest.require_compatible(expected)
@@ -165,10 +165,10 @@ class IndexStore:
 
     @classmethod
     def open_catalog(cls, path: Path, expected: CatalogSpec) -> Self:
-        """SOLO fuentes/metadatos offline; no certifica compatibilidad semántica.
+        """Offline sources/metadata ONLY; does not certify semantic compatibility.
 
-        No omitir checks ni fabricar un IndexSpec con valores guardados. Digest y
-        dimensión persistidos son históricos; open sigue exigiendo spec completo.
+        Do not skip checks or fabricate an IndexSpec from stored values. Persisted
+        digest and dimension are historical; open still requires a full spec.
         """
         path = _path(path)
         manifest = _read_manifest(path / "manifest.json")
@@ -181,21 +181,21 @@ class IndexStore:
     def _open_validated(cls, path: Path, manifest: IndexManifest) -> Self:
         chroma_path = path / "chroma"
         if chroma_path.is_symlink() or not _regular(chroma_path / "chroma.sqlite3"):
-            raise StorageError("INDEX_INVALID", "Base de datos ausente o inválida; reindexar.")
+            raise StorageError("INDEX_INVALID", "Database missing or invalid; reindex.")
         client = None
         try:
             client = chromadb.PersistentClient(path=chroma_path, settings=_settings())
             collection = client.get_collection(manifest.collection_name, embedding_function=None)
             if collection.metadata != {"manifest_sha256": manifest.fingerprint}:
-                raise ValueError("Manifest y colección no corresponden")
+                raise ValueError("Manifest and collection do not match")
             if collection.configuration["hnsw"]["space"] != manifest.spec.distance_metric:
-                raise ValueError("Métrica incompatible")
+                raise ValueError("Incompatible metric")
             return cls(manifest, client, collection)
         except Exception:
             if client is not None:
                 client.close()
             raise StorageError(
-                "INDEX_INVALID", "Datos o colección incompatibles; reindexar."
+                "INDEX_INVALID", "Incompatible data or collection; reindex."
             ) from None
 
     @property
@@ -204,7 +204,7 @@ class IndexStore:
 
     def _ready(self) -> None:
         if self._closed or self._failed:
-            raise StorageError("INDEX_CLOSED", "Handle cerrado o fallido; descartar y cerrar.")
+            raise StorageError("INDEX_CLOSED", "Handle closed or failed; discard and close.")
 
     @property
     def count(self) -> int:
@@ -212,19 +212,19 @@ class IndexStore:
         try:
             return self._collection.count()
         except Exception:
-            raise StorageError("INDEX_READ", "No se pudo leer el índice; reindexar.") from None
+            raise StorageError("INDEX_READ", "Could not read the index; reindex.") from None
 
     def add(self, document: ChunkedDocument, batch: EmbeddingBatch) -> tuple[str, ...]:
-        """Validar todo antes del primer write. Rechazar duplicados, nunca upsert."""
+        """Validate everything before the first write. Reject duplicates, never upsert."""
         self._ready()
         if self._catalog_only:
-            raise StorageError("INDEX_READ_ONLY", "Apertura de catálogo no permite escrituras.")
+            raise StorageError("INDEX_READ_ONLY", "A catalog open does not allow writes.")
         spec = self.manifest.spec
         try:
             relative_path(document.path)
-            # Dataclass equality equipara True/1.0 con 1: no valida tipos. El
-            # escritor exige los mismos enteros exactos que su lector, también
-            # en la última pieza, antes de reconstruir o escribir cualquier nodo.
+            # Dataclass equality equates True/1.0 with 1: it does not validate types.
+            # The writer requires the same exact integers as its reader, also in
+            # the last piece, before rebuilding or writing any node.
             if (
                 type(document.size_bytes) is not int
                 or any(
@@ -245,18 +245,18 @@ class IndexStore:
                     )
                 )
             ):
-                raise ValueError("Procedencia debe usar enteros exactos")
+                raise ValueError("Provenance must use exact integers")
             original = "".join(
                 c.text[c.core_start_offset - c.start_offset :] for c in document.chunks
             )
             source = SourceDocument(document.path, original, len(original.encode("utf-8")))
             if chunk_document(source, spec.chunking.config) != document:
-                raise ValueError("Procedencia o chunking inválido")
+                raise ValueError("Invalid provenance or chunking")
             if canonical_model(batch.model_name) != spec.embedding_model:
                 raise ValueError("Modelo incompatible")
             if type(batch.dimension) is not int or batch.dimension != spec.dimension:
-                raise ValueError("Dimensión incompatible")
-            # Mismo redondeo/validación float32 al escribir y al consultar.
+                raise ValueError("Incompatible dimension")
+            # Same float32 rounding/validation when writing and when querying.
             vectors = _float32_vectors(batch.vectors, len(document.chunks), spec.dimension)
             ids = [chunk.chunk_id for chunk in document.chunks]
             if len(set(ids)) != len(ids):
@@ -279,38 +279,40 @@ class IndexStore:
                 )
         except Exception:
             raise StorageError(
-                "INDEX_INPUT", "Documento o embeddings inválidos/incompatibles."
+                "INDEX_INPUT", "Invalid/incompatible document or embeddings."
             ) from None
         if not nodes:
             return ()
         try:
             if self._collection.get(ids=ids, include=["metadatas"])["ids"]:
-                raise StorageError("INDEX_DUPLICATE", "IDs ya existentes; usar generación nueva.")
+                raise StorageError("INDEX_DUPLICATE", "IDs already exist; use a new generation.")
             self._vectors.add(nodes)
         except StorageError:
             raise
         except Exception:
             self._failed = True
             raise StorageError(
-                "INDEX_WRITE", "Escritura fallida; descartar generación parcial."
+                "INDEX_WRITE", "Write failed; discard the partial generation."
             ) from None
         return tuple(ids)
 
     def query(self, vector: Sequence[float], top_k: int) -> tuple[tuple[TextNode, float], ...]:
-        """Coseno: score = 1 - distancia, mayor es más próximo, NO probabilidad.
+        """Cosine: score = 1 - distance, higher is closer, NOT a probability.
 
-        Solo vector precalculado y apertura completa. Evitar query del adaptador:
-        contiene fallback legacy y logs de texto. Releer por get_nodes estricto.
+        Precomputed vector and full open only. Avoid the adapter's query: it has
+        a legacy fallback and text logs. Re-read through strict get_nodes.
         """
         self._ready()
         if self._catalog_only:
-            raise StorageError("INDEX_READ_ONLY", "Catálogo no certifica búsqueda semántica.")
+            raise StorageError(
+                "INDEX_READ_ONLY", "A catalog open does not certify semantic search."
+            )
         if type(top_k) is not int or not 1 <= top_k <= 20:
-            raise StorageError("INDEX_INPUT", "top_k debe ser entero entre 1 y 20.")
+            raise StorageError("INDEX_INPUT", "top_k must be an integer between 1 and 20.")
         try:
             checked = _float32_vectors((vector,), 1, self.manifest.spec.dimension)[0]
         except Exception:
-            raise StorageError("INDEX_INPUT", "Vector inválido o incompatible.") from None
+            raise StorageError("INDEX_INPUT", "Invalid or incompatible vector.") from None
         limit = min(top_k, self.count)
         if limit == 0:
             return ()
@@ -320,9 +322,9 @@ class IndexStore:
             )
             ids, distances = result["ids"], result["distances"]
             if not isinstance(ids, list) or not isinstance(distances, list):
-                raise ValueError("Columnas inválidas")
+                raise ValueError("Invalid columns")
             if len(ids) != 1 or len(distances) != 1:
-                raise ValueError("Cantidad de consultas inválida")
+                raise ValueError("Invalid query count")
             ids, distances = ids[0], distances[0]
             if (
                 not isinstance(ids, list)
@@ -332,14 +334,14 @@ class IndexStore:
                 or len(set(ids)) != limit
                 or any(not isinstance(value, str) or not value for value in ids)
             ):
-                raise ValueError("Cardinalidad o IDs inválidos")
+                raise ValueError("Invalid cardinality or IDs")
             scores = []
             for distance in distances:
                 if type(distance) not in (int, float) or not math.isfinite(distance):
-                    raise ValueError("Distancia no finita/numérica")
+                    raise ValueError("Non-finite/non-numeric distance")
                 score = 1.0 - distance
                 if not math.isfinite(score):
-                    raise ValueError("Score no finito")
+                    raise ValueError("Non-finite score")
                 scores.append(score)
             nodes = self.get_nodes(ids)
             return tuple(
@@ -348,12 +350,10 @@ class IndexStore:
                 )
             )
         except Exception:
-            raise StorageError(
-                "INDEX_QUERY", "Consulta inválida o datos corruptos; reindexar."
-            ) from None
+            raise StorageError("INDEX_QUERY", "Invalid query or corrupt data; reindex.") from None
 
     def get_nodes(self, ids: Sequence[str]) -> tuple[TextNode, ...]:
-        """Recuperación estricta, sin fallback legacy ni consultas por similitud."""
+        """Strict retrieval, without legacy fallback or similarity queries."""
         self._ready()
         if (
             not isinstance(ids, Sequence)
@@ -361,9 +361,9 @@ class IndexStore:
             or any(not isinstance(value, str) or not value for value in ids)
             or len(set(ids)) != len(ids)
         ):
-            raise StorageError("INDEX_INPUT", "Se requieren IDs únicos no vacíos.")
+            raise StorageError("INDEX_INPUT", "Unique non-empty IDs are required.")
         if not ids:
-            return ()  # La integración interpretaría [] como recuperar TODO.
+            return ()  # The integration would interpret [] as fetch EVERYTHING.
         try:
             result = self._collection.get(ids=list(ids), include=["documents", "metadatas"])
             if len(result["ids"]) != len(ids) or len(set(result["ids"])) != len(ids):
@@ -373,7 +373,7 @@ class IndexStore:
                 result["ids"], result["documents"], result["metadatas"], strict=True
             ):
                 if metadata["_node_type"] != "TextNode":
-                    raise ValueError("Tipo de nodo inválido")
+                    raise ValueError("Invalid node type")
                 node = metadata_dict_to_node(metadata, text=text)
                 public = node.metadata.copy()
                 if public.pop("chunking_fingerprint") != self.manifest.spec.chunking.fingerprint:
@@ -393,7 +393,7 @@ class IndexStore:
                     != len(text[: chunk.core_start_offset - chunk.start_offset].encode("utf-8"))
                     or not isinstance(chunk.heading, str)
                 ):
-                    raise ValueError("Coordenadas inválidas")
+                    raise ValueError("Invalid coordinates")
                 if (
                     type(node) is not TextNode
                     or node.node_id != node_id

@@ -1,26 +1,26 @@
-# Checks automáticos — 09.1
+# Automatic checks — 09.1
 
-El workflow [checks.yml](../.github/workflows/checks.yml) ejecuta un job en
-`ubuntu-24.04` con cada `push`, `pull_request` o ejecución manual
-`workflow_dispatch`. No publica, despliega ni genera índices. No hay filtros por
-rutas: cambios en corpus, configuración y tests también ejecutan los checks.
+The [checks.yml](../.github/workflows/checks.yml) workflow runs one job on
+`ubuntu-24.04` on every `push`, `pull_request` or manual `workflow_dispatch` run.
+It does not publish, deploy or generate indexes. There are no path filters:
+changes to the corpus, configuration and tests also run the checks.
 
-## Contrato local y de CI
+## Local and CI contract
 
-Se reutiliza [scripts/check.sh](../scripts/check.sh), sin duplicar sus checks:
+[scripts/check.sh](../scripts/check.sh) is reused, without duplicating its checks:
 
-1. `ruff check backend` y `ruff format --check backend`.
-2. `pytest backend/tests`: fixtures, Chroma temporal con vectores sintéticos y
-   transportes simulados; conexiones externas bloqueadas en las pruebas. Incluye
-   la integración MCP por stdio, no un servidor Ollama.
-3. ESLint y tests Node del frontend.
-4. `npm run build`: primero `npm run typecheck` (TypeScript sin emisión) y después
-   el build de Vite. No necesita un backend ejecutándose.
+1. `ruff check backend` and `ruff format --check backend`.
+2. `pytest backend/tests`: fixtures, temporary Chroma with synthetic vectors and
+   simulated transports; external connections are blocked in the tests. It includes
+   the MCP integration over stdio, not an Ollama server.
+3. ESLint and Node tests for the frontend.
+4. `npm run build`: first `npm run typecheck` (TypeScript without emit) and then
+   the Vite build. It does not need a running backend.
 
-Versiones: Python `3.12` leído de `backend/.python-version` (el patch concreto
-puede variar), uv `0.13.6` y Node `24.11.1`. Los paquetes se instalan desde
-`backend/uv.lock` y `frontend/package-lock.json`; no se actualizan los locks.
-Con esos runtimes ya disponibles, desde la raíz del proyecto:
+Versions: Python `3.12` read from `backend/.python-version` (the exact patch
+may vary), uv `0.13.6` and Node `24.11.1`. Packages are installed from
+`backend/uv.lock` and `frontend/package-lock.json`; the locks are not updated.
+With those runtimes already available, from the project root:
 
 ```bash
 UV_PYTHON_DOWNLOADS=never uv sync --locked --project backend --python python3.12
@@ -28,39 +28,38 @@ npm --prefix frontend ci --ignore-scripts --no-audit --no-fund
 UV_OFFLINE=true ./scripts/check.sh
 ```
 
-La instalación necesita Internet para dependencias no cacheadas. El flag offline
-solo se aplica a uv durante los checks, **no** convierte el runner completo en un
-sandbox sin red. No se ejecutan scripts de ciclo de vida de npm al instalar;
-`npm run build` sí ejecuta explícitamente el build del proyecto. No se instalan
-paquetes globales en el entorno del desarrollador.
+Installation needs Internet for uncached dependencies. The offline flag applies only
+to uv during the checks; it does **not** turn the whole runner into a network-free
+sandbox. No npm lifecycle scripts run on install; `npm run build` does explicitly run
+the project build. No global packages are installed in the developer's environment.
 
-## Seguridad y límites
+## Security and limits
 
-- Acciones fijadas a SHA completo (tag de referencia en comentarios); al
-  actualizarlas, comprobar procedencia e inputs, no sustituir por `@main`.
-- Solo `contents: read`, sin secretos configurados ni claves de proveedores.
-  GitHub suministra su token efímero de lectura para el checkout del repositorio
-  privado/setup; `persist-credentials: false` evita dejarlo disponible para los
-  comandos de checks. No hace falta crear un PAT.
-- No usa `pull_request_target`, `workflow_run`, runners propios, cachés de
-  dependencias de Actions, servicios, submódulos ni subida de artifacts.
-- Timeout de20minutos; una corrida nueva del mismo ref cancela la anterior.
-- No instala/ejecuta Ollama, drivers, modelos, evaluaciones reales ni smokes con
-  GPU. No lee `.env` o índices privados de una máquina de desarrollo en el
-  checkout limpio de CI. Fixtures no equivalen a validar calidad semántica RAG.
-- No incluye los tests opcionales de navegador que necesitan Chromium, ni afirma
-  compatibilidad de todos los parches de Python/Node o sistemas operativos.
+- Actions pinned to a full SHA (reference tag in comments); when updating
+  them, check provenance and inputs, do not replace with `@main`.
+- Only `contents: read`, no configured secrets or provider keys.
+  GitHub supplies its ephemeral read token for the private-repository
+  checkout/setup; `persist-credentials: false` avoids leaving it available to the
+  check commands. There is no need to create a PAT.
+- It does not use `pull_request_target`, `workflow_run`, self-hosted runners, Actions
+  dependency caches, services, submodules or artifact uploads.
+- 20-minute timeout; a new run for the same ref cancels the previous one.
+- It does not install/run Ollama, drivers, models, real evaluations or GPU smoke
+  tests. It does not read `.env` or private indexes from a development machine in the
+  clean CI checkout. Fixtures are not equivalent to validating RAG semantic quality.
+- It does not include the optional browser tests that need Chromium, nor claim
+  compatibility with every Python/Node patch version or operating system.
 
-## Evidencia y estado
+## Evidence and state
 
-Los comandos anteriores y validaciones locales se registran en
-[PROGRESS.md](../PROGRESS.md). Una ejecución local correcta **no** demuestra que
-GitHub haya ejecutado el workflow. Al cerrar09.1 la CI remota sigue **NO
-OBSERVADA**: no se hizo push ni se ejecutó `workflow_dispatch`. La tarea09.2 de
-README/arquitectura y la09.4 de instalación RAG limpia no forman parte de09.1.
+The commands above and the local validations are recorded in
+[PROGRESS.md](../PROGRESS.md). A successful local run does **not** prove that
+GitHub ran the workflow. On closing 09.1, remote CI remains **NOT
+OBSERVED**: no push was made and `workflow_dispatch` was not run. The 09.2 task for
+README/architecture and the 09.4 clean RAG installation are not part of 09.1.
 
-Referencias oficiales consultadas para los pins e inputs de las acciones:
+Official references consulted for the action pins and inputs:
 [checkout](https://github.com/actions/checkout),
 [setup-python](https://github.com/actions/setup-python),
-[setup-node](https://github.com/actions/setup-node) y
+[setup-node](https://github.com/actions/setup-node) and
 [setup-uv](https://github.com/astral-sh/setup-uv).

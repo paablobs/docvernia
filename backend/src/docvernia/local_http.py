@@ -1,4 +1,4 @@
-"""Barrera local HTTP; no es autenticación ni sustituye el bind a loopback."""
+"""Local HTTP barrier; it is not authentication nor a substitute for the loopback bind."""
 
 import logging
 
@@ -10,7 +10,7 @@ FRONTEND_ORIGINS = ("http://127.0.0.1:5173", "http://127.0.0.1:4173")
 
 
 class LocalOriginMiddleware:
-    """Validar Origin/duplicados antes de CORS, cuerpo o servicios; CLI sin Origin sí."""
+    """Validate Origin/duplicates before CORS, body or services; CLI without Origin is allowed."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -31,7 +31,7 @@ class LocalOriginMiddleware:
 
 
 class PrivateExceptionMiddleware:
-    """Evitar que ServerErrorMiddleware/Uvicorn reciban excepciones con datos."""
+    """Keep ServerErrorMiddleware/Uvicorn from receiving exceptions that carry data."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -52,12 +52,12 @@ class PrivateExceptionMiddleware:
         try:
             await self.app(scope, receive, tracked)
         except Exception:
-            # Nunca exc_info ni str(error), query, cuerpo o rutas en el log.
+            # Never exc_info or str(error), query, body or paths in the log.
             logging.getLogger(__name__).warning("HTTP_REQUEST_FAILED")
             if started:
                 failed_after_start = True
             else:
                 await error_response("INTERNAL_ERROR")(scope, receive, tracked)
         if failed_after_start:
-            # Fuera del except: ni encadenar causa original ni emitir otra respuesta.
+            # Outside the except: neither chain the original cause nor emit another response.
             raise RuntimeError("HTTP_RESPONSE_ABORTED") from None

@@ -1,4 +1,4 @@
-"""Docvernia: asistente local de documentación, en construcción."""
+"""Docvernia: local documentation assistant, under construction."""
 
 from importlib.metadata import version
 

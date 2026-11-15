@@ -1,4 +1,4 @@
-"""Entrada de consola mínima; los comandos de RAG se añadirán en sus tareas."""
+"""Minimal console entry point."""
 
 import argparse
 import json
@@ -9,25 +9,25 @@ from docvernia import __version__
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Ejecutar los comandos disponibles del esqueleto de desarrollo."""
+    """Run the available commands."""
     parser = argparse.ArgumentParser(
         prog="docvernia",
-        description="Docvernia: asistente local de documentación (en construcción).",
+        description="Docvernia: local documentation assistant (under construction).",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("api", help="Iniciar la API HTTP local en 127.0.0.1:8000")
-    commands.add_parser("mcp", help="Servidor MCP stdio; stdout reservado al protocolo")
-    commands.add_parser("doctor", help="Comprobar Ollama y modelos sin cargarlos ni descargarlos")
+    commands.add_parser("api", help="Start the local HTTP API on 127.0.0.1:8000")
+    commands.add_parser("mcp", help="MCP stdio server; stdout is reserved for the protocol")
     commands.add_parser(
-        "index", help="Rebuild completo; detener API/MCP y lectores antes de indexar"
+        "doctor", help="Check Ollama and models without loading or downloading them"
     )
-    search_parser = commands.add_parser("search", help="Buscar fragmentos; sin generar respuesta")
-    search_parser.add_argument("query", help="Consulta (entre comillas si contiene espacios)")
-    search_parser.add_argument("--top-k", type=int, default=None, help="Entero entre 1 y 20")
-    ask_parser = commands.add_parser("ask", help="Respuesta local JSON con fuentes utilizadas")
-    ask_parser.add_argument("query", help="Pregunta (entre comillas si contiene espacios)")
-    ask_parser.add_argument("--top-k", type=int, default=None, help="Entero entre 1 y 20")
+    commands.add_parser("index", help="Full rebuild; stop API/MCP and readers before indexing")
+    search_parser = commands.add_parser("search", help="Search fragments; no answer is generated")
+    search_parser.add_argument("query", help="Query (quoted if it contains spaces)")
+    search_parser.add_argument("--top-k", type=int, default=None, help="Integer between 1 and 20")
+    ask_parser = commands.add_parser("ask", help="Local JSON answer with the sources used")
+    ask_parser.add_argument("query", help="Question (quoted if it contains spaces)")
+    ask_parser.add_argument("--top-k", type=int, default=None, help="Integer between 1 and 20")
     args = parser.parse_args(argv)
 
     if args.command == "mcp":
@@ -44,7 +44,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             settings = load_settings()
         except (ValueError, OSError):
-            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            print("CONFIG_INVALID: check .env and the configuration variables.", file=sys.stderr)
             return 2
         try:
             answer = AnswerService(settings).ask(args.query, args.top_k)
@@ -63,7 +63,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             settings = load_settings()
         except (ValueError, OSError):
-            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            print("CONFIG_INVALID: check .env and the configuration variables.", file=sys.stderr)
             return 2
         try:
             hits = SearchService(settings).search(args.query, args.top_k)
@@ -84,7 +84,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             settings = load_settings()
         except (ValueError, OSError):
-            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            print("CONFIG_INVALID: check .env and the configuration variables.", file=sys.stderr)
             return 2
         try:
             report = rebuild(settings)
@@ -114,19 +114,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             settings = load_settings()
         except (ValueError, OSError):
-            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            print("CONFIG_INVALID: check .env and the configuration variables.", file=sys.stderr)
             return 2
         try:
             report = check_ollama(settings)
         except DoctorError as error:
             print(f"{error.code}: {error}", file=sys.stderr)
             return 1
-        # La versión viene del servidor: escapar controles antes de imprimir.
-        print(f"Ollama accesible, versión {json.dumps(report.version, ensure_ascii=True)}")
-        print(f"LLM disponible: {report.llm_model}")
-        print(f"Embeddings disponible: {report.embed_model}")
-        print("OK: solo metadatos; sin carga, generación, embeddings ni descargas.")
-        print("No verifica inferencia, capacidades, residencia en memoria ni GPU.")
+        # The version comes from the server: escape control characters before printing.
+        print(f"Ollama reachable, version {json.dumps(report.version, ensure_ascii=True)}")
+        print(f"LLM available: {report.llm_model}")
+        print(f"Embeddings available: {report.embed_model}")
+        print("OK: metadata only; no loading, generation, embeddings or downloads.")
+        print("Does not verify inference, capabilities, memory residency or GPU.")
         return 0
 
     if args.command == "api":
@@ -135,16 +135,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         from docvernia.config import load_settings
         from docvernia.local_runtime import privacy_log_config
 
-        # uvicorn construye la app (y carga la configuración) dentro de su propio
-        # arranque: una configuración inválida acabaría en un traceback de pydantic
-        # que reimprime los valores rechazados (p. ej. credenciales en OLLAMA_BASE_URL)
-        # y en código 1. Validar antes, igual que el resto de subcomandos.
+        # uvicorn builds the app (and loads the configuration) inside its own
+        # startup: an invalid configuration would end in a pydantic traceback
+        # that reprints the rejected values (e.g. credentials in OLLAMA_BASE_URL)
+        # and exit code 1. Validate first, like the other subcommands.
         try:
             load_settings()
         except (ValueError, OSError):
-            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            print("CONFIG_INVALID: check .env and the configuration variables.", file=sys.stderr)
             return 2
-        print("Docvernia API: http://127.0.0.1:8000 (loopback; logs privados)", file=sys.stderr)
+        print("Docvernia API: http://127.0.0.1:8000 (loopback; private logs)", file=sys.stderr)
         uvicorn.run(
             "docvernia.api:create_app",
             factory=True,

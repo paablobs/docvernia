@@ -1,117 +1,117 @@
-# Cierre de v1: entrega, pruebas y límites (09.5)
+# v1 closure: delivery, tests and limits (09.5)
 
-Fecha de revisión: **2026-11-15 UTC**. Entrega funcional/documental de un
-**prototipo local**, no certificación de respuestas fiables ni versión apta para
-producción. El [plan](../DOCVERNIA_CODEX_PLAN.md) sigue siendo el único TODO;
-[PROGRESS](../PROGRESS.md) conserva intención, ejecución, pruebas y commits.
-Este balance no crea otra lista de tareas ni autoriza trabajo adicional.
+Review date: **2026-11-15 UTC**. A functional/documentation delivery of a
+**local prototype**, not a certification of reliable answers nor a production-ready
+version. The [plan](../DOCVERNIA_CODEX_PLAN.md) remains the only TODO;
+[PROGRESS](../PROGRESS.md) keeps intent, execution, tests and commits.
+This summary does not create another task list nor authorize additional work.
 
-## Qué funciona y qué no significa
+## What works and what it does not mean
 
-Docvernia indexa una carpeta de Markdown UTF-8, recupera fragmentos y genera una
-respuesta con fuentes mediante Ollama local. CLI, API y UI comparten servicios;
-MCP ofrece lectura/búsqueda sobre el mismo índice, **no generación LLM**.
-La persistencia se comprueba con una nueva instancia de API y un cliente MCP
-independiente. No hay entrenamiento, fallback cloud, descarga automática de
-modelos, historial conversacional ni carga de archivos desde el navegador.
+Docvernia indexes a folder of UTF-8 Markdown, retrieves fragments and generates an
+answer with sources through local Ollama. CLI, API and UI share services;
+MCP offers reading/search over the same index, **not LLM generation**.
+Persistence is checked with a new API instance and an independent MCP client.
+There is no training, cloud fallback, automatic model download, conversation
+history or file upload from the browser.
 
-Una respuesta `answered` significa que superó validación estructural; una cita
-con ID/texto/líneas reales **no garantiza respaldo factual**. Infraestructura,
-recuperación y calidad de generación se evalúan por separado.
+An `answered` response means it passed structural validation; a citation
+with a real ID/text/lines **does not guarantee factual support**. Infrastructure,
+retrieval and generation quality are evaluated separately.
 
-## Revisión de la definición de v1
+## Review of the v1 definition
 
-Esta tabla contrasta criterios con evidencia, no duplica el TODO del plan.
-Los documentos enlazados son registros fechados: sus frases «siguiente tarea»
-reflejan aquel momento, no el estado actual.
+This table checks criteria against evidence; it does not duplicate the plan's TODO.
+The linked documents are dated records: their "next task" phrases
+reflect that moment, not the current state.
 
-| Criterio | Evidencia real y alcance |
+| Criterion | Real evidence and scope |
 | --- | --- |
-| Instalación documentada desde locks | [README](../README.md) y [copia nueva09.4](clean-install.md): nuevas `.venv`/`node_modules`, HOME/configs aislados. Requiere toolchain, Ollama/modelos existentes; admite cachés. No es un SO virgen. |
-| Markdown, chunks e índice persistente | [Arquitectura](architecture.md) y [registro09.4](clean-install-evidence.json): 10 documentos ficticios, 87 chunks, dimensión medida 768, 0 errores, generación nueva. |
-| Respuesta con fuentes y abstención | [Demo09.3](demo/evidence.json): dos POST reales, respuesta Python/SQLite con fuente exacta y precio no documentado con insuficiencia/cero fuentes. Casos públicos conocidos, no benchmark ciego. |
-| Reapertura sin reindexar | [09.4](clean-install-evidence.json): cerrar API, otro PID, mismo documento íntegro y búsqueda real; ACTIVE estable y una sola generación. |
-| UI conectada, estados y fuentes | [Progreso06.3](../PROGRESS.md): pruebas de navegador históricas y revisión visual; tests Node actuales. La captura opcional09.3 falló antes de `/ask`; no hay vídeo/captura nuevos que certifiquen la demo. |
-| MCP con cliente real | [Guía](mcp-connection.md), demo y09.4: SDK oficial stdio, tres tools, diez documentos, texto original y búsqueda semántica. No certifica host VS Code/Copilot interactivo. |
-| Evaluación reproducible y revisión | [08.4](../evals/final-results.md): diez casos congelados, métricas/fallos completos; [confirmación global del usuario](../evals/human-review.md), sin inventar veredictos humanos por fila. |
-| Checks sin GPU/modelos e integración local | [CI](ci.md), tests del arnés y09.4: lint/tests/typecheck/build; integración real separada. No se observó ejecución remota de Actions. |
-| Datos sensibles fuera de Git | Revisión del árbol versionado en09.5: sin `.env`, pesos, índices, entornos, logs ni reportes privados. Las evidencias elegidas contienen el corpus ficticio público; esto no es auditoría exhaustiva de secretos/historial. |
-| Continuidad y problemas explícitos | Plan y PROGRESS reconciliados con Git; limitaciones debajo y publicación manual en [su guía](publishing.md). El commit de cierre es local; no hay push/tag/release en09.5. |
+| Documented installation from locks | [README](../README.md) and [fresh copy 09.4](clean-install.md): new `.venv`/`node_modules`, isolated HOME/configs. Requires toolchain, existing Ollama/models; allows caches. Not a pristine OS. |
+| Markdown, chunks and persistent index | [Architecture](architecture.md) and [record 09.4](clean-install-evidence.json): 10 fictitious documents, 87 chunks, measured dimension 768, 0 errors, new generation. |
+| Answer with sources and abstention | [Demo 09.3](demo/evidence.json): two real POSTs, a Python/SQLite answer with an exact source and an undocumented price with insufficiency/zero sources. Known public cases, not a blind benchmark. |
+| Reopening without reindexing | [09.4](clean-install-evidence.json): close the API, another PID, same full document and real search; stable ACTIVE and a single generation. |
+| Connected UI, states and sources | [Progress 06.3](../PROGRESS.md): historical browser tests and visual review; current Node tests. The optional 09.3 capture failed before `/ask`; there is no new video/capture certifying the demo. |
+| MCP with a real client | [Guide](mcp-connection.md), demo and 09.4: official stdio SDK, three tools, ten documents, original text and semantic search. Does not certify the interactive VS Code/Copilot host. |
+| Reproducible evaluation and review | [08.4](../evals/final-results.md): ten frozen cases, complete metrics/failures; [global user confirmation](../evals/human-review.md), without inventing per-row human verdicts. |
+| Checks without GPU/models and local integration | [CI](ci.md), harness tests and 09.4: lint/tests/typecheck/build; real integration separate. No remote Actions run was observed. |
+| Sensitive data out of Git | Review of the versioned tree in 09.5: no `.env`, weights, indexes, environments, logs or private reports. The chosen evidence contains the public fictitious corpus; this is not an exhaustive audit of secrets/history. |
+| Continuity and explicit problems | Plan and PROGRESS reconciled with Git; limitations below and manual publication in [its guide](publishing.md). The closure commit is local; no push/tag/release in 09.5. |
 
-## Pruebas reales que se conservan, sin repetirlas
+## Real tests kept, without repeating them
 
-### Instalación nueva09.4
+### Fresh installation 09.4
 
-Corrida corregida **2026-11-15T19:08:28.098296–19:48:53.282171 UTC**, base
-`e9329da682047ed06b8a0223c751516f0e76912e` más overlay del arnés identificado por
-SHA256. [Evidencia pública](clean-install-evidence.json) y [protocolo](clean-install.md).
+Corrected run **2026-11-15T19:08:28.098296–19:48:53.282171 UTC**, base
+`e9329da682047ed06b8a0223c751516f0e76912e` plus harness overlay identified by
+SHA256. [Public evidence](clean-install-evidence.json) and [protocol](clean-install.md).
 
-- Locks instalados, `doctor`, indexación **2133.720 s** (unos35m33s), 87 chunks.
-- **Un POST** `/ask`, HTTP200, `answered`, `elapsed_ms=89973`; cita de la tabla
-  pública `09-demo-questions.md`, líneas8–12, Python3.12/SQLite>=3.35. El motor
-  conserva hasta dos chats por validación; un POST no demuestra un solo chat.
-- Otra API recuperó el mismo documento y cuatro hits; MCP independiente listó
-  tres tools/diez documentos, leyó texto exacto y devolvió cuatro hits reales.
-- Inputs archivados, locks, ACTIVE y digests de modelos estables. El índice
-  principal no fue reconstruido; se compararon sus metadatos, no cada byte de
-  los archivos operativos Chroma.
+- Locks installed, `doctor`, indexing **2133.720 s** (about 35m33s), 87 chunks.
+- **One `/ask` POST**, HTTP 200, `answered`, `elapsed_ms=89973`; citation from the public
+  table `09-demo-questions.md`, lines 8–12, Python 3.12/SQLite>=3.35. The engine
+  keeps up to two chats per validation; one POST does not demonstrate a single chat.
+- Another API recovered the same document and four hits; an independent MCP client listed
+  three tools/ten documents, read the exact text and returned four real hits.
+- Archived inputs, locks, ACTIVE and model digests stable. The main index
+  was not rebuilt; its metadata was compared, not every byte of
+  Chroma's operational files.
 - **1165 pytest PASS**, **70 Node PASS/0 skips**, Ruff/ESLint/typecheck/build;
-  **337 warnings Chroma legacy config existentes**, visibles. Otros **17 tests**
-  unitarios del arnés pasaron fuera de esa copia.
-- Primer intento detenido durante indexación para corregir el arnés: reporte
-  `failed` conservado, embeddings parciales, sin `/ask` ni respuesta descartada.
-  Se retomó la misma corrida corregida tras cancelación de la supervisión, no
-  se repitió para elegir una respuesta mejor.
+  **337 existing legacy Chroma config warnings**, visible. Another **17 harness unit
+  tests** passed outside that copy.
+- First attempt stopped during indexing to fix the harness: `failed` report
+  kept, partial embeddings, no `/ask` nor discarded answer.
+  The same corrected run was resumed after the supervision cancellation; it was not
+  repeated to pick a better answer.
 
-### Evaluación final08.4: resultados no corregidos
+### Final evaluation 08.4: uncorrected results
 
-Única corrida de diez casos, **2026-11-15T16:04:22.915138–16:09:46.853246 UTC**.
-Dataset pequeño/público, familias vistas y respuestas demo indexadas: **no holdout
-ciego**. [Reporte original](../evals/final-evaluation.json), 76984 bytes, SHA256
+Single ten-case run, **2026-11-15T16:04:22.915138–16:09:46.853246 UTC**.
+Small/public dataset, families seen and demo answers indexed: **not a blind
+holdout**. [Original report](../evals/final-evaluation.json), 76984 bytes, SHA256
 `ccc9b1411092cf73572ef40859ce1ad521f98d6476128158eb2b5ca57c1c024e`.
 
-| Medida | Resultado retenido |
+| Measure | Retained result |
 | --- | --- |
-| Hit@4 documental, positivos | 7/7 |
-| MRR@4, positivos | 6/7 ≈0.8571 |
-| Citas mecánicamente válidas | 8/8 en seis respuestas; no entailment |
-| Abstención correcta, negativos | **2/3 ≈66.7 %, incumple objetivo orientativo 80 %** |
-| Falsa abstención | 1/7 positivos (`eval-04`) |
-| Errores | 1/10, `LLM_INVALID_RESPONSE` (`eval-05`); no es abstención |
-| Coincidencia de status | 7/10; **no exactitud factual** |
-| Latencia, diez intentos | Media 31979.193 ms, p50 31039.781 ms, p95 44193.317 ms; no SLA |
+| Document Hit@4, positives | 7/7 |
+| MRR@4, positives | 6/7 ≈0.8571 |
+| Mechanically valid citations | 8/8 in six answers; no entailment |
+| Correct abstention, negatives | **2/3 ≈66.7 %, misses the indicative 80 % target** |
+| False abstention | 1/7 positives (`eval-04`) |
+| Errors | 1/10, `LLM_INVALID_RESPONSE` (`eval-05`); not an abstention |
+| Status match | 7/10; **not factual accuracy** |
+| Latency, ten attempts | Mean 31979.193 ms, p50 31039.781 ms, p95 44193.317 ms; not an SLA |
 
-`eval-06` contradice su fuente al afirmar que se guardan payloads completos;
-`eval-10` inventa un SLA de 99.99 %. Permanecen intactos. Los fallos de canary/inyección
-y el inventado límite de 0 RPS de [04.4](evidence-04.4.md) tampoco se han resuelto.
-No se reejecutó el reservado, no se ajustó prompt/modelo/oro y no se sustituyeron
-respuestas para cerrar v1. El verificador offline dice `human_review: NOT_VERIFIED`:
-comprueba consistencia, **no autentica personas** ni invalida la confirmación
-humana global registrada previamente.
+`eval-06` contradicts its source by claiming that full payloads are stored;
+`eval-10` invents a 99.99 % SLA. They remain intact. The canary/injection failures
+and the invented 0 RPS limit from [04.4](evidence-04.4.md) have not been resolved either.
+The reserved split was not rerun, no prompt/model/gold was tuned and no answers were
+replaced to close v1. The offline verifier says `human_review: NOT_VERIFIED`:
+it checks consistency, **does not authenticate people** nor invalidate the global
+human confirmation recorded earlier.
 
-## Problemas pendientes y frontera de uso
+## Pending problems and usage boundary
 
-Registro de problemas conocidos, **no nueva lista ejecutable ni autorización para
-corregirlos**. Cualquier siguiente trabajo exige una petición nueva.
+Record of known problems, **not a new executable list nor authorization to
+fix them**. Any further work requires a new request.
 
-| Problema / no verificado | Consecuencia y precaución actual |
+| Problem / unverified | Consequence and current precaution |
 | --- | --- |
-| Alucinaciones, contradicciones, omisiones, inyección y abstención insuficiente | Leer fuentes originales; no usar decisiones críticas sin revisión humana. Validar JSON/IDs no resuelve el problema. |
-| Preguntas públicas/pequeña muestra contaminada | Las métricas no se extrapolan a corpus privados ni predicen precisión general. |
-| Latencia alta y keep_alive=0/batch1 | Indexado observado ~35m33s y ask09.4 ~90s; no prometer demo en tiempo real, rendimiento o SLA. Timeout por fase no es deadline global. |
-| Contexto4096/salida512 y proxy UTF-8 bytes350/400/50 | Puede excluir evidencia útil; el presupuesto no es una medición universal del tokenizer. |
-| Helper opcional de navegador: timeout `Page.navigate` y limpieza tras señal | Captura09.3 no disponible; no se reparó el helper en estas tareas. No inventar captura ni afirmar suite browser nueva. |
-| Host MCP interactivo, GPU efectiva y CI remota no observados/certificados | SDK real no prueba el editor; metadatos/doctor no prueban GPU; publicar workflow no prueba ejecución. Verificación futura separada. |
-| Warnings Chroma y hallazgo histórico de npm | 337 avisos legacy config en 09.4; auditoría anterior: 10 vulnerabilidades moderadas de desarrollo/0 producción, **no audit nuevo ni estado de seguridad actual**. No se hizo autofix/upgrade de dependencias. |
-| Sin autenticación/multiusuario/cola/HA | Solo loopback numérico y un recurso IA cooperante por índice. Host/Origin/CORS no son autenticación ni aislamiento del SO. No exponer API/UI a LAN/Internet. |
-| Logs/terminal/reportes/host externo | Privacidad del runtime propio no garantiza cero logs ajenos. Host MCP puede enviar texto a un proveedor externo; revisar su política y no publicar datos privados. |
-| Licencias no uniformes | MIT propio no cubre terceros ni pesos; Gemma tiene términos/política específicos. [Inventario directo](../THIRD_PARTY_NOTICES.md) no es auditoría legal/transitiva universal. |
+| Hallucinations, contradictions, omissions, injection and insufficient abstention | Read the original sources; do not use for critical decisions without human review. Validating JSON/IDs does not solve the problem. |
+| Public questions / small contaminated sample | The metrics are not extrapolated to private corpora nor predict general accuracy. |
+| High latency and keep_alive=0/batch 1 | Observed indexing ~35m33s and ask 09.4 ~90s; do not promise a real-time demo, performance or SLA. A per-phase timeout is not a global deadline. |
+| Context 4096/output 512 and UTF-8 bytes proxy 350/400/50 | May exclude useful evidence; the budget is not a universal tokenizer measurement. |
+| Optional browser helper: `Page.navigate` timeout and cleanup after a signal | 09.3 capture not available; the helper was not repaired in these tasks. Do not invent a capture nor claim a new browser suite. |
+| Interactive MCP host, effective GPU and remote CI not observed/certified | The real SDK does not prove the editor; metadata/doctor do not prove GPU; publishing the workflow does not prove execution. Separate future verification. |
+| Chroma warnings and historical npm finding | 337 legacy config warnings in 09.4; earlier audit: 10 moderate development vulnerabilities/0 production, **no new audit nor current security status**. No autofix/dependency upgrade was done. |
+| No authentication/multi-user/queue/HA | Only numeric loopback and one cooperating AI resource per index. Host/Origin/CORS are not authentication nor OS isolation. Do not expose the API/UI to LAN/Internet. |
+| Logs/terminal/reports/external host | Privacy of our own runtime does not guarantee zero third-party logs. An MCP host may send text to an external provider; review its policy and do not publish private data. |
+| Non-uniform licenses | Own MIT does not cover third parties nor weights; Gemma has specific terms/policy. The [direct inventory](../THIRD_PARTY_NOTICES.md) is not a universal legal/transitive audit. |
 
-## Verificación de este cierre documental
+## Verification of this documentation closure
 
-Los comandos siguientes son comprobaciones locales sin inferencia ni instalación
-nueva; requieren las dependencias ya instaladas desde los locks. No ejecutan de
-nuevo el arnés `--run`, demo ni evaluación real:
+The following commands are local checks without inference nor a new
+installation; they require dependencies already installed from the locks. They do not
+rerun the `--run` harness, the demo or the real evaluation:
 
 ```bash
 UV_OFFLINE=true ./scripts/check.sh
@@ -121,28 +121,28 @@ uv run --locked --offline --project backend ruff format --check scripts/verify_c
 uv run --locked --offline --project backend python evals/verify_final.py
 ```
 
-Resultados nuevos de **09.5, 2026-11-15T20:30:20–20:32:14 UTC**: Ruff (52 archivos),
-**1165 pytest PASS** en103.02s con337 warnings Chroma existentes, ESLint,
-**70 Node PASS/0 skips**, typecheck/build y **17 tests del arnés PASS** (1.213s).
-Ruff de ambos scripts y verificador offline08.4 PASS con SHA original y
-`human_review: NOT_VERIFIED`, sin nueva evaluación. Guardas documentales:
-**62 enlaces/anchors**, **22 bloques Bash**, **10 escenarios con Git simulado**
-(rechazar origin existente/URL con credenciales, árbol sucio, HEAD detached y
-fetch fallido, entre otros); no se ejecutó publicación real. **122 archivos
-versionados protegidos byteidénticos** a207ee3e y tres evidencias JSON intactas.
+New results of **09.5, 2026-11-15T20:30:20–20:32:14 UTC**: Ruff (52 files),
+**1165 pytest PASS** in 103.02s with 337 existing Chroma warnings, ESLint,
+**70 Node PASS/0 skips**, typecheck/build and **17 harness tests PASS** (1.213s).
+Ruff of both scripts and the offline 08.4 verifier PASS with the original SHA and
+`human_review: NOT_VERIFIED`, with no new evaluation. Documentation guards:
+**62 links/anchors**, **22 Bash blocks**, **10 scenarios with simulated Git**
+(rejecting an existing origin/URL with credentials, dirty tree, detached HEAD and
+failed fetch, among others); no real publication was run. **122 protected versioned
+files byte-identical** to 207ee3e and three JSON evidence files intact.
 
-PROGRESS detalla comandos y alcance. Esto es verificación documental/software,
-separada de las pruebas reales anteriores: no es certificación nueva de Ollama,
-GPU, UI, host, secretos de todo el historial ni Actions.
+PROGRESS details commands and scope. This is documentation/software verification,
+separate from the earlier real tests: it is not a new certification of Ollama,
+GPU, UI, host, secrets in the whole history nor Actions.
 
-## Entrega y siguiente paso
+## Delivery and next step
 
-Instalación/uso: [README](../README.md). Arquitectura: [guía](architecture.md).
-Demo y licencias: [guion](demo.md), [MIT](../LICENSE),
-[terceros/modelos](../THIRD_PARTY_NOTICES.md). Publicación exclusivamente por el
-usuario: [instrucciones](publishing.md), con ruta para origin existente y ruta
-para repo vacío nuevo. No crear repo, cambiar visibilidad/remotos, publicar,
-etiquetar ni desplegar automáticamente.
+Installation/use: [README](../README.md). Architecture: [guide](architecture.md).
+Demo and licenses: [script](demo.md), [MIT](../LICENSE),
+[third parties/models](../THIRD_PARTY_NOTICES.md). Publication exclusively by the
+user: [instructions](publishing.md), with a route for an existing origin and a route
+for a new empty repo. Do not create a repo, change visibility/remotes, publish,
+tag or deploy automatically.
 
-**No hay próximo ID en este plan al cerrar09.5.** Los problemas descritos no
-quedan resueltos por marcar el cierre documental; se espera nueva autorización.
+**There is no next ID in this plan after closing 09.5.** The problems described are not
+resolved by marking the documentation closure; new authorization is awaited.

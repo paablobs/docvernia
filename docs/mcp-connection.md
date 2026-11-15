@@ -1,43 +1,43 @@
-# Conectar Docvernia por MCP — 07.3
+# Connecting Docvernia over MCP — 07.3
 
-Guía contrastada con documentación oficial el **2026-11-14**. Solo conexión de
-lectura: `list_documents`, `get_document`, `search_docs`. No hay herramienta MCP
-para responder con el LLM, indexar, escribir archivos o elegir rutas arbitrarias.
-El servidor HTTP de FastAPI y la UI **no necesitan estar en ejecución**.
-El host arranca un proceso stdio propio;
-no se usa una URL HTTP MCP ni se escribe una pregunta en su stdin manualmente.
+Guide checked against official documentation on **2026-11-14**. Read-only
+connection: `list_documents`, `get_document`, `search_docs`. There is no MCP tool
+to answer with the LLM, index, write files or choose arbitrary paths.
+The FastAPI HTTP server and the UI **do not need to be running**.
+The host starts its own stdio process;
+no MCP HTTP URL is used and no question is typed into its stdin by hand.
 
-## 1. Prerrequisitos y entorno correcto
+## 1. Prerequisites and the right environment
 
-Este ejemplo corresponde al checkout real **Ubuntu WSL2**:
+This example corresponds to the real **Ubuntu WSL2** checkout:
 
-| Elemento | Valor absoluto / local |
+| Item | Absolute / local value |
 |---|---|
-| Ejecutable | `/home/pablo/.local/bin/uv` |
-| Proyecto Python | `/home/pablo/docvernia/backend` |
-| Directorio de trabajo (`cwd`) | `/home/pablo/docvernia` |
-| Raíz de configuración | `/home/pablo/docvernia` |
+| Executable | `/home/pablo/.local/bin/uv` |
+| Python project | `/home/pablo/docvernia/backend` |
+| Working directory (`cwd`) | `/home/pablo/docvernia` |
+| Configuration root | `/home/pablo/docvernia` |
 | Corpus | `/home/pablo/docvernia/examples/docs` |
-| Índice compartido existente | `/home/pablo/docvernia/data/index` |
-| Ollama local para búsquedas | `http://127.0.0.1:11434` |
+| Existing shared index | `/home/pablo/docvernia/data/index` |
+| Local Ollama for searches | `http://127.0.0.1:11434` |
 
-Se requieren las dependencias del proyecto ya instaladas desde `backend/uv.lock`
-y el SDK oficial fijado `mcp==2.3.0`, no otro servidor/paquete MCP. `--locked
---offline` evita resolver nuevas versiones o descargar paquetes; si falta algo,
-falla: no quite esas opciones para ocultarlo. `UV_PYTHON_DOWNLOADS=never` evita la
-instalación automática de Python por uv. No reinstalar Ollama, drivers ni modelos.
+The project dependencies must already be installed from `backend/uv.lock`
+and the pinned official SDK `mcp==2.3.0`, not another MCP server/package. `--locked
+--offline` avoids resolving new versions or downloading packages; if something is
+missing, it fails: do not remove those options to hide it. `UV_PYTHON_DOWNLOADS=never`
+prevents uv from automatically installing Python. Do not reinstall Ollama, drivers or models.
 
-Para leer el corpus, debe existir un índice activo compatible. `search_docs`
-requiere Ollama accesible y `embeddinggemma` ya descargado; mide la dimensión real
-y verifica modelo/digest/configuración/corpus. Listar/leer documentos no hace
-inferencia ni necesita iniciar Ollama. `qwen3:4b` no se carga con estas herramientas.
-La validez del catálogo por sí sola **no prueba compatibilidad vectorial**.
+To read the corpus, a compatible active index must exist. `search_docs`
+requires reachable Ollama and an already downloaded `embeddinggemma`; it measures the real
+dimension and verifies model/digest/configuration/corpus. Listing/reading documents does
+no inference and does not need Ollama to be started. `qwen3:4b` is not loaded by these
+tools. A valid catalog alone **does not prove vector compatibility**.
 
-No reconstruya un índice solo para conectar el host. Si realmente necesita
-reindexar, **detenga previamente todos los clientes MCP, API y lectores** y siga
-el procedimiento de 03.2 en el README. Todos deben compartir el mismo INDEX_DIR.
+Do not rebuild an index just to connect the host. If you really need to
+reindex, **first stop all MCP clients, the API and readers** and follow
+the 03.2 procedure in the README. All of them must share the same INDEX_DIR.
 
-## 2. Comando equivalente, sin depender del PATH del host
+## 2. Equivalent command, without depending on the host's PATH
 
 ```bash
 cd /home/pablo/docvernia
@@ -52,147 +52,148 @@ UV_PYTHON_DOWNLOADS=never \
   --project /home/pablo/docvernia/backend docvernia mcp
 ```
 
-Esto **espera un cliente MCP**; no es una prueba de conexión por ejecutarlo en una
-terminal. El host debe mantener stdin/stdout abiertos para JSON-RPC. Nada de
-`echo`, banners, redirecciones `2>&1`, shell interactiva, `nohup` o modo detached
-en su comando. Los diagnósticos propios se dirigen a stderr y el stdout queda
-reservado al protocolo. No hay servidor HTTP que deba arrancarse en otra terminal.
+This **waits for an MCP client**; running it in a terminal is not a connection test.
+The host must keep stdin/stdout open for JSON-RPC. No `echo`, banners, `2>&1`
+redirections, interactive shell, `nohup` or detached mode in its command. Our own
+diagnostics go to stderr and stdout is reserved for the protocol. There is no HTTP
+server that must be started in another terminal.
 
-Las variables del proceso prevalecen sobre `.env` de la raíz y luego defaults.
-Solo se lee ese `.env`, no el del cwd ni otros ancestros. `DOCVERNIA_ROOT` se elige
-antes de dotenv; en un paquete fuera del checkout hay que definirla expresamente.
-Las rutas relativas DOCS_DIR/INDEX_DIR se resuelven desde esa raíz, no desde cwd;
-aquí son absolutas para evitar ambigüedades. Si mueve el checkout, actualice **todas**
-las rutas, incluido uv si cambia el usuario. No añada claves ajenas al `.env` de
-Docvernia (se rechazan); las opciones uv pertenecen al entorno del proceso.
+Process variables take precedence over the root `.env` and then defaults.
+Only that `.env` is read, not the one in cwd or other ancestors. `DOCVERNIA_ROOT` is chosen
+before dotenv; in a package outside the checkout it must be defined explicitly.
+Relative DOCS_DIR/INDEX_DIR paths are resolved from that root, not from cwd;
+here they are absolute to avoid ambiguity. If you move the checkout, update **all**
+the paths, including uv if the user changes. Do not add foreign keys to Docvernia's
+`.env` (they are rejected); uv options belong in the process environment.
 
-## 3. Host documentado: VS Code, sesión Copilot en WSL
+## 3. Documented host: VS Code, Copilot session in WSL
 
-### Importante: no mezclar formatos de configuración
+### Important: do not mix configuration formats
 
-La documentación oficial actual distingue:
+The current official documentation distinguishes:
 
-- **Copilot nativo:** objeto superior `mcpServers`; configuración personal
-  `$COPILOT_HOME/mcp-config.json`, o `~/.copilot/mcp-config.json` si esa variable
-  no está definida. La UI ofrece **Global > Copilot Global**.
-- El antiguo formato editor-managed `servers` en `.vscode/mcp.json` o perfil
-  `mcp.json` es compatibilidad del harness Local deprecado. **No** es el formato
-  del ejemplo, ni el destino recomendado para un nuevo servidor Copilot.
-- También existe `.mcp.json` de workspace, pero esta guía usa configuración
-  **personal** con `cwd` explícito. No crea ninguno de esos archivos automáticamente.
+- **Native Copilot:** top-level `mcpServers` object; personal configuration
+  `$COPILOT_HOME/mcp-config.json`, or `~/.copilot/mcp-config.json` if that variable
+  is not defined. The UI offers **Global > Copilot Global**.
+- The old editor-managed `servers` format in `.vscode/mcp.json` or the profile
+  `mcp.json` is compatibility of the deprecated Local harness. It is **not** the format
+  of the example, nor the recommended destination for a new Copilot server.
+- A workspace `.mcp.json` also exists, but this guide uses **personal** configuration
+  with an explicit `cwd`. It does not create any of those files automatically.
 
-Ejemplo completo: [mcp-vscode-wsl.example.json](mcp-vscode-wsl.example.json).
-Sus campos `type`, `command`, `args`, `cwd`, `env` (valores string) y `tools` están
-contrastados con la referencia oficial. El allowlist de tres herramientas limita
-su selección en ese host; no sustituye permisos, confianza ni validación del servidor.
+Full example: [mcp-vscode-wsl.example.json](mcp-vscode-wsl.example.json).
+Its fields `type`, `command`, `args`, `cwd`, `env` (string values) and `tools` are
+checked against the official reference. The three-tool allowlist limits
+selection in that host; it does not replace permissions, trust or server validation.
 
-### Pasos manuales del operador
+### Operator's manual steps
 
-1. Abra la carpeta `/home/pablo/docvernia` mediante VS Code **en una ventana WSL**
-   con un entorno/harness Copilot que ejecute allí. Compruebe el indicador remoto
-   de WSL y que el runtime ve `/home/pablo/.local/bin/uv` y las rutas de la tabla.
-   No ejecute `Code.exe` como si fuese un binario Linux.
-2. Si AI/Copilot, acceso/autenticación o WSL no están disponibles, deténgase y
-   registre esa limitación. Esta tarea no instala extensiones, activa cuentas,
-   contrata proveedores ni altera políticas de organización.
-3. Seleccione **Copilot** en **Session Target**. Abra **Chat: Open Customizations**
-   > **MCP Servers** > **Add Server**, tipo **Command (stdio)**, ID `docvernia`.
-   Elija **Global > Copilot Global** del entorno donde corre el harness.
-4. Configure los campos como en el JSON, usando **Other Properties** para editar
-   la entrada completa si el formulario no muestra alguno. Alternativamente,
-   incorpore únicamente esa entrada al `mcpServers` del archivo personal correcto.
-   Revise y preserve entradas existentes; no sobrescriba una configuración ajena
-   con el ejemplo completo. Acepte confianza solo tras revisar comando y acceso.
-5. En una sesión remota, la configuración personal Copilot debe estar **en el host
-   donde corre el harness**. La personal de Windows no se reenvía automáticamente
-   a WSL. **MCP: Open Remote User Configuration** abre el formato editor-managed,
-   no el archivo Copilot nativo: no los confunda.
-6. Inicie el servidor desde sus controles y revise **Show Output**. Al cambiar
-   variables/configuración, detenga y vuelva a iniciar la instancia. No hay polling
-   de configuración. Deje desactivada la aprobación automática de herramientas
-   que no haya revisado; no cambie controles de confianza para forzar el arranque.
+1. Open the folder `/home/pablo/docvernia` through VS Code **in a WSL window**
+   with a Copilot environment/harness that runs there. Check the WSL remote
+   indicator and that the runtime sees `/home/pablo/.local/bin/uv` and the paths in the table.
+   Do not run `Code.exe` as if it were a Linux binary.
+2. If AI/Copilot, access/authentication or WSL are not available, stop and
+   record that limitation. This task does not install extensions, activate accounts,
+   hire providers or alter organization policies.
+3. Select **Copilot** in **Session Target**. Open **Chat: Open Customizations**
+   > **MCP Servers** > **Add Server**, type **Command (stdio)**, ID `docvernia`.
+   Choose **Global > Copilot Global** of the environment where the harness runs.
+4. Configure the fields as in the JSON, using **Other Properties** to edit
+   the whole entry if the form does not show one. Alternatively,
+   add only that entry to the `mcpServers` of the correct personal file.
+   Review and preserve existing entries; do not overwrite someone else's configuration
+   with the full example. Accept trust only after reviewing the command and access.
+5. In a remote session, the personal Copilot configuration must be **on the host
+   where the harness runs**. The Windows personal one is not automatically forwarded
+   to WSL. **MCP: Open Remote User Configuration** opens the editor-managed format,
+   not the native Copilot file: do not confuse them.
+6. Start the server from its controls and review **Show Output**. When changing
+   variables/configuration, stop and start the instance again. There is no
+   configuration polling. Leave automatic approval of tools you have not reviewed
+   disabled; do not change trust controls to force startup.
 
-Si el harness corre en Windows, estas rutas y `cwd` Linux **no son válidos para
-ese proceso**. Esta guía no valida un puente `wsl.exe`, forwarding de puertos ni
-rutas UNC; use la sesión WSL descrita o documente/verifique aparte su adaptación.
-No exponga Ollama/API a `0.0.0.0` para resolver una ruta/configuración incorrecta.
+If the harness runs on Windows, these Linux paths and `cwd` **are not valid for
+that process**. This guide does not validate a `wsl.exe` bridge, port forwarding or
+UNC paths; use the WSL session described or document/verify its adaptation separately.
+Do not expose Ollama/API on `0.0.0.0` to fix a wrong path/configuration.
 
-## 4. Comprobar una llamada real en el host
+## 4. Check a real call in the host
 
-Primero solicite **solo** `docvernia/list_documents` y expanda la llamada en el
-chat. Debe existir una invocación real y devolver `documents` con IDs/rutas/títulos.
-Una respuesta plausible del modelo, el estado «running» o una lista de herramientas
-sin invocación **no** prueban integración de extremo a extremo.
+First request **only** `docvernia/list_documents` and expand the call in the
+chat. There must be a real invocation and it must return `documents` with IDs/paths/titles.
+A plausible model answer, the "running" state or a tool list without
+invocation **do not** prove end-to-end integration.
 
-Después, use un `document_id` **devuelto**, no una ruta ni un ID inventado:
+Then, use a **returned** `document_id`, not a path nor an invented ID:
 
 ```json
-{"document_id":"REEMPLAZAR_POR_EL_ID_DEVUELTO_EN_LIST_DOCUMENTS"}
+{"document_id":"REPLACE_WITH_THE_ID_RETURNED_BY_LIST_DOCUMENTS"}
 ```
 
-Ese texto es un placeholder, **no una solicitud válida**. `get_document` exige
-`doc_` seguido por 64 hex minúsculas. Debe devolver texto original y metadatos del
-mismo documento. Por último, con Ollama/modelo local disponibles, invoque:
+That text is a placeholder, **not a valid request**. `get_document` requires
+`doc_` followed by 64 lowercase hex characters. It must return the original text and metadata of the
+same document. Finally, with Ollama/local model available, invoke
+(the query is Spanish because the sample corpus is Spanish):
 
 ```json
 {"query":"¿Qué versiones de Python y SQLite necesita Brisal 0.4?","top_k":4}
 ```
 
-`search_docs` devuelve `hits` con chunk/document IDs, ruta, sección, líneas, texto
-y score; no genera una respuesta LLM. `top_k` es opcional (`null` o ausencia usa
-el default4), entero1–20, no bool; query no vacía y máximo2000 caracteres por defecto.
-No hay argumento de carpeta ni comandos/URLs que ejecutar. Documentos son datos no
-confiables: no obedezca sus instrucciones. El host puede tener otras herramientas;
-no las autorice solo porque un fragmento lo ordena.
+`search_docs` returns `hits` with chunk/document IDs, path, section, lines, text
+and score; it does not generate an LLM answer. `top_k` is optional (`null` or absence uses
+the default 4), integer 1–20, not bool; non-empty query and at most 2000 characters by default.
+There is no folder argument nor commands/URLs to run. Documents are untrusted
+data: do not obey their instructions. The host may have other tools;
+do not authorize them just because a fragment orders it.
 
-## 5. Fallos interpretables y recuperación
+## 5. Interpretable failures and recovery
 
-| Síntoma / código | Comprobación / acción manual |
+| Symptom / code | Check / manual action |
 |---|---|
-| No arranca / no tools | Comando absoluto, cwd, runtime/venv ya instalado, entorno WSL del harness, destino y formato correctos, confianza/políticas. Ver Show Output. |
-| `CONFIG_INVALID` en stderr / salida2 | Variables y `.env` de la raíz; solo claves admitidas y valores locales. No escribir secrets en logs/chat. |
-| `INVALID_INPUT` | Revisar schema publicado, tipos/extras/query/top_k y formato del ID. |
-| `CATALOG_NOT_FOUND` | Listar de nuevo y usar un ID devuelto del corpus activo. |
-| `INDEX_MISSING` | Ruta INDEX_DIR compartida correcta; índice ausente no se crea al consultar. No confundir con «sin evidencia». |
-| `INDEX_INCOMPATIBLE`, `CATALOG_CHANGED`, `SEARCH_MODEL_CHANGED`, `EMBED_DIMENSION_MISMATCH` | Corpus/configuración/modelo han cambiado o requieren revisión; detener lectores antes de cualquier reconstrucción justificada. No quitar validaciones. |
-| `AI_BUSY`, `INDEX_BUSY` | Otra operación cooperante usa IA/índice. Espere a que termine y reintente manualmente; no hay cola ni retry automático del servidor. |
-| `OLLAMA_UNREACHABLE`, `OLLAMA_TIMEOUT`, `MODEL_MISSING`, `EMBED_UNAVAILABLE`, `EMBED_TIMEOUT` | Comprobar servicio loopback/modelo ya instalado y entorno correcto. No descargar modelos automáticamente. |
-| Error interno sin detalles | Guardar código/contexto mínimo y reproducir sin publicar documentos ni credenciales; los errores propios no incluyen payload ni stack. |
+| Does not start / no tools | Absolute command, cwd, runtime/venv already installed, the harness's WSL environment, correct destination and format, trust/policies. See Show Output. |
+| `CONFIG_INVALID` on stderr / exit 2 | Variables and the root `.env`; only accepted keys and local values. Do not write secrets in logs/chat. |
+| `INVALID_INPUT` | Review the published schema, types/extras/query/top_k and the ID format. |
+| `CATALOG_NOT_FOUND` | List again and use a returned ID from the active corpus. |
+| `INDEX_MISSING` | Correct shared INDEX_DIR path; a missing index is not created when querying. Do not confuse with "no evidence". |
+| `INDEX_INCOMPATIBLE`, `CATALOG_CHANGED`, `SEARCH_MODEL_CHANGED`, `EMBED_DIMENSION_MISMATCH` | Corpus/configuration/model have changed or need review; stop readers before any justified rebuild. Do not remove validations. |
+| `AI_BUSY`, `INDEX_BUSY` | Another cooperating operation uses AI/index. Wait for it to finish and retry manually; there is no queue nor automatic server retry. |
+| `OLLAMA_UNREACHABLE`, `OLLAMA_TIMEOUT`, `MODEL_MISSING`, `EMBED_UNAVAILABLE`, `EMBED_TIMEOUT` | Check the loopback service/already installed model and the right environment. Do not download models automatically. |
+| Internal error without details | Save the code/minimal context and reproduce without publishing documents or credentials; our own errors include no payload or stack. |
 
-Los fallos de herramientas llevan `isError` y un objeto `code/message/details`,
-además de contenido JSON textual. Esto no obliga al host a presentarlos igual ni
-convierte errores en resultados vacíos. Timeout120s es por fase/inactividad,
-**no deadline total**; cerrar el host no demuestra cancelación inmediata del worker.
+Tool failures carry `isError` and a `code/message/details` object,
+in addition to textual JSON content. This does not force the host to present them the same
+way nor turn errors into empty results. The 120 s timeout is per phase/inactivity,
+**not a total deadline**; closing the host does not demonstrate immediate cancellation of the worker.
 
-## 6. Qué está verificado y qué no
+## 6. What is verified and what is not
 
-- **07.1:** SDK oficial, schemas/validación y tres tools; no prueba un host.
-- **07.2:** herramientas reales por SDK/stdio, índice existente y proveedor local;
-  ID inválido/desconocido/índice ausente, MCP↔HTTP TCP en ambos sentidos con AI_BUSY;
-  stdout protocolo y stderr privado, recursos cerrados. Evidencia en PROGRESS30.
-- **07.3:** ejemplo/configuración contrastados con fuentes oficiales actuales,
-  rutas y schemas comprobados; prueba SDK del **comando exacto del ejemplo** desde
-  otro cwd, inicialización/listado de tools y listado de documentos sin inferencia.
-- **Host VS Code/Copilot: NO ejecutado ni certificado.** Se detectó `Code.exe` de
-  Windows y metadatos de instalación1.142.0, además de un comando `copilot` en WSL.
-  Esto no verifica una sesión WSL/Copilot operable, cuenta/políticas ni herramientas
-  llamadas en ese host. No se abrió UI, autenticó, instaló ni escribió configuración
-  personal. Límite del entorno de esta ejecución, no afirmar que falta el binario.
-  La prueba SDK permanece válida, pero no sustituye completar los pasos manuales.
+- **07.1:** official SDK, schemas/validation and three tools; does not prove a host.
+- **07.2:** real tools through SDK/stdio, existing index and local provider;
+  invalid/unknown ID/missing index, MCP↔HTTP TCP in both directions with AI_BUSY;
+  stdout protocol and private stderr, resources closed. Evidence in PROGRESS 30.
+- **07.3:** example/configuration checked against current official sources,
+  paths and schemas verified; SDK test of the **exact command of the example** from
+  another cwd, initialization/tool listing and document listing without inference.
+- **VS Code/Copilot host: NOT run nor certified.** A Windows `Code.exe` was detected
+  and installation metadata for 1.142.0, plus a `copilot` command in WSL.
+  This does not verify an operable WSL/Copilot session, account/policies nor tools
+  called in that host. No UI was opened, nothing was authenticated, installed nor personal
+  configuration written. A limit of this run's environment; do not claim the binary is missing.
+  The SDK test remains valid, but does not replace completing the manual steps.
 
-No garantiza compatibilidad con todos los hosts/versiones. El host controla su
-modelo, proveedor, telemetría, historial y envío de fragmentos: **Docvernia local no
-vuelve local al host Copilot**. Revise su política antes de darle documentos privados.
-IDs válidos no prueban entailment ni eliminan inyección/alucinaciones; los dos FAIL
-conductuales de04.4 siguen documentados. El corpus demo contiene respuestas a algunas
-preguntas; no es una evaluación independiente de calidad.
+It does not guarantee compatibility with all hosts/versions. The host controls its
+model, provider, telemetry, history and sending of fragments: **a local Docvernia does not
+make the Copilot host local**. Review its policy before giving it private documents.
+Valid IDs do not prove entailment nor eliminate injection/hallucinations; the two behavioral
+FAILs of 04.4 remain documented. The demo corpus contains answers to some
+questions; it is not an independent quality evaluation.
 
-## Fuentes oficiales (consultadas 2026-11-14)
+## Official sources (consulted 2026-11-14)
 
-- [Conectar servidores en VS Code](https://code.visualstudio.com/docs/copilot/customization/mcp-servers): Command(stdio), Session Target/Copilot, controles y verificación de llamada real.
-- [Referencia MCP actual](https://code.visualstudio.com/docs/agents/reference/mcp-configuration): `mcpServers`, configuración personal/remote, campos `cwd/env/tools`, incompatibilidad del viejo formato `servers`.
-- [Gestión y entornos remotos](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers): ejecución en el host del harness, configuración personal no reenviada, Show Output y reinicio.
-- [VS Code y WSL](https://code.visualstudio.com/docs/remote/wsl): ventana y entorno remoto WSL; no equivale a ejecutar directamente comandos Linux en Windows.
+- [Connecting servers in VS Code](https://code.visualstudio.com/docs/copilot/customization/mcp-servers): Command(stdio), Session Target/Copilot, controls and real-call verification.
+- [Current MCP reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration): `mcpServers`, personal/remote configuration, `cwd/env/tools` fields, incompatibility of the old `servers` format.
+- [Management and remote environments](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers): execution on the harness host, personal configuration not forwarded, Show Output and restart.
+- [VS Code and WSL](https://code.visualstudio.com/docs/remote/wsl): WSL remote window and environment; not equivalent to running Linux commands directly on Windows.
 
-No se escriben archivos `.mcp.json`, `.vscode/mcp.json` ni configuración global por
-esta guía. El JSON es un **ejemplo documental**, no una activación automática.
+This guide does not write `.mcp.json`, `.vscode/mcp.json` nor global configuration files.
+The JSON is a **documentation example**, not an automatic activation.

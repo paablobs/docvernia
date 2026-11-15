@@ -1,4 +1,4 @@
-"""Diagnóstico de metadatos Ollama; nunca carga, genera ni descarga modelos."""
+"""Ollama metadata diagnostics; never loads, generates or downloads models."""
 
 from dataclasses import dataclass
 from typing import Annotated
@@ -10,7 +10,7 @@ from docvernia.config import Settings
 
 
 class DoctorError(Exception):
-    """Error esperado con código y mensaje seguros, sin payload del servidor."""
+    """Expected error with a safe code and message, without the server payload."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -57,7 +57,7 @@ class _EmbeddingModel(_Model):
         if value is not None:
             value = value.removeprefix("sha256:").lower()
             if len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
-                raise ValueError("Digest no válido")
+                raise ValueError("Invalid digest")
         return value
 
 
@@ -66,7 +66,7 @@ class _EmbeddingTags(_Metadata):
 
 
 def _canonical_name(name: str) -> str:
-    """Solo un tag ausente equivale a :latest; preservar namespace y otros tags."""
+    """Only a missing tag is equivalent to :latest; preserve namespace and other tags."""
     return name if ":" in name.rsplit("/", 1)[-1] else f"{name}:latest"
 
 
@@ -76,29 +76,29 @@ def _get_metadata(client: httpx.Client, path: str) -> object:
     except httpx.TimeoutException:
         raise DoctorError(
             "OLLAMA_TIMEOUT",
-            "Ollama no respondió a tiempo; comprueba el servicio y OLLAMA_TIMEOUT_SECONDS.",
+            "Ollama did not respond in time; check the service and OLLAMA_TIMEOUT_SECONDS.",
         ) from None
     except httpx.RequestError:
         raise DoctorError(
             "OLLAMA_UNREACHABLE",
-            "No se pudo contactar Ollama; comprueba el servicio y OLLAMA_BASE_URL.",
+            "Could not reach Ollama; check the service and OLLAMA_BASE_URL.",
         ) from None
     if response.status_code != 200:
         raise DoctorError(
             "OLLAMA_HTTP_ERROR",
-            f"Ollama devolvió HTTP {response.status_code} en metadatos; "
-            "comprueba servicio/puerto. No se siguen redirecciones.",
+            f"Ollama returned HTTP {response.status_code} for metadata; "
+            "check the service/port. Redirects are not followed.",
         )
     try:
         return response.json()
     except ValueError:
         raise DoctorError(
-            "OLLAMA_INVALID_RESPONSE", "Ollama devolvió metadatos JSON inválidos."
+            "OLLAMA_INVALID_RESPONSE", "Ollama returned invalid JSON metadata."
         ) from None
 
 
 def embedding_identity(settings: Settings) -> EmbeddingIdentity:
-    """Solo GET tags: requiere únicamente embeddings, sin cargas/pull ni LLM."""
+    """GET tags only: requires only embeddings, no loads/pull or LLM."""
     with httpx.Client(
         base_url=str(settings.ollama_base_url),
         timeout=settings.ollama_timeout_seconds,
@@ -108,23 +108,23 @@ def embedding_identity(settings: Settings) -> EmbeddingIdentity:
         try:
             tags = _EmbeddingTags.model_validate(_get_metadata(client, "/api/tags"))
         except ValidationError:
-            raise DoctorError("OLLAMA_INVALID_RESPONSE", "Identidad de modelo inválida.") from None
+            raise DoctorError("OLLAMA_INVALID_RESPONSE", "Invalid model identity.") from None
     name = _canonical_name(settings.embed_model)
     matching = [model for model in tags.models if _canonical_name(model.name) == name]
     if not matching:
-        raise DoctorError("MODEL_MISSING", "Falta el modelo de embeddings; revisar ollama list.")
+        raise DoctorError("MODEL_MISSING", "The embeddings model is missing; check ollama list.")
     if any(model.remote_host or model.remote_model for model in matching):
-        raise DoctorError("MODEL_REMOTE", "Embeddings debe ser un modelo local, no remoto.")
+        raise DoctorError("MODEL_REMOTE", "Embeddings must be a local model, not a remote one.")
     if len({model.digest for model in matching}) != 1:
-        raise DoctorError("MODEL_AMBIGUOUS", "La etiqueta declara identidades contradictorias.")
+        raise DoctorError("MODEL_AMBIGUOUS", "The tag declares contradictory identities.")
     return EmbeddingIdentity(name, matching[0].digest)
 
 
 def check_ollama(settings: Settings) -> DoctorReport:
-    """Comprobar versión y ambos nombres locales con dos GET, sin efectos de modelo.
+    """Check the version and both local names with two GETs, without model side effects.
 
-    Disponibilidad significa listado en disco, no residencia, inferencia, GPU o
-    capacidades verificadas. El cliente es propio, sin SDK/credenciales heredadas.
+    Availability means listed on disk, not residency, inference, GPU or verified
+    capabilities. The client is our own, with no inherited SDK/credentials.
     """
     with httpx.Client(
         base_url=str(settings.ollama_base_url),
@@ -137,7 +137,7 @@ def check_ollama(settings: Settings) -> DoctorReport:
             tags = _Tags.model_validate(_get_metadata(client, "/api/tags"))
         except ValidationError:
             raise DoctorError(
-                "OLLAMA_INVALID_RESPONSE", "La estructura de metadatos Ollama no es válida."
+                "OLLAMA_INVALID_RESPONSE", "The Ollama metadata structure is not valid."
             ) from None
 
     requested = (_canonical_name(settings.llm_model), _canonical_name(settings.embed_model))
@@ -149,9 +149,9 @@ def check_ollama(settings: Settings) -> DoctorReport:
     if missing:
         raise DoctorError(
             "MODEL_MISSING",
-            "Modelos no disponibles: "
+            "Models not available: "
             + ", ".join(missing)
-            + ". Revisa los nombres configurados y `ollama list`; doctor no descarga modelos.",
+            + ". Check the configured names and `ollama list`; doctor does not download models.",
         )
     if any(
         _canonical_name(model.name) in requested and (model.remote_host or model.remote_model)
@@ -159,6 +159,6 @@ def check_ollama(settings: Settings) -> DoctorReport:
     ):
         raise DoctorError(
             "MODEL_REMOTE",
-            "Un modelo seleccionado declara un upstream remoto; usa modelos locales.",
+            "A selected model declares a remote upstream; use local models.",
         )
     return DoctorReport(version.version, *requested)

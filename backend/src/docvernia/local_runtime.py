@@ -1,11 +1,11 @@
-"""Política de logging del proceso API oficial; no toca configuración persistente."""
+"""Logging policy of the official API process; does not touch persistent configuration."""
 
 import logging
 from typing import Any
 
 
 class PrivateFormatter(logging.Formatter):
-    """No evaluar mensajes/args ni formatear excepción, stack, nombre o contenido."""
+    """Do not evaluate messages/args or format exception, stack, name or content."""
 
     def __init__(self, *, use_colors: bool | None = None) -> None:
         super().__init__()
@@ -23,7 +23,7 @@ class PrivateFormatter(logging.Formatter):
 
 class DiscardAccess(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
-        # Uvicorn elimina handlers con access_log=False; evitar también lastResort.
+        # Uvicorn removes handlers with access_log=False; also avoid lastResort.
         return False
 
 

@@ -1,7 +1,7 @@
-"""Descubrimiento/lectura Markdown sin red, normalización, chunks ni persistencia.
+"""Markdown discovery/reading without network, normalization, chunks or persistence.
 
-Linux/WSL2: los descriptores anclan identidades, no una instantánea transaccional.
-El operador debe mantener estable el corpus mientras se lee.
+Linux/WSL2: descriptors anchor identities, not a transactional snapshot.
+The operator must keep the corpus stable while it is read.
 """
 
 import errno
@@ -44,7 +44,7 @@ class CorpusRead:
 
 
 class CorpusError(Exception):
-    """Error seguro: código y ruta relativa; nunca contenido o excepción de SO."""
+    """Safe error: code and relative path; never content or an OS exception."""
 
     def __init__(self, code: str, message: str, path: str = ".") -> None:
         self.code = code
@@ -54,10 +54,8 @@ class CorpusError(Exception):
 
 def _io_error(error: OSError, path: str) -> CorpusError:
     if error.errno in (errno.ELOOP, errno.ENOTDIR):
-        return CorpusError("UNSAFE_PATH", "La ruta cambió o contiene un enlace no permitido", path)
-    return CorpusError(
-        "READ_ERROR", "No se pudo leer el corpus; revisar acceso y estabilidad", path
-    )
+        return CorpusError("UNSAFE_PATH", "The path changed or contains a disallowed link", path)
+    return CorpusError("READ_ERROR", "Could not read the corpus; check access and stability", path)
 
 
 @contextmanager
@@ -75,8 +73,8 @@ def _opened(name: str, flags: int, parent: int | None, path: str) -> Iterator[in
 @contextmanager
 def _root_fd(root: Path) -> Iterator[int]:
     if not root.is_absolute() or any(part in (".", "..") for part in root.parts[1:]):
-        raise CorpusError("UNSAFE_PATH", "DOCS_DIR debe ser una ruta absoluta resuelta")
-    # No abrir de golpe por pathname: un ancestro también puede ser un symlink.
+        raise CorpusError("UNSAFE_PATH", "DOCS_DIR must be a resolved absolute path")
+    # Do not open by pathname in one go: an ancestor can also be a symlink.
     fd = os.open("/", _DIRECTORY_FLAGS)
     try:
         for part in root.parts[1:]:
@@ -103,7 +101,7 @@ def _signature(info: os.stat_result) -> tuple[int, ...]:
 def _check_unchanged(before: os.stat_result, after: os.stat_result, path: str) -> None:
     if _signature(before) != _signature(after):
         raise CorpusError(
-            "CORPUS_CHANGED", "El corpus cambió durante la lectura; reintentar estable", path
+            "CORPUS_CHANGED", "The corpus changed during reading; retry with a stable corpus", path
         )
 
 
@@ -135,18 +133,18 @@ class _Reader:
                 self.entries_seen += 1
                 if self.entries_seen > MAX_SCAN_ENTRIES:
                     raise CorpusError(
-                        "SCAN_LIMIT", f"Más de {MAX_SCAN_ENTRIES} entradas en el corpus", relative
+                        "SCAN_LIMIT",
+                        f"More than {MAX_SCAN_ENTRIES} entries in the corpus",
+                        relative,
                     )
                 name = entry.name
                 if name in ("", ".", "..") or "/" in name or "\x00" in name:
-                    raise CorpusError("UNSAFE_PATH", "Componente de ruta no permitido", relative)
-                # Los nombres POSIX no UTF-8 no son publicables como paths Unicode.
+                    raise CorpusError("UNSAFE_PATH", "Disallowed path component", relative)
+                # Non-UTF-8 POSIX names cannot be published as Unicode paths.
                 try:
                     name.encode("utf-8", errors="strict")
                 except UnicodeError:
-                    raise CorpusError(
-                        "INVALID_PATH", "Nombre de archivo no UTF-8", relative
-                    ) from None
+                    raise CorpusError("INVALID_PATH", "Non-UTF-8 file name", relative) from None
                 names.append(name)
         return sorted(names)
 
@@ -169,7 +167,7 @@ class _Reader:
                     if depth >= MAX_DIRECTORY_DEPTH:
                         raise CorpusError(
                             "DEPTH_LIMIT",
-                            f"Más de {MAX_DIRECTORY_DEPTH} niveles de directorios",
+                            f"More than {MAX_DIRECTORY_DEPTH} directory levels",
                             path,
                         )
                     with _opened(name, _DIRECTORY_FLAGS, fd, path) as child:
@@ -191,33 +189,33 @@ class _Reader:
     def read_file(self, parent: int, name: str, path: str, info: os.stat_result) -> None:
         self.files_seen += 1
         if self.files_seen > self.settings.max_files:
-            raise CorpusError(
-                "FILE_COUNT_LIMIT", "Demasiados archivos Markdown; revisar MAX_FILES", path
-            )
+            raise CorpusError("FILE_COUNT_LIMIT", "Too many Markdown files; check MAX_FILES", path)
         if info.st_nlink != 1:
-            raise CorpusError("UNSAFE_PATH", "No se admiten Markdown con hardlinks múltiples", path)
+            raise CorpusError(
+                "UNSAFE_PATH", "Markdown files with multiple hardlinks are not supported", path
+            )
         remaining = self.settings.max_total_bytes - self.total_bytes
         self.check_size(info.st_size, remaining, path)
         with _opened(name, _FILE_FLAGS, parent, path) as fd:
             opened = os.fstat(fd)
             if not stat.S_ISREG(opened.st_mode):
-                raise CorpusError("UNSAFE_PATH", "El Markdown dejó de ser un archivo regular", path)
+                raise CorpusError(
+                    "UNSAFE_PATH", "The Markdown file stopped being a regular file", path
+                )
             _check_unchanged(info, opened, path)
             raw = _read_bounded(fd, min(self.settings.max_file_bytes, remaining))
             self.check_size(len(raw), remaining, path)
             _check_unchanged(opened, os.fstat(fd), path)
-            # No depender de la granularidad de timestamps para detectar reemplazos.
+            # Do not rely on timestamp granularity to detect replacements.
             _check_unchanged(opened, os.stat(name, dir_fd=parent, follow_symlinks=False), path)
             if len(raw) != opened.st_size:
-                raise CorpusError(
-                    "CORPUS_CHANGED", "El tamaño leído no coincide con el archivo", path
-                )
+                raise CorpusError("CORPUS_CHANGED", "The size read does not match the file", path)
         try:
             text = raw.decode("utf-8", errors="strict")
         except UnicodeError:
-            raise CorpusError("INVALID_UTF8", "Markdown no es UTF-8 válido", path) from None
+            raise CorpusError("INVALID_UTF8", "Markdown is not valid UTF-8", path) from None
         if "\x00" in text:
-            raise CorpusError("INVALID_CONTENT", "Markdown contiene NUL binario", path)
+            raise CorpusError("INVALID_CONTENT", "Markdown contains a binary NUL", path)
         self.total_bytes += len(raw)
         if not text.removeprefix("\ufeff").strip():
             self.skipped.append(SkippedPath(path, "empty"))
@@ -227,19 +225,19 @@ class _Reader:
     def check_size(self, size: int, remaining: int, path: str) -> None:
         if size > self.settings.max_file_bytes:
             raise CorpusError(
-                "FILE_SIZE_LIMIT", "Markdown excede MAX_FILE_BYTES; no se trunca", path
+                "FILE_SIZE_LIMIT", "Markdown exceeds MAX_FILE_BYTES; not truncated", path
             )
         if size > remaining:
             raise CorpusError(
-                "TOTAL_SIZE_LIMIT", "Corpus excede MAX_TOTAL_BYTES; no se trunca", path
+                "TOTAL_SIZE_LIMIT", "Corpus exceeds MAX_TOTAL_BYTES; not truncated", path
             )
 
 
 def read_corpus(settings: Settings) -> CorpusRead:
-    """Leer todo o fallar; raíz ausente es error, corpus vacío es resultado vacío.
+    """Read everything or fail; a missing root is an error, an empty corpus is an empty result.
 
-    Markdown vacíos/blancos consumen presupuesto y se informan como omitidos.
-    Nunca se siguen symlinks. No crea rutas ni ejecuta instrucciones de documentos.
+    Empty/blank Markdown files consume budget and are reported as skipped.
+    Symlinks are never followed. It creates no paths and runs no document instructions.
     """
     reader = _Reader(settings)
     try:

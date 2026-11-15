@@ -1,217 +1,217 @@
-# Arquitectura de Docvernia
+# Docvernia architecture
 
-Contrato del prototipo local, contrastado con el código en la tarea **09.2**.
-No es una promesa de seguridad o de calidad semántica. Para operaciones y requisitos,
-consulte el [README](../README.md); para evidencia fechada, [PROGRESS](../PROGRESS.md).
-No se cambia el diseño ni la configuración del producto con este documento.
+Contract of the local prototype, checked against the code in task **09.2**.
+It is not a promise of security or semantic quality. For operations and requirements,
+see the [README](../README.md); for dated evidence, [PROGRESS](../PROGRESS.md).
+This document does not change the product's design or configuration.
 
-## Capas y flujo
+## Layers and flow
 
 ```text
-                INDEXADO (CLI, con lectores detenidos)
-Markdown UTF-8 --> corpus --> chunking --> embeddinggemma vía Ollama loopback
+                INDEXING (CLI, with readers stopped)
+UTF-8 Markdown --> corpus --> chunking --> embeddinggemma via loopback Ollama
                      |                         |
-                 fingerprint            vectores medidos/validados
+                 fingerprint            measured/validated vectors
                                                |
-                            Chroma local en generación candidata
+                            local Chroma in a candidate generation
                                                |
-                        cerrar --> reabrir --> verificar --> ACTIVE
+                        close --> reopen --> verify --> ACTIVE
 
-                 CONSULTA (mismo INDEX_DIR y corpus estable)
-CLI / HTTP --> SearchService --> embedding de pregunta --> Chroma activo
-                                     |                    + procedencia
+                 QUERY (same INDEX_DIR and a stable corpus)
+CLI / HTTP --> SearchService --> question embedding --> active Chroma
+                                     |                    + provenance
                                      +-------- hits -----------+
                                                               |
                  AnswerService --> build_context <-------------+
                                         |
-                                  qwen3:4b local
+                                  local qwen3:4b
                                         |
-                            JSON estricto + IDs admitidos
+                            strict JSON + admitted IDs
                                         |
-                         respuesta con fuentes / abstención / error
+                         answer with sources / abstention / error
 
-UI React --> HTTP FastAPI --> servicios anteriores
-host MCP --> stdio --> DocumentCatalog / SearchService (sin generación LLM)
+React UI --> FastAPI HTTP --> the services above
+MCP host --> stdio --> DocumentCatalog / SearchService (no LLM generation)
 ```
 
-Las capas no se llaman mediante HTTP a sí mismas. API, CLI y MCP componen servicios
-Python comunes. No hay Redis, Celery, base remota, cola IA, servidor de embeddings
-adicional ni credenciales de proveedor. LlamaIndex conecta los adaptadores locales;
-Chroma es la persistencia vectorial, no la fuente de verdad del texto original.
+The layers do not call each other over HTTP. The API, CLI and MCP compose common
+Python services. There is no Redis, Celery, remote database, AI queue, extra
+embeddings server or provider credentials. LlamaIndex connects the local adapters;
+Chroma is the vector persistence, not the source of truth for the original text.
 
-## Corpus y chunking
+## Corpus and chunking
 
-Fuentes: [corpus.py](../backend/src/docvernia/corpus.py),
+Sources: [corpus.py](../backend/src/docvernia/corpus.py),
 [chunking.py](../backend/src/docvernia/chunking.py).
 
-- Corpus demo: diez Markdown ficticios de Brisal 0.4. Las instrucciones que aparecen
-  dentro de esos documentos pertenecen a la ficción y no son comandos de Docvernia.
-- Lee Markdown UTF-8, conserva texto original y coordenadas reproducibles. Lectura
-  acotada con validación de rutas/tipos y descriptores sin seguir symlinks; límites
-  de recorrido, archivos y bytes. Distingue rutas omitidas de errores y el rebuild
-  informa el recuento `skipped`. No PDF, OCR ni archivos subidos por HTTP.
-- Fragmentos deterministas: objetivo 350, máximo 400, solapamiento 50. La unidad
-  usada es **byte UTF-8 como proxy conservador de tokens**, no un tokenizer real.
-  Se preservan IDs, título/ruta/sección, líneas y offsets del texto original.
-- Fingerprint de corpus sobre fuentes originales y política de chunking en el
-  manifiesto. El índice no sustituye los archivos: editarlos invalida las lecturas
-  hasta una reconstrucción deliberada.
-- La representación especial de chunks solo de espacios puede tomar un vecino
-  del mismo documento para embeddings; no altera texto ni IDs almacenados. No es
-  una interpretación semántica de whitespace.
+- Demo corpus: ten fictitious Markdown files about Brisal 0.4. Instructions that appear
+  inside those documents belong to the fiction and are not Docvernia commands.
+- Reads UTF-8 Markdown and keeps the original text and reproducible coordinates.
+  Bounded reading with path/type validation and descriptors that do not follow symlinks;
+  limits on traversal, files and bytes. It distinguishes skipped paths from errors and
+  the rebuild reports the `skipped` count. No PDF, OCR or files uploaded over HTTP.
+- Deterministic fragments: target 350, maximum 400, overlap 50. The unit used is the
+  **UTF-8 byte as a conservative proxy for tokens**, not a real tokenizer. IDs,
+  title/path/section, lines and offsets of the original text are preserved.
+- Corpus fingerprint over the original sources and the chunking policy in the
+  manifest. The index does not replace the files: editing them invalidates reads
+  until a deliberate rebuild.
+- The special representation of whitespace-only chunks may take a neighbor from the
+  same document for embeddings; it does not alter stored text or IDs. It is not a
+  semantic interpretation of whitespace.
 
-## Indice y compatibilidad
+## Index and compatibility
 
-Fuentes: [manifest.py](../backend/src/docvernia/manifest.py),
+Sources: [manifest.py](../backend/src/docvernia/manifest.py),
 [storage.py](../backend/src/docvernia/storage.py),
 [generations.py](../backend/src/docvernia/generations.py),
 [indexing.py](../backend/src/docvernia/indexing.py).
 
-`IndexSpec` compara nombre canónico y digest del modelo de embeddings, dimensión
-**medida**, fingerprint de corpus y configuración/política de almacenamiento y
-chunking. No basta con que exista una carpeta o coincida el nombre del modelo.
-La dimensión histórica fue 768; no se codifica como supuesto universal. Se validan
-cardinalidad, números finitos, dimensión, vectores no nulos y representación float32.
-Chroma no tiene embedding function predeterminada: no descarga otra ni sustituye
-el modelo si hay un fallo.
+`IndexSpec` compares the canonical name and digest of the embeddings model, the
+**measured** dimension, the corpus fingerprint and the storage and chunking
+configuration/policy. A folder existing or the model name matching is not enough.
+The historical dimension was 768; it is not hard-coded as a universal assumption.
+Cardinality, finite numbers, dimension, non-null vectors and float32 representation are
+validated. Chroma has no default embedding function: it does not download another one
+or substitute the model on failure.
 
-En `INDEX_DIR` (por defecto `data/index`):
+In `INDEX_DIR` (default `data/index`):
 
 ```text
-.lock                            lock de lectores/rebuild
-.ai.lock                         exclusión IA cooperante por índice
-ACTIVE                           puntero JSON a generación + hash de manifiesto
-generations/gen_<uuid>/index/    manifiesto y almacenamiento Chroma de esa generación
+.lock                            reader/rebuild lock
+.ai.lock                         cooperating per-index AI exclusion
+ACTIVE                           JSON pointer to a generation + manifest hash
+generations/gen_<uuid>/index/    manifest and Chroma storage of that generation
 ```
 
-Las rutas de generación no se renombrarán mientras haya clientes Chroma vivos.
-Un rebuild toma lock exclusivo, construye un candidato en ruta final aislada,
-cierra writer y clientes, reabre y verifica recuento y todos los IDs/textos;
-recomprueba corpus/modelo y publica `ACTIVE` por reemplazo atómico. Mantiene las
-generaciones anteriores. No hay migración de layout antiguo ni limpieza automática
-de generaciones publicadas. Solo puede limpiar su propio candidato antes de
-intentar activación; si esta es incierta, lo conserva y no promete rollback.
-No se prueba durabilidad universal frente a fallos del hardware/filesystem.
+Generation paths will not be renamed while live Chroma clients exist. A rebuild takes
+an exclusive lock, builds a candidate at an isolated final path, closes the writer and
+clients, reopens and verifies the count and all IDs/texts; it rechecks corpus/model and
+publishes `ACTIVE` by atomic replacement. It keeps previous generations. There is no
+migration of the old layout and no automatic cleanup of published generations. It may
+only clean up its own candidate before attempting activation; if activation is
+uncertain, it keeps it and does not promise rollback. Universal durability against
+hardware/filesystem failures is not tested.
 
-Los lectores cooperantes toman lock compartido y rechazan reconstrucción simultánea.
-IA toma además un lock exclusivo no bloqueante **por INDEX_DIR**. Orden: índice
-antes de IA; `ask` conserva ambos durante recuperación, contexto, generación y
-cierre, sin adquirirlos recursivamente. Los rechazos son `INDEX_BUSY` / `AI_BUSY`,
-no cola ni reintento automático. Locks POSIX cooperantes: no controlan editores
-externos ni otras aplicaciones, y no equivalen a una transacción del filesystem.
+Cooperating readers take a shared lock and reject a simultaneous rebuild. AI work
+additionally takes a non-blocking exclusive lock **per INDEX_DIR**. Order: index before
+AI; `ask` holds both during retrieval, context, generation and closing, without
+acquiring them recursively. Rejections are `INDEX_BUSY` / `AI_BUSY`, with no queue or
+automatic retry. Cooperating POSIX locks: they do not control external editors or other
+applications, and are not equivalent to a filesystem transaction.
 
-## Recuperacion, contexto y respuesta
+## Retrieval, context and answer
 
-Fuentes: [catalog.py](../backend/src/docvernia/catalog.py),
+Sources: [catalog.py](../backend/src/docvernia/catalog.py),
 [search.py](../backend/src/docvernia/search.py),
 [context.py](../backend/src/docvernia/context.py),
 [answer.py](../backend/src/docvernia/answer.py),
 [local_models.py](../backend/src/docvernia/local_models.py).
 
-**Catálogo:** abre la generación activa, verifica manifiesto/fingerprint y coteja
-metadatos/textos contra fuentes y chunks regenerados, sin inferencia. Listar/leer
-no verifica la compatibilidad vectorial con el modelo actual. `GET /status` expone
-`semantic_compatibility: not_checked`, no un índice listo para cualquier búsqueda.
+**Catalog:** opens the active generation, verifies manifest/fingerprint and checks
+metadata/texts against sources and regenerated chunks, without inference. Listing/reading
+does not verify vector compatibility with the current model. `GET /status` exposes
+`semantic_compatibility: not_checked`, not an index ready for any search.
 
-**Búsqueda:** valida pregunta/top-k, comprueba identidad del modelo antes y después
-del embedding real de la pregunta, forma la spec actual y abre el índice compatible.
-Valida procedencia/texto/metadatos de cada hit contra el corpus actual; no audita
-todos los registros no recuperados. Recomprueba fingerprint al finalizar.
-`score = 1 - distancia coseno`, sin probabilidad calibrada ni umbral universal
-activado. Top-k por defecto 4, rango 1–20; pregunta no vacía, límite por defecto
-2000 caracteres, tipos estrictos en HTTP/MCP.
+**Search:** validates the question/top-k, checks the model identity before and after the
+real question embedding, forms the current spec and opens the compatible index.
+It validates provenance/text/metadata of each hit against the current corpus; it does
+not audit all records that were not retrieved. It rechecks the fingerprint at the end.
+`score = 1 - cosine distance`, with no calibrated probability and no universal
+threshold enabled. Default top-k 4, range 1–20; non-empty question, default limit
+2000 characters, strict types in HTTP/MCP.
 
-**Contexto:** empaqueta pregunta y metadatos/fragmentos en JSON escapado con
-separación de instrucciones y datos no confiables. Admite fragmentos completos en
-orden, sin truncarlos arbitrariamente, según un presupuesto conservador: instrucción,
-pregunta, schema/control, framing, reserva de salida y margen de retry. Puede omitir
-fragmentos recuperados; la ausencia de contexto admitido no es un error de transporte.
-El proxy de bytes y los márgenes no son un recuento exacto de tokens del tokenizer.
+**Context:** packs the question and metadata/fragments into escaped JSON, separating
+instructions from untrusted data. It admits complete fragments in order, without
+arbitrarily truncating them, according to a conservative budget: instruction, question,
+schema/control, framing, output reserve and retry margin. It may omit retrieved
+fragments; the absence of admitted context is not a transport error. The byte proxy
+and the margins are not an exact token count from the tokenizer.
 
-**Generación:** contexto 4096, máximo de salida 512, temperatura 0, `think=False`,
-`keep_alive=0`, timeout 120 por fase/inactividad por defecto. Verifica perfil de
-plantilla/capacidades y métricas de Ollama; no permite truncado/shift silencioso.
-Una modificación de modelo/plantilla puede ser rechazada aunque el nombre coincida.
-El timeout no es deadline total ni garantiza cancelación inmediata de un worker.
+**Generation:** context 4096, maximum output 512, temperature 0, `think=False`,
+`keep_alive=0`, timeout 120 per phase/inactivity by default. It verifies the
+template/capability profile and Ollama metrics; it does not allow silent truncation/shift.
+A model/template modification may be rejected even if the name matches. The timeout is
+not a total deadline nor a guarantee of immediately cancelling a worker.
 
-Valida JSON estricto (`status/answer/citations`), sin rescatar IDs inválidos:
-`answered` exige al menos una cita admitida; `insufficient_evidence` exige cero y
-usa mensaje canónico. Solo una segunda generación ante fallo de validación, sin
-reinsertar salida rechazada ni ampliar IDs; no retry de transporte. API/CLI exponen
-las fuentes realmente citadas, no todas las candidatas. Un error de modelo/índice
-se devuelve como error, no como abstención ni respuesta vacía exitosa.
+It validates strict JSON (`status/answer/citations`), without rescuing invalid IDs:
+`answered` requires at least one admitted citation; `insufficient_evidence` requires
+zero and uses the canonical message. Only a second generation on a validation failure,
+without reinserting the rejected output or widening IDs; no transport retry. The API/CLI
+expose the sources actually cited, not all candidates. A model/index error is returned as
+an error, not as an abstention or a successful empty answer.
 
-**Frontera semántica:** ni esos contratos ni una cita válida comprueban entailment,
-resistencia completa a inyección o veracidad. Los FAIL reales siguen en
-[evidencia 04.4](evidence-04.4.md) y [evaluación 08.4](../evals/final-results.md).
+**Semantic boundary:** neither these contracts nor a valid citation check entailment,
+full injection resistance or truthfulness. The real FAILs remain in
+[04.4 evidence](evidence-04.4.md) and the [08.4 evaluation](../evals/final-results.md).
 
 ## Interfaces
 
-Fuentes: [CLI](../backend/src/docvernia/cli.py), [API](../backend/src/docvernia/api.py),
+Sources: [CLI](../backend/src/docvernia/cli.py), [API](../backend/src/docvernia/api.py),
 [DTOs](../backend/src/docvernia/http_contracts.py),
-[errores](../backend/src/docvernia/http_errors.py),
+[errors](../backend/src/docvernia/http_errors.py),
 [MCP](../backend/src/docvernia/mcp_server.py),
-[cliente UI](../frontend/src/apiClient.ts).
+[UI client](../frontend/src/apiClient.ts).
 
-| Entrada | Contrato |
+| Entry point | Contract |
 |---|---|
-| CLI | `--version`; `doctor`, `index`, `search QUERY [--top-k N]`, `ask QUERY [--top-k N]`, `api`, `mcp`. Sin flags host/puerto ni comandos de descarga. |
-| HTTP | Solo `GET /health`, `/status`, `/documents`, `/documents/{document_id}`, `POST /search`, `/ask`. Sin Swagger/Redoc públicos. |
-| POST search/ask | Objeto `query` y `top_k` opcional o null para default; no se aceptan campos extra, rutas, prompts de sistema ni opciones de proveedor. |
-| Respuesta ask | `status`, `answer`, `sources`, `elapsed_ms`, `models_used`; cada fuente tiene chunk/document ID, path, heading, start/end_line, text y score. |
-| Errores HTTP | `code/message/details` saneados. Input 422, busy 409, dependencias no disponibles 503, interno 500; otros códigos de índice/catálogo tienen mapeo explícito en código. |
-| Estado | Modelos downloaded present/missing/unknown, residencia unknown. Catálogo validado no implica vectores compatibles; health solo liveness. |
-| MCP | SDK oficial, stdio, tres tools de lectura; mismos servicios/locks, schemas de entrada/salida y errores con `isError`. Sin herramienta de LLM ni HTTP MCP. |
+| CLI | `--version`; `doctor`, `index`, `search QUERY [--top-k N]`, `ask QUERY [--top-k N]`, `api`, `mcp`. No host/port flags or download commands. |
+| HTTP | Only `GET /health`, `/status`, `/documents`, `/documents/{document_id}`, `POST /search`, `/ask`. No public Swagger/Redoc. |
+| POST search/ask | Object with `query` and optional `top_k` or null for the default; extra fields, paths, system prompts and provider options are not accepted. |
+| Ask response | `status`, `answer`, `sources`, `elapsed_ms`, `models_used`; each source has chunk/document ID, path, heading, start/end_line, text and score. |
+| HTTP errors | Sanitized `code/message/details`. Input 422, busy 409, dependencies unavailable 503, internal 500; other index/catalog codes have an explicit mapping in code. |
+| Status | Models downloaded present/missing/unknown, residency unknown. A validated catalog does not imply compatible vectors; health is liveness only. |
+| MCP | Official SDK, stdio, three read tools; same services/locks, input/output schemas and errors with `isError`. No LLM tool and no HTTP MCP. |
 
-UI React usa endpoint fijo `http://127.0.0.1:8000`, GET status al montar/actualizar
-y POST ask solo por envío explícito. Sin retry automático/redirect/credentials,
-con límites de lectura y validación DTO en runtime. Preserva pregunta ante fallo,
-estados accesibles y fuentes expandibles. Markdown con allowlist, sin HTML crudo,
-imágenes ni ejecución de contenido; enlaces absolutos HTTP(S) bajo acción humana.
-Las pruebas de accesibilidad/contraste anteriores no equivalen a una auditoría WCAG.
+The React UI uses the fixed endpoint `http://127.0.0.1:8000`, GET status on mount/refresh
+and POST ask only on explicit submission. No automatic retry/redirect/credentials,
+with read limits and runtime DTO validation. It preserves the question on failure,
+accessible states and expandable sources. Markdown with an allowlist, no raw HTML,
+images or content execution; absolute HTTP(S) links under human action.
+The earlier accessibility/contrast tests are not equivalent to a WCAG audit.
 
-## Fronteras de seguridad y privacidad
+## Security and privacy boundaries
 
-- Configuración [config.py](../backend/src/docvernia/config.py): env > dotenv raíz >
-  defaults; raíz seleccionada antes de dotenv, nunca por cwd. Sin claves externas
-  necesarias; URL Ollama restringida a loopback y modelos locales, sin fallback cloud.
-- API oficial en `127.0.0.1:8000`; UI dev 5173 / preview 4173. Host numérico y
-  orígenes CORS exactos, sin credenciales. No autenticación, autorización multiusuario
-  ni aislamiento de otros procesos locales. No promete resolver riesgos de forwarding
-  WSL/Windows ni habilita exposición a LAN/Internet.
-- [Logging oficial](../backend/src/docvernia/local_runtime.py) y
-  [frontera HTTP](../backend/src/docvernia/local_http.py): access logs apagados,
-  errores propios sin payload/stack y eventos fijos, también en stderr MCP.
-  Stdout MCP reservado a protocolo. Telemetría Chroma/LlamaIndex desactivada;
-  esto no controla todos los logs del SO/Ollama/nativo/terminal/navegador.
-- MCP devuelve documentos a un host externo bajo la política del operador; su
-  proveedor, historial, herramientas y retención son independientes. No afirmar
-  que Copilot sea local ni que una lista de tools pruebe una llamada real.
-- Los documentos son datos no confiables. No ejecutar órdenes contenidas en chunks.
-  No hay garantía de eliminación de prompt injection o de protección de canaries.
-- Los reportes de evaluación guardan texto completo y deben tratarse como privados;
-  solo la evidencia seleccionada del corpus ficticio se versiona. Ni índices ni
-  `.env` ni modelos forman parte de un checkout limpio.
+- Configuration [config.py](../backend/src/docvernia/config.py): env > root dotenv >
+  defaults; root selected before dotenv, never by cwd. No external keys needed;
+  Ollama URL restricted to loopback and local models, no cloud fallback.
+- Official API at `127.0.0.1:8000`; dev UI 5173 / preview 4173. Numeric Host and
+  exact CORS origins, no credentials. No authentication, multi-user authorization or
+  isolation from other local processes. It does not promise to resolve WSL/Windows
+  forwarding risks nor enable LAN/Internet exposure.
+- [Official logging](../backend/src/docvernia/local_runtime.py) and
+  [HTTP boundary](../backend/src/docvernia/local_http.py): access logs off,
+  own errors without payload/stack and fixed events, also on MCP stderr.
+  MCP stdout reserved for the protocol. Chroma/LlamaIndex telemetry disabled;
+  this does not control all OS/Ollama/native/terminal/browser logs.
+- MCP returns documents to an external host under the operator's policy; its
+  provider, history, tools and retention are independent. Do not claim that
+  Copilot is local nor that a tool list proves a real call.
+- Documents are untrusted data. Do not execute commands contained in chunks.
+  There is no guarantee of eliminating prompt injection or of protecting canaries.
+- Evaluation reports store full text and must be treated as private;
+  only the selected evidence from the fictitious corpus is versioned. Neither indexes
+  nor `.env` nor models are part of a clean checkout.
 
-## Configuracion, pruebas y evidencia
+## Configuration, tests and evidence
 
-Los defaults y todos los comandos de usuario están en [README](../README.md),
-no se duplican scripts operativos aquí. Locks y manifiesto fijan contratos distintos:
-locks de dependencias no fijan los pesos descargados ni certifican hardware.
+The defaults and all user commands are in the [README](../README.md);
+operational scripts are not duplicated here. Locks and manifest fix different contracts:
+dependency locks do not pin the downloaded weights nor certify hardware.
 
-[CI](ci.md) ejecuta checks sin modelos con fixtures/vectores sintéticos. La prueba
-MCP/stdio por SDK demuestra protocolo, no una sesión interactiva del host.
-[La guía MCP](mcp-connection.md) conserva esa limitación. La copia limpia de checks
-09.1 no es la futura verificación completa RAG 09.4.
+[CI](ci.md) runs checks without models, with fixtures/synthetic vectors. The
+MCP/stdio test through the SDK demonstrates the protocol, not an interactive host
+session. [The MCP guide](mcp-connection.md) keeps that limitation. The clean copy of
+checks 09.1 is not the future full RAG verification 09.4.
 
-[Runner](../evals/runner.md): fixtures offline separados de inferencia real;
-observaciones internas de una misma llamada capturan candidatos/contexto admitido
-sin enviar gold al modelo ni hacer una segunda recuperación. Reportes privados con
-procedencia/identidad/huellas y archivos exclusivos 0600. Métricas mecánicas no
-miden factualidad: citas admitidas != citas que respaldan la respuesta; error !=
-abstención. Reservado consumido una sola vez, no ajustar después de observarlo.
+[Runner](../evals/runner.md): offline fixtures separate from real inference;
+internal observations from a single call capture candidates/admitted context
+without sending gold to the model or doing a second retrieval. Private reports with
+provenance/identity/fingerprints and exclusive 0600 files. Mechanical metrics do not
+measure factuality: admitted citations != citations that support the answer; error !=
+abstention. The reserved split was consumed once; do not tune after observing it.
 
-Estado real y decisiones: [plan](../DOCVERNIA_CODEX_PLAN.md) y
-[progreso](../PROGRESS.md). No hay promesa de v1 terminada, host interactivo validado,
-CI remota observada, instalación limpia completa certificada ni calidad suficiente
-solo porque esta documentación o los tests sean consistentes.
+Real state and decisions: [plan](../DOCVERNIA_CODEX_PLAN.md) and
+[progress](../PROGRESS.md). There is no promise of a finished v1, a validated
+interactive host, observed remote CI, a certified full clean installation or sufficient
+quality just because this documentation or the tests are consistent.

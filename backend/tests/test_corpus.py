@@ -1,4 +1,4 @@
-"""Corpus acotado, sin red y con carreras reproducibles sin sleeps."""
+"""Bounded corpus, no network and reproducible races without sleeps."""
 
 import errno
 import os
@@ -161,7 +161,7 @@ def test_declared_oversize_is_not_opened(
     write(settings, "a.md", "12345")
 
     def forbidden(*args: object) -> bytes:
-        raise AssertionError("No leer archivos ya sobredimensionados")
+        raise AssertionError("Do not read files that are already oversized")
 
     monkeypatch.setattr(corpus, "_read_bounded", forbidden)
     expect_error(limited(settings, max_file_bytes=4, max_total_bytes=8), "FILE_SIZE_LIMIT")
@@ -268,7 +268,7 @@ def test_symlink_swap_between_stat_and_open(
             yield fd
 
     def forbidden(*args: object) -> bytes:
-        raise AssertionError("No debe leerse contenido durante este intento de escape")
+        raise AssertionError("No content must be read during this escape attempt")
 
     monkeypatch.setattr(corpus, "_opened", swapped)
     monkeypatch.setattr(corpus, "_read_bounded", forbidden)
@@ -457,7 +457,7 @@ def test_fifo_swap_after_stat_cannot_block_or_read(
             yield fd
 
     def forbidden(*args: object) -> bytes:
-        raise AssertionError("No leer el FIFO")
+        raise AssertionError("Do not read the FIFO")
 
     monkeypatch.setattr(corpus, "_opened", replaced)
     monkeypatch.setattr(corpus, "_read_bounded", forbidden)
@@ -476,7 +476,7 @@ def test_document_is_only_untrusted_data(
     source.chmod(0o755)
 
     def forbidden(*args: object) -> None:
-        raise AssertionError("No ejecutar instrucciones de documentos")
+        raise AssertionError("Do not execute document instructions")
 
     monkeypatch.setattr(corpus.os, "system", forbidden)
     result = read_corpus(settings)

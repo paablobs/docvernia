@@ -1,4 +1,4 @@
-"""Allowlist HTTP: jamás serializar excepciones, inputs, Settings o causas remotas."""
+"""HTTP allowlist: never serialize exceptions, inputs, Settings or remote causes."""
 
 from fastapi.responses import JSONResponse
 
@@ -62,7 +62,7 @@ _CODES = {
         ),
         503,
     ),
-    # Contratos internos/lifecycle inesperados no son input HTTP ni ausencia demostrada.
+    # Unexpected internal contracts/lifecycle are neither HTTP input nor proven absence.
     **dict.fromkeys(
         (
             "SEARCH_FAILED",
@@ -84,16 +84,17 @@ _CODES = {
     "HTTP_ERROR": 400,
 }
 _MESSAGES = {
-    400: "Solicitud no válida.",
-    403: "Origen no permitido.",
-    404: "Recurso no encontrado.",
-    405: "Método no permitido.",
-    409: "Recurso ocupado; reintentar más tarde.",
-    422: "Entrada inválida.",
+    400: "Invalid request.",
+    403: "Origin not allowed.",
+    404: "Resource not found.",
+    405: "Method not allowed.",
+    409: "Resource busy; retry later.",
+    422: "Invalid input.",
     503: (
-        "Dependencia, índice o fuentes no disponibles; revisar configuración y reindexar si cambió."
+        "Dependency, index or sources unavailable; "
+        "check the configuration and reindex if it changed."
     ),
-    500: "Error interno al procesar la solicitud.",
+    500: "Internal error while processing the request.",
 }
 
 

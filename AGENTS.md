@@ -1,35 +1,35 @@
-# Docvernia — Protocolo de trabajo y continuidad
+# Docvernia — Working and continuity protocol
 
-## Fuente de verdad y alcance
+## Source of truth and scope
 
-- Leer completos `DOCVERNIA_CODEX_PLAN.md` y `PROGRESS.md`, además de estas instrucciones, antes de editar. Inspeccionar `git status` y los diffs, incluidos los cambios preparados; revisar también archivos sin seguimiento.
-- `DOCVERNIA_CODEX_PLAN.md` es la única fuente de verdad del TODO. No duplicar su lista de tareas en otros archivos. `PROGRESS.md` conserva el estado para retomar y la evidencia real.
-- Ejecutar solamente la próxima tarea pendiente o el ID exacto solicitado. Verificar sus dependencias; si faltan, informar sin implementar etapas adicionales. No completar toda la v1 en una sesión.
+- Read `DOCVERNIA_CODEX_PLAN.md` and `PROGRESS.md` in full, as well as these instructions, before editing. Inspect `git status` and the diffs, including staged changes; also review untracked files.
+- `DOCVERNIA_CODEX_PLAN.md` is the only source of truth for the TODO. Do not duplicate its task list in other files. `PROGRESS.md` keeps the state needed to resume and the real evidence.
+- Execute only the next pending task or the exact ID requested. Verify its dependencies; if they are missing, report it without implementing additional stages. Do not complete all of v1 in one session.
 
-## Inicio y ejecución de cada tarea
+## Starting and running each task
 
-1. Antes de empezar, registrar en `PROGRESS.md` el ID en curso, la intención, el estado real y la siguiente acción. Guardarlo en disco: el chat no sustituye el registro local.
-2. Mantener cada tarea pequeña. Si excede una sesión, añadir subtareas con sufijos estables (por ejemplo `03.2a`) en el plan, conservar el ID original y explicar la división.
-3. Actualizar la continuidad antes de cambios largos y al pausar. Si se agota la cuota, puede no ejecutarse un comando final.
-4. No borrar, sobrescribir ni revertir trabajo sin confirmar su propósito. Preservar cambios ajenos y no incluirlos en commits propios.
-5. Ante una interrupción abrupta, no confiar solo en el último estado escrito: reconciliar archivos, `git status`, diffs y pruebas relevantes antes de retomar. Completar únicamente la tarea interrumpida autorizada.
+1. Before starting, record in `PROGRESS.md` the ID in progress, the intent, the real state and the next action. Save it to disk: chat does not replace the local record.
+2. Keep each task small. If it exceeds one session, add subtasks with stable suffixes (for example `03.2a`) in the plan, keep the original ID and explain the split.
+3. Update continuity before long changes and when pausing. If the quota runs out, a final command may not run.
+4. Do not delete, overwrite or revert work without confirming its purpose. Preserve other people's changes and do not include them in your own commits.
+5. After an abrupt interruption, do not rely only on the last written state: reconcile files, `git status`, diffs and relevant tests before resuming. Complete only the authorized interrupted task.
 
-## Verificación y cierre
+## Verification and closure
 
-1. Marcar `[x]` en el plan solo cuando se cumple el criterio de cierre y se ejecutó su verificación. Ante un bloqueo, mantener `[ ]` y explicar causa y siguiente acción.
-2. Al cerrar, actualizar tanto el plan como `PROGRESS.md`: última tarea completada, tarea en curso, próxima tarea, archivos afectados, partes completas e incompletas, decisiones, bloqueos y comandos con resultados y fechas reales.
-3. Si una prueba requiere Ollama y no puede ejecutarse, registrar «no ejecutada» y el motivo. No declarar validación exitosa ni inventar métricas. Distinguir comprobaciones ejecutadas de pendientes.
-4. Hacer un commit local de los archivos propios de la tarea si Git tiene identidad configurada. Preparar rutas explícitas; no usar `git add .` indiscriminadamente. Si falta identidad, pedir al usuario que la configure, sin inventarla ni modificar configuración global. La falta de commit no invalida el trabajo guardado: dejarla registrada.
-5. Para evitar autorreferencias de hashes, `PROGRESS.md` puede identificar el commit que lo contiene por su asunto e indicar cómo consultar el hash mediante `git log -1 --oneline`. Tras un corte, verificar siempre que dicho commit exista realmente.
-6. Detenerse al terminar la tarea solicitada e indicar el siguiente ID y cualquier bloqueo. No empezar la siguiente sin autorización.
+1. Mark `[x]` in the plan only when the closure criterion is met and its verification was run. On a blocker, keep `[ ]` and explain the cause and next action.
+2. On closing, update both the plan and `PROGRESS.md`: last completed task, task in progress, next task, affected files, complete and incomplete parts, decisions, blockers and commands with real results and dates.
+3. If a test requires Ollama and cannot run, record "not run" and the reason. Do not declare a successful validation or invent metrics. Distinguish checks that were run from pending ones.
+4. Make a local commit of the task's own files if Git has an identity configured. Stage explicit paths; do not use `git add .` indiscriminately. If the identity is missing, ask the user to configure it, without inventing it or modifying global configuration. A missing commit does not invalidate the saved work: record it.
+5. To avoid hash self-references, `PROGRESS.md` may identify the commit that contains it by its subject and indicate how to look up the hash with `git log -1 --oneline`. After an interruption, always verify that this commit really exists.
+6. Stop when the requested task is finished and state the next ID and any blocker. Do not start the next one without authorization.
 
-## Límites del entorno y publicación
+## Environment limits and publication
 
-- Entorno del usuario: Ubuntu en WSL 2. Ollama ya instalado y modelos `qwen3:4b` y `embeddinggemma` disponibles según el usuario; comprobarlos en la tarea correspondiente, sin asumir pruebas ejecutadas.
-- No instalar ni reinstalar Ollama, cambiar drivers ni configuración global: ya están preparados.
-- No publicar, hacer push ni crear repositorios remotos durante la implementación. La publicación requiere un pedido explícito del usuario.
-- Respetar la arquitectura, privacidad y alcance del plan. No añadir frameworks, servicios o funciones sin justificación registrada.
+- User environment: Ubuntu on WSL 2. Ollama already installed and models `qwen3:4b` and `embeddinggemma` available according to the user; check them in the corresponding task, without assuming tests were run.
+- Do not install or reinstall Ollama, change drivers or global configuration: they are already prepared.
+- Do not publish, push or create remote repositories during implementation. Publication requires an explicit request from the user.
+- Respect the plan's architecture, privacy and scope. Do not add frameworks, services or features without a recorded justification.
 
-## Estado de este protocolo
+## State of this protocol
 
-- 2026-11-01, tarea 00.1: protocolo inicial creado. El estado de ejecución y las verificaciones se mantienen en `PROGRESS.md`; las casillas del TODO, solo en el plan.
+- 2026-11-01, task 00.1: initial protocol created. Execution state and verifications are kept in `PROGRESS.md`; the TODO checkboxes, only in the plan.
