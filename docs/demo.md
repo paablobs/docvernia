@@ -1,91 +1,92 @@
-# Demo de Docvernia — guion de 60–90 segundos
+# Docvernia demo — 60–90 second script
 
-Demo de **documentación ficticia pública**, no de un cliente: los diez Markdown
-[de Brisal](../examples/docs/00-overview.md) ya están incluidos en el repositorio.
-Brisal no es un programa que haya que instalar. Las preguntas elegidas son
-públicas/conocidas; esto no es una evaluación ciega ni reemplaza
-[los resultados y fallos de 08.4](../evals/final-results.md).
+A demo over **public fictitious documentation**, not a customer's: the ten Markdown
+files [about Brisal](../examples/docs/00-overview.md) are already included in the repository.
+Brisal is not a program that needs to be installed. The chosen questions are
+public/known; this is not a blind evaluation nor does it replace
+[the results and failures of 08.4](../evals/final-results.md). The corpus, the questions
+and the model's answers are in Spanish; English glosses are added in parentheses.
 
-## Evidencia obtenida, sin montaje de resultados
+## Evidence obtained, with no staged results
 
-[Registro real de esta demo](demo/evidence.json), 2026-11-15
-18:11:31–18:12:42 UTC, sobre código base `e355e1d`:
+[Real record of this demo](demo/evidence.json), 2026-11-15
+18:11:31–18:12:42 UTC, on base code `e355e1d`:
 
-| Paso ejecutado una vez | Resultado observado |
+| Step run once | Observed result |
 | --- | --- |
-| `POST /ask`: ¿Qué Python y SQLite necesita Brisal 0.4? | HTTP200, `answered`: «Brisal 0.4 necesita Python 3.12 y SQLite >= 3.35». 35.431s de pared; `elapsed_ms=33900` del backend. |
-| Fuente realmente citada | `09-demo-questions.md`, sección «Preguntas respondibles», líneas 8–12. Texto e IDs exactos en el registro. No se sustituye por otra fuente más vistosa. |
-| `POST /ask`: ¿Cuánto cuesta el plan empresarial de Brisal? | HTTP200, `insufficient_evidence`, «No encontré información suficiente en la documentación indexada», sin fuentes. 32.990s de pared. |
-| SDK MCP oficial por stdio | `list_tools`: las tres herramientas; `list_documents`: diez documentos; `get_document` con el ID devuelto de `01-installation.md`, texto igual al Markdown original. |
+| `POST /ask`: ¿Qué Python y SQLite necesita Brisal 0.4? (What Python and SQLite does Brisal 0.4 need?) | HTTP 200, `answered`: «Brisal 0.4 necesita Python 3.12 y SQLite >= 3.35». 35.431 s wall clock; backend `elapsed_ms=33900`. |
+| Source actually cited | `09-demo-questions.md`, section «Preguntas respondibles», lines 8–12. Exact text and IDs in the record. It is not replaced by a more eye-catching source. |
+| `POST /ask`: ¿Cuánto cuesta el plan empresarial de Brisal? (How much does the Brisal enterprise plan cost?) | HTTP 200, `insufficient_evidence`, «No encontré información suficiente en la documentación indexada» (no sufficient information found in the indexed documentation), no sources. 32.990 s wall clock. |
+| Official MCP SDK over stdio | `list_tools`: the three tools; `list_documents`: ten documents; `get_document` with the returned ID of `01-installation.md`, text equal to the original Markdown. |
 
-Ollama0.40.13, `qwen3:4b` y `embeddinggemma:latest` existentes; digests y puntero
-ACTIVE antes/después en el registro. No hubo descargas, cambio de parámetros,
-reindexado, fixtures, nuevas preguntas reservadas ni ajuste para mejorar esta
-salida. Es una **demo puntual**, no prueba de calidad general. Los dos tiempos
-incluyen comunicación real; el tiempo HTTP de pared no es igual a `elapsed_ms`.
+Ollama 0.40.13, `qwen3:4b` and `embeddinggemma:latest` existing; digests and ACTIVE
+pointer before/after in the record. There were no downloads, parameter changes,
+reindexing, fixtures, new reserved questions nor tuning to improve this
+output. It is a **one-off demo**, not proof of general quality. Both timings
+include real communication; the HTTP wall-clock time is not equal to `elapsed_ms`.
 
-### Capturas de UI: no disponibles en este entorno
+### UI screenshots: not available in this environment
 
-Se construyó la UI real y el preview respondió GET200. Chromium existente conectó
-por CDP y evaluó `1+1`, pero `Page.navigate` expiró antes de cargar la página.
-No se ejecutó `/ask` desde el navegador en esos intentos. **No se incluyen
-capturas inventadas, de fixtures ni de una UI reconstruida**. Las consultas de
-la tabla se ejecutaron después desde un cliente HTTP contra la API real, no
-desde la UI. Tampoco hay un vídeo grabado ni un host asistente interactivo
-certificado: el guion de abajo es material preparado para presentar/grabar.
+The real UI was built and the preview responded GET 200. An existing Chromium connected
+over CDP and evaluated `1+1`, but `Page.navigate` timed out before loading the page.
+`/ask` was not run from the browser in those attempts. **No invented screenshots are
+included, nor from fixtures or a reconstructed UI**. The queries in
+the table were run afterwards from an HTTP client against the real API, not
+from the UI. There is also no recorded video nor a certified interactive assistant host:
+the script below is material prepared for presenting/recording.
 
-La limpieza del arnés temporal se corrigió solo en `/tmp` tras detectar una
-espera indefinida por procesos terminados mediante señal; no se cambió el helper
-versionado ni el producto. Los procesos de API/preview/Chromium propios quedaron
-cerrados. Si más adelante se obtiene una captura, añadir procedencia/fecha y
-estado real, sin presentarla retroactivamente como evidencia de esta ejecución.
+The cleanup of the temporary harness was fixed only in `/tmp` after detecting an
+indefinite wait caused by processes terminated by a signal; the versioned helper
+and the product were not changed. The own API/preview/Chromium processes were
+closed. If a screenshot is obtained later, add provenance/date and
+real state, without presenting it retroactively as evidence of this run.
 
-## Preparación fuera de cámara
+## Preparation off camera
 
-Seguir [instalación, configuración e índice](../README.md) y
-[la conexión MCP](mcp-connection.md). Usar el corpus ficticio incluido y el índice
-ya compatible; no reconstruirlo solo para grabar. No abrir datos privados.
-Comprobar puertos libres; ejecutar desde la raíz del checkout:
+Follow [installation, configuration and index](../README.md) and
+[the MCP connection](mcp-connection.md). Use the included fictitious corpus and the
+already compatible index; do not rebuild it just to record. Do not open private data.
+Check that ports are free; run from the checkout root:
 
 ```bash
-# Terminal API; dejar abierto durante las dos consultas.
+# API terminal; leave open during the two queries.
 uv run --locked --offline --project backend python -m docvernia api
 ```
 
-Si la UI puede abrirse en el navegador del presentador, usar **el producto real**:
+If the UI can be opened in the presenter's browser, use **the real product**:
 
 ```bash
 npm --prefix frontend run build
 npm --prefix frontend run preview -- --host 127.0.0.1 --port 4173
 ```
 
-Abrir `http://127.0.0.1:4173/` (no `localhost` como sustituto de Origin). En caso
-contrario, presentar la terminal/API, como en la evidencia obtenida. No hacer un
-mock de la UI para suplir una captura fallida. No mostrar terminales con secretos,
-variables privadas ni configuraciones personales del host.
+Open `http://127.0.0.1:4173/` (not `localhost` as a substitute for Origin). Otherwise,
+present the terminal/API, as in the evidence obtained. Do not mock the UI to make up
+for a failed screenshot. Do not show terminals with secrets, private variables or
+personal host configurations.
 
-## Guion propuesto: 90 segundos, sin prometer latencia
+## Proposed script: 90 seconds, no latency promise
 
-| Tiempo objetivo | Acción / voz |
+| Target time | Action / voice |
 | --- | --- |
-| 00–05 | «Docvernia consulta documentación local. Estos diez archivos son inventados; no salen de un cliente». Mostrar el corpus o el nombre del proyecto, no configuración privada. |
-| 05–42 | Enviar la consulta respaldada. «Recupera fragmentos y genera con Ollama local». Mantener visible la espera real. Cuando termine, mostrar respuesta y fuente: Python3.12 / SQLite>=3.35, líneas8–12. Si hay UI operativa, expandir la fuente; con terminal, mostrar el objeto `sources` tal cual. |
-| 42–77 | Preguntar el precio empresarial. «El corpus no documenta precios». Mostrar la abstención real, sin inventar una tarifa ni reemplazar una respuesta incorrecta. |
-| 77–85 | Mostrar `list_documents` / `get_document` desde MCP: «Otro host puede leer el mismo corpus mediante herramientas; MCP no es RAG ni genera esta respuesta». Para esta demo se usó el SDK stdio, no un asistente certificado. |
-| 85–90 | «Una cita válida no garantiza verdad. Hay fallos conocidos y condiciones de modelos separadas de MIT». Mostrar enlaces a evaluación y licencias. |
+| 00–05 | "Docvernia queries local documentation. These ten files are made up; they do not come from a customer." Show the corpus or the project name, not private configuration. |
+| 05–42 | Send the supported query. "It retrieves fragments and generates with local Ollama." Keep the real wait visible. When it finishes, show the answer and source: Python 3.12 / SQLite >= 3.35, lines 8–12. If the UI works, expand the source; with a terminal, show the `sources` object as is. |
+| 42–77 | Ask about the enterprise price. "The corpus does not document prices." Show the real abstention, without inventing a rate or replacing an incorrect answer. |
+| 77–85 | Show `list_documents` / `get_document` from MCP: "Another host can read the same corpus through tools; MCP is not RAG and does not generate this answer." For this demo the stdio SDK was used, not a certified assistant. |
+| 85–90 | "A valid citation does not guarantee truth. There are known failures and model terms separate from MIT." Show links to the evaluation and licenses. |
 
-Los dos POST observados sumaron **68.421s de pared**, más arranque/MCP/narración.
-La duración depende del equipo/carga/modelo: si excede90s, usar un recorte de
-espera **rotulado explícitamente**, o presentar una reproducción del registro
-marcada **«ejecución registrada, no en vivo»**. No acelerar silenciosamente ni
-prometer que cualquier equipo acabará en90s. No hay garantía de repetir las
-mismas respuestas. Ante fallo/error/alucinación, mostrarlo y detener, no volver a
-preguntar hasta obtener un resultado bonito ni cambiar el corpus/prompt.
+The two observed POSTs added up to **68.421 s wall clock**, plus startup/MCP/narration.
+Duration depends on the machine/load/model: if it exceeds 90 s, use a wait cut
+**explicitly labeled**, or present a replay of the record
+marked **"recorded run, not live"**. Do not silently speed up nor
+promise that any machine will finish in 90 s. There is no guarantee of repeating the
+same answers. On a failure/error/hallucination, show it and stop; do not ask again
+until getting a nice result nor change the corpus/prompt.
 
-## Consultas de la presentación (operación real, opt-in)
+## Presentation queries (real operation, opt-in)
 
-Con API ya arrancada, cada comando siguiente realiza inferencia real una vez.
-No es necesario repetirlos para leer/verificar el registro incluido:
+With the API already started, each following command performs real inference once.
+It is not necessary to repeat them to read/verify the included record:
 
 ```bash
 curl --noproxy '*' --fail-with-body --silent --show-error \
@@ -97,17 +98,17 @@ curl --noproxy '*' --fail-with-body --silent --show-error \
   --data '{"query":"¿Cuánto cuesta el plan empresarial de Brisal?"}'
 ```
 
-El precio no está en todo el corpus; una abstención puntual no borra la abstención
-negativa2/3 ni las afirmaciones falsas de la evaluación final. La cita de esta
-demo procede de una tabla de respuestas de ejemplo; no es un benchmark neutral.
-La instalación ficticia recuperada vía MCP ofrece otra lectura documental,
-pero no se hace pasar por la fuente elegida por el modelo.
+The price is not anywhere in the corpus; a one-off abstention does not erase the 2/3
+negative abstention nor the false claims of the final evaluation. This demo's citation
+comes from a table of example answers; it is not a neutral benchmark.
+The fictitious installation retrieved via MCP offers another documentary reading,
+but it is not passed off as the source chosen by the model.
 
-## Herramientas MCP, cliente SDK real sin asistente externo
+## MCP tools, real SDK client without an external assistant
 
-Este ejemplo reproduce el mismo transporte y llamadas observados, sin LLM,
-HTTP recursivo ni necesidad de abrir un editor/host con credenciales. Usa el ID
-devuelto por el servidor; no construye uno a mano. Requiere el índice compatible:
+This example reproduces the same transport and calls observed, without an LLM,
+recursive HTTP or any need to open an editor/host with credentials. It uses the ID
+returned by the server; it does not build one by hand. It requires the compatible index:
 
 ```bash
 uv run --locked --offline --project backend python - <<'PY'
@@ -143,17 +144,17 @@ asyncio.run(main())
 PY
 ```
 
-Para un host interactivo seguir la [guía MCP](mcp-connection.md): puede transmitir
-contenido al proveedor de ese host. No se afirma haber probado esa integración
-humana en esta tarea. Detener con Ctrl+C los procesos iniciados para presentar;
-no detener ni reconfigurar un Ollama ajeno.
+For an interactive host follow the [MCP guide](mcp-connection.md): it may transmit
+content to that host's provider. This task does not claim to have tested that human
+integration. Stop with Ctrl+C the processes started for presenting;
+do not stop or reconfigure someone else's Ollama.
 
-## Licencia y límites de publicación
+## License and publication limits
 
-[MIT](../LICENSE) para el código/documentación propios;
-[atribuciones, textos y términos separados](../THIRD_PARTY_NOTICES.md) para
-terceros/modelos. **No se distribuyen pesos.** EmbeddingGemma está sujeto a Gemma
-Terms of Use y su política, incluyendo condiciones para servicios alojados;
-MIT no elimina esas obligaciones. API/UI siguen siendo solo loopback, sin auth,
-no un servicio listo para Internet. Esta demo no verifica instalación limpia09.4,
-CI remota, GPU ni seguridad universal.
+[MIT](../LICENSE) for the own code/documentation;
+[separate attributions, texts and terms](../THIRD_PARTY_NOTICES.md) for
+third parties/models. **No weights are distributed.** EmbeddingGemma is subject to the
+Gemma Terms of Use and its policy, including conditions for hosted services;
+MIT does not remove those obligations. API/UI remain loopback only, no auth,
+not a service ready for the Internet. This demo does not verify clean installation 09.4,
+remote CI, GPU nor universal security.

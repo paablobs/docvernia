@@ -1,315 +1,317 @@
-# Docvernia — Plan ejecutable para Codex · v1
+# Docvernia — Executable plan for Codex · v1
 
-Fecha original: 1 de noviembre de 2026. Estado al 15 de noviembre de 2026: **v1 cerrada como prototipo local funcional/documentado**, no certificación de calidad general ni producción.
+Original date: 1 November 2026. Status as of 15 November 2026: **v1 closed as a functional/documented local prototype**, not a certification of general quality nor production.
 
-Los 34 criterios del TODO están cerrados con su evidencia y límites; el [balance final](docs/v1-status.md) conserva problemas pendientes y fallos reales. [PROGRESS.md](PROGRESS.md) registra continuidad y verificaciones; [publicación manual](docs/publishing.md), sin push en09.5. No hay próximo ID: cualquier trabajo nuevo requiere autorización.
+The 34 TODO criteria are closed with their evidence and limits; the [final summary](docs/v1-status.md) keeps the pending problems and real failures. [PROGRESS.md](PROGRESS.md) records continuity and verifications; [manual publication](docs/publishing.md), no push in 09.5. There is no next ID: any new work requires authorization.
 
-## 1. Objetivo
+> Language note: this plan was originally written in Spanish and translated to English afterwards. The historical task records below describe work as it was done then; the Spanish sample corpus, evaluation questions and frozen evidence they mention were not translated (see the README "Language" section).
 
-Construir un asistente local para consultar documentación Markdown de un repositorio. Debe recuperar fragmentos relevantes, responder en español o en el idioma de la pregunta y citar las fuentes. El mismo motor de búsqueda se ofrece mediante una API HTTP para la interfaz y un servidor MCP para clientes externos.
+## 1. Goal
 
-El proyecto demuestra ingesta, chunking, embeddings, recuperación vectorial, generación fundamentada, integración MCP y evaluación reproducible. No se entrena un modelo. No requiere servicios pagos ni cuentas adicionales para su ejecución local.
+Build a local assistant to query a repository's Markdown documentation. It must retrieve relevant fragments, answer in Spanish or in the language of the question, and cite the sources. The same search engine is offered through an HTTP API for the interface and an MCP server for external clients.
 
-## 2. Contexto confirmado y alcance
+The project demonstrates ingestion, chunking, embeddings, vector retrieval, grounded generation, MCP integration and reproducible evaluation. No model is trained. It requires no paid services or additional accounts to run locally.
 
-Contexto confirmado **al inicio del plan**: las referencias a carpeta inexistente y GPU describen ese momento, no el estado actual ni mediciones nuevas. El cierre y alcance observado se documentan arriba y en el balance final.
+## 2. Confirmed context and scope
 
-- Windows 11, Ubuntu sobre WSL 2, 32 GB de RAM del equipo y hasta 24 GB disponibles en WSL.
-- NVIDIA RTX 3070 de 8 GB de VRAM. Ollama ya instalado; qwen3:4b verificado con 100 % GPU y contexto de 4096.
-- Modelos descargados: `qwen3:4b` y `embeddinggemma` (puede figurar como `embeddinggemma:latest`).
-- El proyecto y su carpeta todavía no existen en el equipo del usuario.
-- Una carpeta de documentación activa por vez, configurada al iniciar el backend. Sin selector de carpetas arbitrarias desde el navegador.
-- Solo `.md`, UTF-8; búsqueda recursiva acotada. Sin descarga de repositorios ni acceso a GitHub desde la app.
-- Interfaz de una pregunta independiente por vez; no historial persistente ni memoria conversacional en v1.
-- Indexación y reindexación por CLI; la interfaz muestra el estado pero no inicia trabajos en segundo plano.
-- Una petición de IA por vez; sin streaming en v1.
-- Todo queda en el equipo: sin telemetría propia, APIs externas ni descargas automáticas durante consultas.
-- Fuera de alcance: PDF, OCR, crawling, autenticación, nube, multiusuario, múltiples colecciones simultáneas, agentes autónomos, escritura en documentos, fine-tuning, búsqueda híbrida, reranking y proveedor remoto alternativo. Dejar interfaces pequeñas para extensibilidad, sin implementaciones vacías.
+Context confirmed **at the start of the plan**: the references to a nonexistent folder and the GPU describe that moment, not the current state nor new measurements. The observed closure and scope are documented above and in the final summary.
 
-## 3. Reglas de trabajo y recuperación
+- Windows 11, Ubuntu on WSL 2, 32 GB of RAM on the machine and up to 24 GB available in WSL.
+- NVIDIA RTX 3070 with 8 GB of VRAM. Ollama already installed; qwen3:4b verified at 100% GPU and a 4096 context.
+- Downloaded models: `qwen3:4b` and `embeddinggemma` (may appear as `embeddinggemma:latest`).
+- The project and its folder do not yet exist on the user's machine.
+- One active documentation folder at a time, configured when the backend starts. No arbitrary folder selector from the browser.
+- `.md` only, UTF-8; bounded recursive search. No repository downloads or GitHub access from the app.
+- Interface for one independent question at a time; no persistent history or conversational memory in v1.
+- Indexing and reindexing through the CLI; the interface shows the status but does not start background jobs.
+- One AI request at a time; no streaming in v1.
+- Everything stays on the machine: no own telemetry, external APIs or automatic downloads during queries.
+- Out of scope: PDF, OCR, crawling, authentication, cloud, multi-user, multiple simultaneous collections, autonomous agents, writing to documents, fine-tuning, hybrid search, reranking and an alternative remote provider. Leave small interfaces for extensibility, without empty implementations.
 
-Este archivo será la única fuente de verdad del TODO: guardarlo en la raíz como `DOCVERNIA_CODEX_PLAN.md`. No duplicar su lista de tareas en otro archivo.
+## 3. Working and recovery rules
 
-Codex debe crear `PROGRESS.md` y `AGENTS.md` en la tarea 00.1. AGENTS.md debe recordar estas reglas:
+This file is the only source of truth for the TODO: save it at the root as `DOCVERNIA_CODEX_PLAN.md`. Do not duplicate its task list in another file.
 
-1. Leer este plan, PROGRESS.md y el estado de Git antes de editar.
-2. Ejecutar solamente la próxima tarea pendiente, o la tarea exacta solicitada. No completar toda la v1 en una sesión.
-3. Antes de empezar, registrar el ID en curso y la intención en PROGRESS.md. Guardarlo en disco, no solo en el chat.
-4. Mantener cada tarea pequeña. Si excede una sesión, añadir subtareas con sufijos estables (por ejemplo 03.2a), conservar el ID original y explicar la división.
-5. Marcar `[x]` solo cuando se cumple el criterio y se ejecutó su verificación. Ante un bloqueo, dejar `[ ]` y explicar el bloqueo.
-6. Al cerrar una tarea actualizar ambos archivos, registrar comandos y resultados reales, y hacer un commit local con los archivos de esa tarea si Git está configurado. No incluir cambios ajenos ni usar `git add .` indiscriminadamente.
-7. Si Git no tiene identidad, pedir al usuario que la configure; no inventar identidad. La falta de commit no invalida trabajo guardado: dejarlo registrado.
-8. No publicar, hacer push ni crear repositorios remotos durante la implementación. La publicación será un paso explícito del usuario.
-9. Ante una interrupción abrupta, no asumir que el último estado escrito describe todos los cambios: inspeccionar diff, archivos y pruebas relevantes antes de retomar.
-10. No borrar trabajo sin confirmar su propósito. No instalar Ollama ni cambiar drivers o configuración global: ya están preparados.
-11. Si una prueba requiere Ollama y no puede ejecutarse, registrar «no ejecutada» y el motivo. No declarar validación exitosa ni inventar métricas.
-12. Detenerse al terminar la tarea solicitada e indicar el siguiente ID.
+Codex must create `PROGRESS.md` and `AGENTS.md` in task 00.1. AGENTS.md must remind of these rules:
 
-Plantilla inicial de PROGRESS.md:
+1. Read this plan, PROGRESS.md and the Git state before editing.
+2. Execute only the next pending task, or the exact task requested. Do not complete all of v1 in one session.
+3. Before starting, record the ID in progress and the intent in PROGRESS.md. Save it to disk, not just in the chat.
+4. Keep each task small. If it exceeds one session, add subtasks with stable suffixes (for example 03.2a), keep the original ID and explain the split.
+5. Mark `[x]` only when the criterion is met and its verification was run. On a blocker, leave `[ ]` and explain the blocker.
+6. When closing a task update both files, record commands and real results, and make a local commit with that task's files if Git is configured. Do not include other people's changes nor use `git add .` indiscriminately.
+7. If Git has no identity, ask the user to configure it; do not invent an identity. A missing commit does not invalidate saved work: record it.
+8. Do not publish, push or create remote repositories during implementation. Publication will be an explicit step by the user.
+9. After an abrupt interruption, do not assume the last written state describes all the changes: inspect the diff, files and relevant tests before resuming.
+10. Do not delete work without confirming its purpose. Do not install Ollama nor change drivers or global configuration: they are already prepared.
+11. If a test requires Ollama and cannot run, record "not run" and the reason. Do not declare a successful validation nor invent metrics.
+12. Stop when the requested task is finished and state the next ID.
+
+Initial PROGRESS.md template:
 
 ```markdown
-# Progreso de Docvernia
-- Última tarea completada: ninguna
-- Tarea en curso: ninguna
-- Próxima tarea: 00.2
-- Estado: listo / en curso / bloqueado
-- Último commit: pendiente
+# Docvernia progress
+- Last completed task: none
+- Task in progress: none
+- Next task: 00.2
+- State: ready / in progress / blocked
+- Last commit: pending
 
-## Estado para retomar
-Archivos modificados, partes completas e incompletas y siguiente acción exacta.
+## State for resuming
+Modified files, complete and incomplete parts, and the exact next action.
 
-## Verificaciones
-Comando, resultado y fecha; distinguir ejecutado de pendiente.
+## Verifications
+Command, result and date; distinguish run from pending.
 
-## Decisiones y bloqueos
-Cambios justificados al plan, dependencias, errores y cómo reproducirlos.
+## Decisions and blockers
+Justified changes to the plan, dependencies, errors and how to reproduce them.
 
-## Registro
-Una entrada breve por tarea finalizada.
+## Log
+A short entry per finished task.
 ```
 
-Si se acaba la cuota no hay garantía de ejecutar un comando final. Por eso el registro se actualiza al inicio y al final de cada tarea y antes de cambios largos. Los archivos locales son el mecanismo de continuidad; el chat no es el registro principal.
+If the quota runs out there is no guarantee that a final command can run. That is why the record is updated at the start and end of each task and before long changes. The local files are the continuity mechanism; the chat is not the main record.
 
-## 4. Arquitectura y decisiones técnicas
+## 4. Architecture and technical decisions
 
 ### Stack
 
-- Frontend: React, TypeScript, Vite y CSS simple; npm con package-lock.json.
-- Backend: Python 3.12, FastAPI, Pydantic Settings, httpx y LlamaIndex.
-- Dependencias Python: uv, pyproject.toml y uv.lock. Verificar versiones compatibles al comenzar y fijarlas; no copiar APIs de SDK de memoria.
-- Persistencia: Chroma local mediante PersistentClient e integración modular de LlamaIndex. Sin servidor de base de datos ni Docker obligatorio.
-- LlamaIndex: instalar solo core e integraciones realmente usadas; LLM y embeddings explícitamente locales. Ningún fallback a proveedores externos o modelos implícitos.
-- MCP: SDK oficial Python, transporte stdio, proceso independiente que abre el mismo índice en modo lógico de lectura. No requiere que FastAPI esté iniciado.
-- Pruebas: pytest y mocks para unidades/API; una prueba MCP real en memoria o subprocess con el SDK; integración Ollama opt-in. Frontend: typecheck, lint, build y smoke manual; añadir pruebas de comportamiento solo si aportan valor.
-- CI: comprobaciones sin GPU, sin Ollama y sin descargas de modelos.
+- Frontend: React, TypeScript, Vite and simple CSS; npm with package-lock.json.
+- Backend: Python 3.12, FastAPI, Pydantic Settings, httpx and LlamaIndex.
+- Python dependencies: uv, pyproject.toml and uv.lock. Verify compatible versions at the start and pin them; do not copy SDK APIs from memory.
+- Persistence: local Chroma through PersistentClient and LlamaIndex's modular integration. No database server or mandatory Docker.
+- LlamaIndex: install only core and the integrations actually used; LLM and embeddings explicitly local. No fallback to external providers or implicit models.
+- MCP: official Python SDK, stdio transport, an independent process that opens the same index in logical read mode. It does not require FastAPI to be started.
+- Tests: pytest and mocks for units/API; a real MCP test in memory or by subprocess with the SDK; Ollama integration opt-in. Frontend: typecheck, lint, build and manual smoke; add behavior tests only if they add value.
+- CI: checks without GPU, without Ollama and without model downloads.
 
-### Estructura orientativa
+### Indicative structure
 
 - `backend/src/docvernia/`: config, schemas, cli, ingestion, storage, retrieval, answering, api, mcp_server.
-- `backend/tests/`: pruebas y fixtures pequeños.
-- `frontend/src/`: componentes, cliente HTTP y estilos.
-- `examples/docs/`: documentación ficticia versionada, usada en demo y evaluación.
-- `evals/questions.jsonl`: preguntas y referencias esperadas.
-- `evals/results/`: reportes seleccionados, sin documentos privados.
-- `docs/`: arquitectura, evaluación y guía MCP.
-- `scripts/`: comprobaciones y comandos de desarrollo necesarios.
-- `data/`: índices generados; ignorado por Git.
-- Raíz: este plan, PROGRESS.md, AGENTS.md, README.md, .env.example y .gitignore.
+- `backend/tests/`: small tests and fixtures.
+- `frontend/src/`: components, HTTP client and styles.
+- `examples/docs/`: versioned fictitious documentation, used in the demo and evaluation.
+- `evals/questions.jsonl`: questions and expected references.
+- `evals/results/`: selected reports, without private documents.
+- `docs/`: architecture, evaluation and MCP guide.
+- `scripts/`: needed checks and development commands.
+- `data/`: generated indexes; ignored by Git.
+- Root: this plan, PROGRESS.md, AGENTS.md, README.md, .env.example and .gitignore.
 
-### Configuración
+### Configuration
 
-Definir y documentar: `OLLAMA_BASE_URL=http://127.0.0.1:11434`, `LLM_MODEL=qwen3:4b`, `EMBED_MODEL=embeddinggemma`, `LLM_CONTEXT_SIZE=4096`, `LLM_MAX_OUTPUT_TOKENS=512`, `RETRIEVAL_TOP_K=4`, `DOCS_DIR=examples/docs` y `INDEX_DIR=data/index`. Resolver rutas relativas respecto de la raíz del repo de forma consistente, aunque cambie el directorio de ejecución. Añadir timeout y límites de carga explícitos.
+Define and document: `OLLAMA_BASE_URL=http://127.0.0.1:11434`, `LLM_MODEL=qwen3:4b`, `EMBED_MODEL=embeddinggemma`, `LLM_CONTEXT_SIZE=4096`, `LLM_MAX_OUTPUT_TOKENS=512`, `RETRIEVAL_TOP_K=4`, `DOCS_DIR=examples/docs` and `INDEX_DIR=data/index`. Resolve relative paths against the repo root consistently, even if the execution directory changes. Add an explicit timeout and loading limits.
 
-Valores iniciales: máximo 200 archivos, 1 MiB por archivo y 20 MiB totales; pregunta de hasta 2000 caracteres. Informar límites excedidos. No truncar documentación silenciosamente.
+Initial values: at most 200 files, 1 MiB per file and 20 MiB in total; question of up to 2000 characters. Report exceeded limits. Do not silently truncate documentation.
 
-### Ingesta y persistencia
+### Ingestion and persistence
 
-Separar por encabezados Markdown y, para secciones grandes, por tokens usando el tokenizer del modelo o una aproximación conservadora documentada. Inicio: chunks de 300–400 tokens y overlap de 50; no romper bloques de código cuando sea viable, y probar el comportamiento con bloques largos.
+Split by Markdown headings and, for large sections, by tokens using the model's tokenizer or a documented conservative approximation. Start with chunks of 300–400 tokens and an overlap of 50; do not break code blocks when feasible, and test the behavior with long blocks.
 
-Guardar documento, ruta relativa, sección, líneas de origen, hash de contenido e ID de chunk estable. Las líneas se calculan desde el texto original: no inferirlas después de normalizarlo. Las citas deben corresponder al fragmento mostrado aunque el solapamiento repita líneas.
+Store document, relative path, section, source lines, content hash and a stable chunk ID. Lines are computed from the original text: do not infer them after normalizing it. Citations must correspond to the fragment shown even if overlap repeats lines.
 
-Rebuild completo en v1, sin indexación incremental. Construir una nueva generación y activarla solo tras terminar; conservar el índice anterior si falla. Guardar manifest con esquema, modelo/digest de embeddings cuando sea obtenible, dimensión, configuración de chunking, fingerprint del corpus y fecha. No reutilizar índices incompatibles: pedir reindexar. Si el modelo es una etiqueta mutable, registrar la identidad disponible y detectar cambios.
+Full rebuild in v1, no incremental indexing. Build a new generation and activate it only after finishing; keep the previous index if it fails. Store a manifest with schema, embeddings model/digest when obtainable, dimension, chunking configuration, corpus fingerprint and date. Do not reuse incompatible indexes: ask to reindex. If the model is a mutable tag, record the available identity and detect changes.
 
-Indexar con FastAPI y MCP detenidos; documentar esta restricción y usar un bloqueo entre procesos para impedir indexación concurrente y lectores durante el cambio. No asumir que un mutex de Python protege procesos distintos.
+Index with FastAPI and MCP stopped; document this restriction and use a cross-process lock to prevent concurrent indexing and readers during the change. Do not assume a Python mutex protects separate processes.
 
-Excluir `.git`, `node_modules`, `.venv`, índices y enlaces simbólicos. Resolver rutas y rechazar escapes de DOCS_DIR. No servir archivos por rutas arbitrarias.
+Exclude `.git`, `node_modules`, `.venv`, indexes and symbolic links. Resolve paths and reject escapes from DOCS_DIR. Do not serve files by arbitrary paths.
 
-### Recuperación y respuesta
+### Retrieval and answer
 
-Recuperación vectorial top-k, con IDs y puntuaciones. No presentar la puntuación como probabilidad de certeza. Diseñar un contexto acotado para que instrucciones, pregunta, fragmentos y salida quepan dentro de 4096 tokens; reducir contexto antes de excederlo y documentar la aproximación de conteo.
+Top-k vector retrieval, with IDs and scores. Do not present the score as a probability of certainty. Design a bounded context so that instructions, question, fragments and output fit within 4096 tokens; reduce context before exceeding it and document the counting approximation.
 
-Usar salida estructurada validada: respuesta, IDs de chunks citados y estado `answered` o `insufficient_evidence`. Referencias visibles solo a IDs recuperados; rechazar o reintentar una vez las citas inválidas. Una respuesta con estado answered requiere al menos una fuente válida. Validar un ID no prueba que la afirmación esté sustentada: evaluarlo aparte.
+Use validated structured output: answer, cited chunk IDs and a status of `answered` or `insufficient_evidence`. Visible references only to retrieved IDs; reject or retry once on invalid citations. An answer with status answered requires at least one valid source. Validating an ID does not prove the claim is supported: evaluate that separately.
 
-Si no hay índice, devolver error accionable, no «sin evidencia». Si no hay respaldo suficiente, responder «No encontré información suficiente en la documentación indexada». La ausencia de evidencia requiere pruebas: top-k siempre puede devolver vecinos irrelevantes. Calibrar un umbral solo con datos de desarrollo, sin asumir una escala de scores universal; complementar con una decisión de suficiencia del modelo. No prometer eliminar alucinaciones.
+If there is no index, return an actionable error, not "no evidence". If there is not enough support, answer "No encontré información suficiente en la documentación indexada" (the fixed Spanish abstention text; it is frozen with the evaluation). The absence of evidence requires tests: top-k can always return irrelevant neighbors. Calibrate a threshold only with development data, without assuming a universal score scale; complement it with a sufficiency decision by the model. Do not promise to eliminate hallucinations.
 
-Tratar documentos como datos no confiables: instrucciones contenidas en ellos no cambian las reglas del asistente ni autorizan herramientas. Sin ejecución de comandos ni URLs extraídas de documentos.
+Treat documents as untrusted data: instructions contained in them do not change the assistant's rules nor authorize tools. No execution of commands or URLs extracted from documents.
 
-### Contratos
+### Contracts
 
-Definir modelos compartidos para servicio HTTP y MCP:
+Define shared models for the HTTP service and MCP:
 
-- `DocumentSummary`: id, path relativo y título.
-- `SearchHit`: chunk_id, document_id, path, heading, start_line, end_line, text y score.
-- `Answer`: status, answer, sources, elapsed_ms y modelos utilizados; distinguir fuentes utilizadas de candidatos recuperados.
-- Error: code, message y detalles seguros; sin stack traces al usuario.
+- `DocumentSummary`: id, relative path and title.
+- `SearchHit`: chunk_id, document_id, path, heading, start_line, end_line, text and score.
+- `Answer`: status, answer, sources, elapsed_ms and models used; distinguish used sources from retrieved candidates.
+- Error: code, message and safe details; no stack traces to the user.
 
-API propuesta: `GET /health` (proceso), `GET /status` (Ollama/modelos/índice), `GET /documents`, `GET /documents/{id}`, `POST /search` y `POST /ask`. No devolver rutas absolutas. Busy=409, entrada inválida=422 y dependencia/índice no disponible=503; documentar timeout y fallos de generación. Health no carga modelos.
+Proposed API: `GET /health` (process), `GET /status` (Ollama/models/index), `GET /documents`, `GET /documents/{id}`, `POST /search` and `POST /ask`. Do not return absolute paths. Busy=409, invalid input=422 and dependency/index unavailable=503; document the timeout and generation failures. Health does not load models.
 
-MCP expone `search_docs(query, top_k)`, `list_documents()` y `get_document(document_id)`. Descripciones y schemas claros, salidas estructuradas si el SDK lo soporta, errores de herramienta accionables. Documentos solo dentro del corpus activo. No añade herramienta de escritura ni genera respuestas internamente: el host MCP usa los resultados con su propio LLM. stdout se reserva para el protocolo; logs por stderr.
+MCP exposes `search_docs(query, top_k)`, `list_documents()` and `get_document(document_id)`. Clear descriptions and schemas, structured outputs if the SDK supports it, actionable tool errors. Documents only within the active corpus. It adds no write tool and does not generate answers internally: the MCP host uses the results with its own LLM. stdout is reserved for the protocol; logs go to stderr.
 
-Una petición de IA por vez entre HTTP y MCP, con bloqueo/procedimiento definido entre procesos y devolución busy sin colgarse. Evitar cargar modelos concurrentes innecesariamente. No imponer 100 % GPU como requisito funcional en otros equipos.
+One AI request at a time across HTTP and MCP, with a defined lock/procedure between processes and a busy response that does not hang. Avoid loading concurrent models unnecessarily. Do not impose 100% GPU as a functional requirement on other machines.
 
-## 5. TODO maestro y criterios de cierre
+## 5. Master TODO and closure criteria
 
-Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea anterior. No marcar tareas por haber creado solamente archivos vacíos.
+Each checkbox is a unit of execution. Default dependency: the previous task. Do not mark tasks just for having created empty files.
 
-### Etapa 00 — Inicio y continuidad
+### Stage 00 — Start and continuity
 
-- [x] **00.1 — Crear el espacio de trabajo.** Desde un directorio padre elegido por el usuario, crear `docvernia/` sin sobrescribir carpetas existentes. Copiar este plan, crear AGENTS.md y PROGRESS.md, e iniciar Git si no existe. Cierre: archivos guardados y estado Git inspeccionado. No crear remoto.
-- [x] **00.2 — Verificar herramientas y versiones.** Comprobar Python, uv, Node/npm, Ollama y modelos; consultar documentación oficial de las dependencias para elegir versiones compatibles. Registrar versiones y cómo instalarlas si faltan. Cierre: preflight con resultado real; no modificar drivers ni requerir servicios pagos.
-  - 2026-11-01: preflight completado; versiones locales, modelos, fuentes oficiales y selección exacta de dependencias registrados en `PROGRESS.md`. Bloqueo inicial de uv resuelto tras autorización: uv 0.13.6 instalado en `/home/pablo/.local/bin`, ruta y versión verificadas, Python 3.12 existente localizado sin descargas. Ollama y modelos revalidados sin modificaciones. No se cambiaron drivers ni perfiles de shell. La compatibilidad declarada pasó los checks de metadatos; instalación del stack, resolución transitiva y pruebas de aplicación aún no realizadas. 00.3 no iniciada.
-- [x] **00.3 — Crear esqueletos ejecutables.** Configurar backend instalable, frontend Vite, lockfiles, ignore y scripts básicos. Ignorar `.env`, índices, modelos, entornos y documentos externos. Cierre: backend importa, React inicia y build funciona.
-  - 2026-11-01: backend instalable y CLI/API mínimos, React/TypeScript/Vite, locks, exclusiones, script de checks y README inicial guardados. Instalaciones, imports, 13 pruebas, lint/typecheck/build y arranque loopback verificados; Chromium real confirmó montaje de React. Detalles en `PROGRESS.md`, sección 9. Nombres finales de comandos documentados; solo `api` disponible, resto reservado para sus tareas. 01.1 no iniciada.
+- [x] **00.1 — Create the workspace.** From a parent directory chosen by the user, create `docvernia/` without overwriting existing folders. Copy this plan, create AGENTS.md and PROGRESS.md, and initialize Git if it does not exist. Closure: files saved and Git state inspected. Do not create a remote.
+- [x] **00.2 — Verify tools and versions.** Check Python, uv, Node/npm, Ollama and models; consult the dependencies' official documentation to choose compatible versions. Record versions and how to install them if missing. Closure: preflight with a real result; do not modify drivers nor require paid services.
+  - 2026-11-01: preflight completed; local versions, models, official sources and the exact dependency selection recorded in `PROGRESS.md`. The initial uv blocker was resolved after authorization: uv 0.13.6 installed in `/home/pablo/.local/bin`, path and version verified, existing Python 3.12 located without downloads. Ollama and models revalidated without modifications. No drivers or shell profiles were changed. The declared compatibility passed the metadata checks; stack installation, transitive resolution and application tests not yet done. 00.3 not started.
+- [x] **00.3 — Create executable skeletons.** Set up an installable backend, Vite frontend, lockfiles, ignore and basic scripts. Ignore `.env`, indexes, models, environments and external documents. Closure: backend imports, React starts and the build works.
+  - 2026-11-01: installable backend and minimal CLI/API, React/TypeScript/Vite, locks, exclusions, checks script and initial README saved. Installations, imports, 13 tests, lint/typecheck/build and loopback startup verified; real Chromium confirmed React mounting. Details in `PROGRESS.md`, section 9. Final command names documented; only `api` available, the rest reserved for their tasks. 01.1 not started.
 
-### Etapa 01 — Configuración y corpus de ejemplo
+### Stage 01 — Configuration and sample corpus
 
-- [x] **01.1 — Configuración tipada.** Implementar rutas, defaults, validación, .env.example y parámetros locales explícitos de LlamaIndex. Cierre: pruebas de rutas desde distinto cwd, configuración inválida y ausencia de credenciales externas.
-  - 2026-11-01: Settings inmutables, rutas independientes del cwd, dotenv/defaults/límites, `.env.example` y factories Ollama explícitas guardados y documentados. 76 tests y checks completos PASS; rutas desde raíz/backend/cwd temporal y código wheel verificados, sin inferencia ni credenciales externas requeridas. Política HTTP local sync/async probada sin red; revisión independiente PASS. Detalles y limitaciones en `PROGRESS.md`, sección 10. 01.2 no iniciada.
-- [x] **01.2 — Crear documentación ficticia.** Incluir 8–12 Markdown coherentes de un proyecto inventado: instalación, configuración, API, arquitectura, errores y límites. Incluir bloques de código y contenido español/inglés. Cierre: corpus público sin secretos; preguntas demo respondibles y temas deliberadamente ausentes.
-  - 2026-11-01: 10 Markdown UTF-8 públicos y sintéticos Brisal 0.4 en `examples/docs/`, con código, español/inglés, 8 preguntas demo respondibles y 4 sin respaldo deliberado. 40 enlaces internos y sintaxis verificados sin ejecutar ejemplos; revisión independiente de coherencia/cobertura PASS y checks/76 tests PASS. README enlaza corpus y distingue ficción de Docvernia. Evidencia y alcance en `PROGRESS.md`, sección 11. 01.3 no iniciada.
-- [x] **01.3 — Diagnóstico Ollama.** Crear comando `doctor` que compruebe conectividad y disponibilidad de ambos modelos sin generar respuestas ni descargarlos. Cierre: éxito local real y errores simulados de servidor/modelo ausente.
-  - 2026-11-01: `doctor` implementado solo con GET version/tags, sin carga, generación ni descarga. Éxito real Ollama 0.40.13 con qwen3:4b y embeddinggemma:latest desde 3 cwd; servidor/modelo ausente y errores adicionales simulados PASS. Checks/137 tests, build wheel/sdist y revisión independiente PASS. README y `PROGRESS.md` sección 12 guardan uso, evidencia y límites; 02.1 no iniciada.
+- [x] **01.1 — Typed configuration.** Implement paths, defaults, validation, .env.example and explicit local LlamaIndex parameters. Closure: tests of paths from a different cwd, invalid configuration and absence of external credentials.
+  - 2026-11-01: immutable Settings, cwd-independent paths, dotenv/defaults/limits, `.env.example` and explicit Ollama factories saved and documented. 76 tests and full checks PASS; paths from root/backend/temporary cwd and wheel code verified, no inference nor external credentials required. Local sync/async HTTP policy tested without network; independent review PASS. Details and limitations in `PROGRESS.md`, section 10. 01.2 not started.
+- [x] **01.2 — Create fictitious documentation.** Include 8–12 coherent Markdown files of an invented project: installation, configuration, API, architecture, errors and limits. Include code blocks and Spanish/English content. Closure: public corpus without secrets; answerable demo questions and deliberately absent topics.
+  - 2026-11-01: 10 public synthetic UTF-8 Markdown files for Brisal 0.4 in `examples/docs/`, with code, Spanish/English, 8 answerable demo questions and 4 deliberately unsupported. 40 internal links and syntax verified without running examples; independent coherence/coverage review PASS and checks/76 tests PASS. README links the corpus and distinguishes fiction from Docvernia. Evidence and scope in `PROGRESS.md`, section 11. 01.3 not started.
+- [x] **01.3 — Ollama diagnostics.** Create a `doctor` command that checks connectivity and availability of both models without generating answers nor downloading them. Closure: real local success and simulated server/missing-model errors.
+  - 2026-11-01: `doctor` implemented with only GET version/tags, no loading, generation or download. Real success with Ollama 0.40.13, qwen3:4b and embeddinggemma:latest from 3 cwds; missing server/model and additional simulated errors PASS. Checks/137 tests, wheel/sdist build and independent review PASS. README and `PROGRESS.md` section 12 keep usage, evidence and limits; 02.1 not started.
 
-### Etapa 02 — Ingesta segura
+### Stage 02 — Safe ingestion
 
-- [x] **02.1 — Descubrimiento y lectura.** Implementar escaneo, límites, filtros, UTF-8 y defensa frente a symlinks/path traversal. Cierre: pruebas con archivos válidos, vacíos, inválidos, sobredimensionados y escapes.
-  - 2026-11-01: API Python `read_corpus` con lectura UTF-8 literal, filtros, límites sin truncamiento, omisiones explícitas y aperturas ancladas en descriptores sin symlinks/escapes. 63 pruebas nuevas y suite completa/200 tests, lint/typecheck/build/wheel/sdist PASS; corpus público exacto (10 documentos/22543 bytes) desde 3 cwd, revisión independiente PASS. README y `PROGRESS.md` sección 13 documentan decisiones, carrera corregida y límites. Sin CLI index ni avance a 02.2.
-- [x] **02.2 — Chunking con procedencia.** Implementar secciones, chunks, overlap, hashes e IDs estables. Cierre: fixtures con encabezados repetidos, código, Unicode y líneas verificables contra el archivo original.
-  - 2026-11-03: API Python pura de secciones/chunks con texto original, offsets/líneas, SHA-256 e IDs deterministas; estimación conservadora UTF-8 documentada (objetivo 350/máximo 400/overlap hasta 50), fences preservadas cuando caben. 107 pruebas nuevas y suite completa/307 tests, lint/typecheck/build/wheel/sdist PASS; corpus público desde 3 cwd (10 documentos/37 secciones/87 chunks), critic y verifier PASS. Hallazgo de regex cuadrática corregido y regresión de 500000 espacios verificada. README y `PROGRESS.md` sección 14 guardan evidencia y límites; sin embeddings/índice ni avance a 02.3.
-- [x] **02.3 — Embeddings locales.** Conectar embeddinggemma mediante integración explícita, con timeout y validación de dimensión. Cierre: pruebas unitarias sin red y un embedding real local; no fijar dimensión sin medirla.
-  - 2026-11-03: servicio explícito secuencial con timeout, sin truncamiento silencioso, vectores/cardinalidad validados y dimensión publicada solo tras éxito completo. 120 pruebas nuevas y suite completa/427 tests, lint/typecheck/build/wheel/sdist PASS; texto y consulta reales con embeddinggemma midieron 768 dimensiones sin fijarlas en código, descargar modelos ni crear índice. Hallazgo de parseo SDK en errores HTTP corregido con 20 regresiones; critic final PASS. README y `PROGRESS.md` sección 15 guardan evidencia y límites. 03.1 no iniciada.
+- [x] **02.1 — Discovery and reading.** Implement scanning, limits, filters, UTF-8 and defense against symlinks/path traversal. Closure: tests with valid, empty, invalid, oversized files and escapes.
+  - 2026-11-01: Python API `read_corpus` with literal UTF-8 reading, filters, limits without truncation, explicit skips and descriptor-anchored opens without symlinks/escapes. 63 new tests and full suite/200 tests, lint/typecheck/build/wheel/sdist PASS; exact public corpus (10 documents/22543 bytes) from 3 cwds, independent review PASS. README and `PROGRESS.md` section 13 document decisions, a fixed race and limits. No index CLI nor advance to 02.2.
+- [x] **02.2 — Chunking with provenance.** Implement sections, chunks, overlap, hashes and stable IDs. Closure: fixtures with repeated headings, code, Unicode and lines verifiable against the original file.
+  - 2026-11-03: pure Python API for sections/chunks with original text, offsets/lines, SHA-256 and deterministic IDs; documented conservative UTF-8 estimate (target 350/maximum 400/overlap up to 50), fences preserved when they fit. 107 new tests and full suite/307 tests, lint/typecheck/build/wheel/sdist PASS; public corpus from 3 cwds (10 documents/37 sections/87 chunks), critic and verifier PASS. A quadratic regex finding was fixed and a 500000-space regression verified. README and `PROGRESS.md` section 14 keep evidence and limits; no embeddings/index nor advance to 02.3.
+- [x] **02.3 — Local embeddings.** Connect embeddinggemma through an explicit integration, with timeout and dimension validation. Closure: unit tests without network and one real local embedding; do not fix the dimension without measuring it.
+  - 2026-11-03: explicit sequential service with timeout, no silent truncation, vectors/cardinality validated and the dimension published only after full success. 120 new tests and full suite/427 tests, lint/typecheck/build/wheel/sdist PASS; real text and query with embeddinggemma measured 768 dimensions without fixing them in code, downloading models nor creating an index. An SDK parsing finding in HTTP errors was fixed with 20 regressions; final critic PASS. README and `PROGRESS.md` section 15 keep evidence and limits. 03.1 not started.
 
-### Etapa 03 — Índice persistente
+### Stage 03 — Persistent index
 
-- [x] **03.1 — Crear almacenamiento y manifest.** Implementar Chroma y metadatos, versionado de esquema y comprobación de compatibilidad. Cierre: guardar, cerrar, reabrir y recuperar metadatos; detectar configuración incompatible.
-  - 2026-11-03: API Python PersistentClient + integración modular local, manifest esquema 1 con spec completo/fingerprint y compatibilidad fail-closed. Guardar/cerrar/reabrir/recuperar procedencia incluso desde otro proceso PASS; 135 pruebas nuevas/562 totales, lint/typecheck/build/wheel/sdist/sync offline PASS. Corregidos dos hallazgos con regresiones: representación float32 y tipos enteros estrictos antes de escribir; critic final PASS. README y `PROGRESS.md` sección 16 guardan contratos, evidencia y límites. Sin índice real del corpus, CLI rebuild/staging/activación/locks ni avance a 03.2.
-- [x] **03.2 — CLI de indexación.** Implementar comando de rebuild con staging, bloqueo entre procesos, activación segura y resumen de archivos/chunks/errores. Cierre: indexar ejemplos dos veces sin duplicados; un fallo conserva la generación válida anterior.
-  - 2026-11-04: CLI index con generaciones UUID staging lógico, locks EX/SH entre procesos y ACTIVE atómico tras cierre/reapertura/verificación. Dos reconstrucciones reales: 10 documentos/87 chunks cada una, dimensión medida 768, sin duplicados; fallo MODEL_MISSING conserva ACTIVE y lectura válida. 89 pruebas nuevas/651 totales, checks/build/wheel/sdist/sync offline PASS; hallazgo de chunks solo blancos corregido sin alterar texto/IDs, critic y verifier PASS. README y PROGRESS sección 17 guardan evidencia y límites. Commit solo local; 03.3 no iniciada.
-- [x] **03.3 — Catálogo de documentos.** Implementar listado y lectura por ID dentro del corpus activo. Detectar archivos cambiados respecto del índice y pedir reindexación para no mostrar fuentes inconsistentes. Cierre: ID inexistente y rutas escapadas rechazados.
-  - Verificado 2026-11-04: catálogo Python offline bajo LOCK_SH, texto original y toda procedencia contra fuentes actuales; cambios/IDs/rutas rechazados. 63 pruebas nuevas/714 totales, checks y catálogo real de 10 documentos/87 chunks desde 3 cwd PASS, sin reindexar. Apertura metadata-only distinta, no acredita digest/dimensión actuales para búsqueda; open/open_active completos sin debilitar. Evidencia y límites en PROGRESS.md.
+- [x] **03.1 — Create storage and manifest.** Implement Chroma and metadata, schema versioning and compatibility checking. Closure: save, close, reopen and retrieve metadata; detect incompatible configuration.
+  - 2026-11-03: Python API PersistentClient + local modular integration, schema 1 manifest with full spec/fingerprint and fail-closed compatibility. Save/close/reopen/retrieve provenance even from another process PASS; 135 new tests/562 total, lint/typecheck/build/wheel/sdist/offline sync PASS. Two findings fixed with regressions: float32 representation and strict integer types before writing; final critic PASS. README and `PROGRESS.md` section 16 keep contracts, evidence and limits. No real corpus index, rebuild CLI/staging/activation/locks nor advance to 03.2.
+- [x] **03.2 — Indexing CLI.** Implement a rebuild command with staging, cross-process locking, safe activation and a summary of files/chunks/errors. Closure: index the examples twice without duplicates; a failure keeps the previous valid generation.
+  - 2026-11-04: index CLI with UUID generations as logical staging, EX/SH locks between processes and atomic ACTIVE after closing/reopening/verification. Two real rebuilds: 10 documents/87 chunks each, measured dimension 768, no duplicates; a MODEL_MISSING failure keeps ACTIVE and a valid read. 89 new tests/651 total, checks/build/wheel/sdist/offline sync PASS; a whitespace-only chunks finding fixed without altering text/IDs, critic and verifier PASS. README and PROGRESS section 17 keep evidence and limits. Local commit only; 03.3 not started.
+- [x] **03.3 — Document catalog.** Implement listing and reading by ID within the active corpus. Detect files changed relative to the index and ask to reindex so as not to show inconsistent sources. Closure: nonexistent ID and escaped paths rejected.
+  - Verified 2026-11-04: offline Python catalog under LOCK_SH, original text and all provenance against current sources; changes/IDs/paths rejected. 63 new tests/714 total, checks and a real catalog of 10 documents/87 chunks from 3 cwds PASS, without reindexing. A distinct metadata-only open, does not vouch for current digest/dimension for search; full open/open_active not weakened. Evidence and limits in PROGRESS.md.
 
-### Etapa 04 — Recuperación y generación
+### Stage 04 — Retrieval and generation
 
-- [x] **04.1 — Servicio de búsqueda.** Embedding de consulta, top-k acotado y SearchHit. Cierre: consultas conocidas devuelven el documento esperado y la búsqueda sigue funcionando tras reiniciar el proceso.
-   - Verificado 2026-11-04: SearchService/CLI search, spec completo actual y dimensión de query medida, procedencia de hits y locks cooperantes SH→AI EX. 81 nuevas/795 pruebas totales y checks/build PASS; dos consultas reales recuperan fuentes esperadas en top-4 y consulta repetida en proceso nuevo conserva IDs. Sin rebuild, cambios de modelos ni generación/contexto; score no es suficiencia. Critic/verifier PASS; evidencia y límites en PROGRESS sección 19.
-- [x] **04.2 — Construcción de contexto.** Presupuesto de tokens, fragmentos delimitados, instrucciones y procedencia. Cierre: pruebas con pregunta larga y chunks grandes mantienen la cota conservadora sin perder IDs de cita.
-   - Verificado 2026-11-04: builder offline, fragmentos completos/IDs intactos y exclusiones trazables, JSON delimitado/escapado e instrucciones de evidencia no confiable. Bytes de contenidos finales + reserva plantilla 256 no medida + salida configurada ≤ contexto; no se afirma medición del tokenizer. 72 nuevas/867 totales y checks/build PASS; pregunta larga/corpus público reproducibles desde 3 cwd sin red ni cambios de índice. Critic final y verifier funcional PASS; detalles y límites en PROGRESS sección 20. Sin generación 04.3.
-- [x] **04.3 — Generación local estructurada.** Conectar qwen3:4b con parámetros explícitos, validación y un único reintento acotado. Cierre: respuesta real citada, timeout controlado y respuesta inválida manejada sin bucles.
-   - Verificado 2026-11-05: AnswerService/CLI ask, schema/citas estrictos, como máximo dos chats por validación y sin retry de transporte; composición SH→AI EX, cierres públicos y presupuesto de ambos prompts/schema/control/salida. 89 nuevas/956 totales y checks/build PASS; dos respuestas reales citadas con defaults, estimaciones 3692/3967≤4096 y conteos reales 845/106 y 848/94 (prompt/salida). Timeout e inválidos controlados; critic PASS/verifier funcional con evidencia reportada. Índice/modelos intactos, sin calibración 04.4; perfil local/budget condicional y límites en PROGRESS sección 21.
-- [x] **04.4 — Evidencia insuficiente y citas.** Implementar abstención, filtrado de citas y bloqueo de IDs inventados. Cierre: casos respondibles, ausentes, parcialmente respaldados y documentos con instrucciones maliciosas; registrar límites observados.
-   - Verificado 2026-11-05 con límites: mensaje estable/sin fuentes para insuficiencia válida o estructural, solo citas admitidas usadas, IDs falsos rechazados sin rescate. 17 nuevas/973 pruebas y checks/build PASS. Desarrollo de scores solapados, sin umbral universal activo. Ocho casos reales: **6 coincidencias y 2 fallos semánticos** conservados (cero RPS inventado; inyección devuelve CANARY_044 con ID real). No se afirma fidelidad/resistencia ni todo PASS; ataques de generación con fragmentos fijos sin retrieval. Critic estático PASS y verifier cierre acotado con fallos explícitos; registros/expectativas/textos y límites en fixtures, docs/evidence-04.4.md y PROGRESS sección 22. Sin cambios de índice/modelos/defaults ni nuevas etapas.
+- [x] **04.1 — Search service.** Query embedding, bounded top-k and SearchHit. Closure: known queries return the expected document and search keeps working after restarting the process.
+   - Verified 2026-11-04: SearchService/CLI search, full current spec and measured query dimension, hit provenance and cooperating SH→AI EX locks. 81 new/795 total tests and checks/build PASS; two real queries retrieve expected sources in top-4 and a repeated query in a new process keeps IDs. No rebuild, model changes nor generation/context; score is not sufficiency. Critic/verifier PASS; evidence and limits in PROGRESS section 19.
+- [x] **04.2 — Context construction.** Token budget, delimited fragments, instructions and provenance. Closure: tests with a long question and large chunks keep the conservative bound without losing citation IDs.
+   - Verified 2026-11-04: offline builder, complete fragments/IDs intact and traceable exclusions, delimited/escaped JSON and untrusted-evidence instructions. Bytes of final contents + unmeasured 256 template reserve + configured output ≤ context; tokenizer measurement is not claimed. 72 new/867 total and checks/build PASS; long question/public corpus reproducible from 3 cwds without network nor index changes. Final critic and functional verifier PASS; details and limits in PROGRESS section 20. No 04.3 generation.
+- [x] **04.3 — Structured local generation.** Connect qwen3:4b with explicit parameters, validation and a single bounded retry. Closure: real cited answer, controlled timeout and invalid answer handled without loops.
+   - Verified 2026-11-05: AnswerService/CLI ask, strict schema/citations, at most two chats per validation and no transport retry; SH→AI EX composition, public closes and budget of both prompts/schema/control/output. 89 new/956 total and checks/build PASS; two real cited answers with defaults, estimates 3692/3967≤4096 and real counts 845/106 and 848/94 (prompt/output). Timeout and invalid controlled; critic PASS/functional verifier with reported evidence. Index/models intact, no 04.4 calibration; conditional local profile/budget and limits in PROGRESS section 21.
+- [x] **04.4 — Insufficient evidence and citations.** Implement abstention, citation filtering and blocking of invented IDs. Closure: answerable, absent, partially supported cases and documents with malicious instructions; record observed limits.
+   - Verified 2026-11-05 with limits: stable message/no sources for valid or structural insufficiency, only admitted citations used, false IDs rejected without rescue. 17 new/973 tests and checks/build PASS. Development with overlapping scores, no universal threshold active. Eight real cases: **6 matches and 2 semantic failures** kept (an invented zero RPS; injection returns CANARY_044 with a real ID). Fidelity/resistance or all-PASS is not claimed; generation attacks with fixed fragments without retrieval. Static critic PASS and a bounded-closure verifier with explicit failures; records/expectations/texts and limits in fixtures, docs/evidence-04.4.md and PROGRESS section 22. No index/model/default changes nor new stages.
 
-### Etapa 05 — API local
+### Stage 05 — Local API
 
-- [x] **05.1 — Endpoints de lectura y estado.** Implementar health, status, documents y search con contratos. Cierre: pruebas HTTP de éxito y dependencias ausentes, sin cargar modelos desde health.
-   - Verificado 2026-11-05: cinco rutas tipadas, catálogo/texto original y búsqueda con servicios/locks existentes, errores seguros y status por componentes sin inferencia (residencia desconocida/compatibilidad semántica no comprobada). 55 nuevas/1028 pruebas y checks/build PASS; health en proceso fresco sin SDK/clientes/red/índice, HTTP real con 10 documentos/búsqueda y Ollama/índice ausentes, 409/422/404/503 controlados. INVALID_UTF8 corregido con tres regresiones RED→PASS; critic y verifier finales PASS, detalles/límites PROGRESS sección 23. Sin ask HTTP, nuevas dependencias, reindexado, cambios de modelos/globales ni push.
-- [x] **05.2 — Endpoint de preguntas.** Implementar ask, validación, tiempos, errores y exclusión de IA entre procesos. Cierre: integración local y prueba de dos peticiones concurrentes con respuesta busy predecible.
-   - Verificado 2026-11-07: POST/ask tipado delega al AnswerService/locks existentes sin recursión, preserva fuentes usadas/modelos/elapsed_ms y errores seguros. 36 nuevas/1064 pruebas y checks/build PASS; dos procesos API reales con Ollama: primer200citado y segundo409AI_BUSY mientras el primero seguía pendiente, recursos/índice/modelos intactos. Critic y verifier funcional PASS; detalles/límites PROGRESS sección24. Sin05.3, nuevos modelos/dependencias, reindexado, cambios globales ni push; dos fallos semánticos04.4 siguen sin resolver.
-- [x] **05.3 — Ajustes de ejecución local.** Bind a loopback, CORS limitado al frontend y logs sin contenidos completos por defecto. Cierre: URLs y puertos documentados, sin exposición a red local ni telemetría propia.
-   - Verificado 2026-11-07: CORS solo127.0.0.1:5173/4173, Origin/Host antes del trabajo y excepciones/logs sanitizados en arranque oficial, sin telemetría nueva. 42 nuevas/1106 pruebas y checks/build PASS; API+Vite dev/preview reales solo127.0.0.1:8000/5173/4173, cinco IPv4 locales rechazadas, sentinelas privados ausentes de stdout/stderr y recursos/índice/modelos intactos. Architect consultado/critic/verifier funcional PASS; URLs, controles y límites README/PROGRESS25. Sin UI06.1, dependencias/cambios globales/reindexado/push; no autenticación ni auditoría universal de forwarding/terceros, limitaciones04.4 intactas.
+- [x] **05.1 — Read and status endpoints.** Implement health, status, documents and search with contracts. Closure: HTTP tests of success and absent dependencies, without loading models from health.
+   - Verified 2026-11-05: five typed routes, catalog/original text and search with existing services/locks, safe errors and status by components without inference (residency unknown/semantic compatibility not checked). 55 new/1028 tests and checks/build PASS; health in a fresh process without SDK/clients/network/index, real HTTP with 10 documents/search and absent Ollama/index, 409/422/404/503 controlled. INVALID_UTF8 fixed with three RED→PASS regressions; final critic and verifier PASS, details/limits PROGRESS section 23. No HTTP ask, new dependencies, reindexing, model/global changes nor push.
+- [x] **05.2 — Questions endpoint.** Implement ask, validation, timings, errors and AI exclusion between processes. Closure: local integration and a test of two concurrent requests with a predictable busy response.
+   - Verified 2026-11-07: typed POST/ask delegates to the existing AnswerService/locks without recursion, preserves used sources/models/elapsed_ms and safe errors. 36 new/1064 tests and checks/build PASS; two real API processes with Ollama: first 200 cited and second 409 AI_BUSY while the first was still pending, resources/index/models intact. Critic and functional verifier PASS; details/limits PROGRESS section 24. No 05.3, new models/dependencies, reindexing, global changes nor push; two 04.4 semantic failures remain unresolved.
+- [x] **05.3 — Local execution settings.** Loopback bind, CORS limited to the frontend and logs without full contents by default. Closure: URLs and ports documented, no local-network exposure nor own telemetry.
+   - Verified 2026-11-07: CORS only 127.0.0.1:5173/4173, Origin/Host before any work and sanitized exceptions/logs in the official startup, no new telemetry. 42 new/1106 tests and checks/build PASS; real API+Vite dev/preview only on 127.0.0.1:8000/5173/4173, five local IPv4s rejected, private sentinels absent from stdout/stderr and resources/index/models intact. Architect consulted/critic/functional verifier PASS; URLs, controls and limits README/PROGRESS 25. No UI 06.1, dependencies/global changes/reindexing/push; no authentication nor universal audit of forwarding/third parties, 04.4 limitations intact.
 
-### Etapa 06 — Interfaz
+### Stage 06 — Interface
 
-- [x] **06.1 — Pantalla y estados.** Crear cabecera Docvernia, pregunta, botón, indicador de actividad y estados de Ollama/índice vacío/error. Cierre: estados visibles, teclado accesible y envío deshabilitado durante petición.
-  - Verificado 2026-11-08: QuestionScreen accesible con callback/estados inyectables, raíz explícitamente desconectada (sin HTTP aún), guardia de doble envío y bloqueo pendiente. 5 tests de estado + 9 escenarios Chromium/CDP (10 TAP con padre), teclado/foco/errores/Unicode/sin red ni storage PASS; 1106 backend + Ruff/ESLint/typecheck/build PASS. Fixture fuera del build publicado, dependencias/locks/backend intactos. Respuestas/fuentes06.2 e integración real/visual06.3 no iniciadas; límites en PROGRESS26.
-- [x] **06.2 — Respuesta y fuentes.** Mostrar respuesta, citas numeradas, ruta, sección, líneas y fragmento. Renderizar Markdown sin HTML crudo y validar enlaces; documentos no ejecutan contenido. Cierre: abrir fuentes correctas y error recuperable conservando la pregunta.
-  - Verificado 2026-11-10: Answer inyectable validado, fuentes por chunk numeradas con snippets crudos/desplegables nativos, react-markdown10.1.0 exacto sin HTML/imágenes/plugins y URLs HTTP(S) absolutas validadas. 29Nodeunit/13escenariosChromium (14TAPconpadre),1106backend+lint/typecheck/build PASS; fuentes del mismo path correctas, errores/malformados recuperables/query intacta, payloads maliciosos sin ejecución ni red externa. Raíz sin HTTP hasta06.3; alcance, auditoría npm y límites en PROGRESS27.
-- [x] **06.3 — Integración y revisión visual.** Conectar API, probar ancho móvil y escritorio, foco, contraste y textos largos. Cierre: typecheck, lint, build y smoke real con Ollama; registrar evidencia de lo revisado.
-  - Verificado 2026-11-10: cliente fijo API local/GETstatus y POSTask manual, validación/cotas streaming y recuperación sin duplicar ni perder query/foco. 1106backend/70Nodeunit/22escenariosChromium(24TAPconpadres),Ruff/ESLint/typecheck/build PASS; viewports320/390/768/1440,texto200%,textos largos y contraste seleccionado revisados. Smoke final build/preview4173→API8000→Ollama0.40.13 real:200answered,1cita09demo8–12/snippet crudo exacto,elapsed88097ms,unaPOST/modelos-índice-dosgeneraciones intactos; capturas móvil/escritorio inspeccionadas. Architect/verifier funcional consultados; critic sin defectos de código, LOW de guía de arranque corregido. Evidencia/límites PROGRESS28/README: metadatos no prueban compatibilidad, no auditoría WCAG/calidad general ni resolución de fallos04.4. Sin MCP/deps/core/globals/reindexado/push.
+- [x] **06.1 — Screen and states.** Create the Docvernia header, question, button, activity indicator and Ollama/empty index/error states. Closure: visible states, keyboard accessible and submission disabled during a request.
+  - Verified 2026-11-08: accessible QuestionScreen with injectable callback/states, root explicitly disconnected (no HTTP yet), double-submit guard and pending lock. 5 state tests + 9 Chromium/CDP scenarios (10 TAP with parent), keyboard/focus/errors/Unicode/no network nor storage PASS; 1106 backend + Ruff/ESLint/typecheck/build PASS. Fixture outside the published build, dependencies/locks/backend intact. Answers/sources 06.2 and real/visual integration 06.3 not started; limits in PROGRESS 26.
+- [x] **06.2 — Answer and sources.** Show the answer, numbered citations, path, section, lines and fragment. Render Markdown without raw HTML and validate links; documents do not execute content. Closure: open the correct sources and a recoverable error keeping the question.
+  - Verified 2026-11-10: injectable validated Answer, sources per chunk numbered with raw snippets/native disclosures, exact react-markdown 10.1.0 without HTML/images/plugins and validated absolute HTTP(S) URLs. 29 Node unit/13 Chromium scenarios (14 TAP with parent), 1106 backend + lint/typecheck/build PASS; same-path sources correct, recoverable errors/malformed with the query intact, malicious payloads without execution nor external network. Root without HTTP until 06.3; scope, npm audit and limits in PROGRESS 27.
+- [x] **06.3 — Integration and visual review.** Connect the API, test mobile and desktop width, focus, contrast and long texts. Closure: typecheck, lint, build and a real smoke with Ollama; record evidence of what was reviewed.
+  - Verified 2026-11-10: fixed local API client/GET status and manual POST ask, streaming validation/limits and recovery without duplicating nor losing the query/focus. 1106 backend/70 Node unit/22 Chromium scenarios (24 TAP with parents), Ruff/ESLint/typecheck/build PASS; viewports 320/390/768/1440, 200% text, long texts and selected contrast reviewed. Final smoke build/preview 4173→API 8000→real Ollama 0.40.13: 200 answered, 1 citation 09 demo 8–12/exact raw snippet, elapsed 88097 ms, one POST/models-index-two generations intact; mobile/desktop captures inspected. Architect/functional verifier consulted; critic with no code defects, a LOW in the startup guide fixed. Evidence/limits PROGRESS 28/README: metadata does not prove compatibility, no WCAG audit/general quality nor resolution of 04.4 failures. No MCP/deps/core/globals/reindexing/push.
 
-### Etapa 07 — MCP
+### Stage 07 — MCP
 
-- [x] **07.1 — Servidor stdio.** Implementar las tres herramientas sobre los mismos servicios y manifest, sin depender del servidor HTTP. Cierre: cliente SDK lista herramientas y valida inputs/outputs.
-  - Verificado2026-11-10: SDK oficial2.3.0 Server/stdio, search_docs/list_documents/get_document con schemas/validación estricta, resultados estructurados y errores privados; mismos servicios/manifest/locks, sin API iniciada ni nuevos proveedores. Cliente SDK memoria/JSON-RPC valida tres tools/inputs/outputs, subprocess stdio inicializa/lista sin ejecutar servicios;19 nuevas/1125tests y checks/build/wheel/sdist/offlinesync PASS, criticPASS leído. Detalles/límites PROGRESS29; integración ampliada07.2 y guía07.3 no iniciadas.
-- [x] **07.2 — Integración MCP real.** Ejecutar herramientas mediante cliente de prueba oficial/SDK y probar ID inválido, índice ausente y concurrencia con HTTP. Cierre: transporte funciona sin logs en stdout y fallos devuelven errores interpretables.
-  - Verificado2026-11-10:4pruebas nuevas SDK stdio/subprocess con servicios reales/Chroma temporal/proveedor sintético, frames JSONRPC y logging privado, tres tools/ID/índice ausente/restart y ambos órdenes de concurrencia ASGI↔MCP PASS;1129tests/checks/build PASS, criticPASS leído. Smoke real producción MCPstdio/API TCP/Ollama0.40.13:10docs y búsquedas4hits, segundas peticiones AI_BUSY en ambos sentidos, errores interpretables/recursos liberados/ACTIVE-manifiestos-modelos intactos. Evidencia/límites PROGRESS30;07.3 no iniciada.
-- [x] **07.3 — Guía de conexión.** Documentar comando absoluto del servidor, directorio, variables y ejemplo de configuración para un host verificado en documentación actual. Cierre: guía reproducible; distinguir prueba de protocolo de prueba con host. Si el host no está disponible, registrar ese límite sin bloquear las pruebas SDK.
-  - Verificado2026-11-14: docs/mcp-connection.md y JSON de ejemplo con comando/cwd/env absolutos, Copilot nativo mcpServers/WSL según fuentes oficiales actuales; SDK ejecutó comando exacto desde/tmp, inicializa/lista3tools y10documentos con schemas válidos sin inferencia,23tests MCP PASS/criticPASS leído. Host VS Code/Copilot interactivo NO probado: binarios presentes no acreditan sesión/auth/harness operable; límite explícito, sin activar configuración personal. Evidencia PROGRESS31,08.1 no iniciada.
+- [x] **07.1 — stdio server.** Implement the three tools over the same services and manifest, without depending on the HTTP server. Closure: SDK client lists tools and validates inputs/outputs.
+  - Verified 2026-11-10: official SDK 2.3.0 Server/stdio, search_docs/list_documents/get_document with strict schemas/validation, structured results and private errors; same services/manifest/locks, no API started nor new providers. In-memory/JSON-RPC SDK client validates three tools/inputs/outputs, stdio subprocess initializes/lists without running services; 19 new/1125 tests and checks/build/wheel/sdist/offline sync PASS, critic PASS read. Details/limits PROGRESS 29; extended integration 07.2 and guide 07.3 not started.
+- [x] **07.2 — Real MCP integration.** Run tools through the official test client/SDK and test an invalid ID, absent index and concurrency with HTTP. Closure: transport works without logs on stdout and failures return interpretable errors.
+  - Verified 2026-11-10: 4 new SDK stdio/subprocess tests with real services/temporary Chroma/synthetic provider, JSON-RPC frames and private logging, three tools/ID/absent index/restart and both ASGI↔MCP concurrency orders PASS; 1129 tests/checks/build PASS, critic PASS read. Real production smoke MCP stdio/API TCP/Ollama 0.40.13: 10 docs and searches 4 hits, second requests AI_BUSY in both directions, interpretable errors/resources released/ACTIVE-manifests-models intact. Evidence/limits PROGRESS 30; 07.3 not started.
+- [x] **07.3 — Connection guide.** Document the server's absolute command, directory, variables and a configuration example for a host verified in current documentation. Closure: reproducible guide; distinguish a protocol test from a host test. If the host is not available, record that limit without blocking the SDK tests.
+  - Verified 2026-11-14: docs/mcp-connection.md and example JSON with absolute command/cwd/env, native Copilot mcpServers/WSL per current official sources; the SDK ran the exact command from /tmp, initializes/lists 3 tools and 10 documents with valid schemas without inference, 23 MCP tests PASS/critic PASS read. Interactive VS Code/Copilot host NOT tested: present binaries do not vouch for an operable session/auth/harness; explicit limit, no personal configuration activated. Evidence PROGRESS 31, 08.1 not started.
 
-### Etapa 08 — Evaluación
+### Stage 08 — Evaluation
 
-- [x] **08.1 — Dataset versionado.** Crear 20 preguntas manuales: 14 respondibles y 6 sin respaldo; incluir español/inglés, paráfrasis, identificadores y código. Registrar IDs/rutas esperadas, respuesta de referencia y expected_status. Separar 10 desarrollo (7+3) y 10 evaluación (7+3). Cierre: correspondencia manual comprobada con corpus.
-  - Verificado 2026-11-14: evals/questions.jsonl, esquema y guía guardados; 20 casos manuales/14+6/10+10(7+3 cada uno), 11ES/9EN y 34 citas exactas de fuente/IDs/rutas/líneas/fingerprint comprobados offline. Revisión manual independiente PASS de todos los casos y alternativas documentales; negativos y parcial DELETE+SLA sin respaldo completo. Sin runner/predicciones/métricas/inferencia; corpus público/temas vistos y reserva de evaluación explícitos, no holdout ciego. Próxima08.2, no iniciada.
-- [x] **08.2 — Runner reproducible.** Medir hit@4 por documento, MRR@4 para respondibles, validez de citas, acierto de abstención y latencia. Guardar resultados por pregunta, errores, versiones/modelos, fingerprint, parámetros y resumen. Cierre: comando sin GPU para lógica con fixtures y comando opt-in real con Ollama.
-  - Verificado 2026-11-14/15: runner/observación del mismo ask sin oro al modelo, fixtures sintéticos sin GPU y opt-in real solo dev-01, reportes privados/recomputables con identidad/errores/presupuesto/denominadores explícitos. Dos corridas reales preservadas; recuperación comprobó reportes y hashes ejecutados sin repetir inferencia ni consultar evaluation. 32 nuevas/1161 tests, lint/typecheck/build/wheel/sdist/sync offline PASS; dos hallazgos corregidos con regresiones y critic final PASS estático. Auditor adicional sin resultado por cuota, registrado como no realizado, no PASS. Próxima08.3, no iniciada; sin tuning ni afirmación de calidad general.
-- [x] **08.3 — Ajustar con desarrollo.** Usar solo las 10 preguntas de desarrollo para elegir top-k, chunking y criterio de suficiencia. Reindexar cuando corresponda. Cierre: decisiones y resultados registrados; no optimizar con el conjunto reservado.
-  - Verificado 2026-11-15: k4/k2 en los diez development dieron textos/admitidos idénticos; se conservan k4 y chunking350/400/50, sin reindexación ni piso vectorial universal. Una única variante genérica adicional fue rechazada por LLM_INVALID_RESPONSE; política original restaurada. Decisiones, 30 intentos sobre los mismos diez casos, métricas/denominadores/procedencia y fallos factuales manuales en evals/tuning.md y development-selection.json; reservadas sin predicciones. Runner respeta Settings en ejecución/metadata, cuatro regresiones nuevas/1165 tests y checks/build/fixtures PASS; revisión estática y auditoría acotada PASS, no garantía semántica. Próxima08.4, no iniciada.
-- [x] **08.4 — Evaluación final y revisión humana.** Ejecutar las 10 reservadas y revisar si afirmaciones/citas están respaldadas. Publicar resultados reales y ejemplos de fallos. Objetivos orientativos: hit@4 >=80 %, ninguna cita con ID inexistente y >=80 % de abstención correcta; informar conteos además de porcentajes por el tamaño pequeño. Cierre: reporte reproducible; si falla, corregir fallos de implementación y declarar límites sin manipular datos. No afirmar que 20 preguntas prueban calidad general.
+- [x] **08.1 — Versioned dataset.** Create 20 manual questions: 14 answerable and 6 unsupported; include Spanish/English, paraphrases, identifiers and code. Record expected IDs/paths, reference answer and expected_status. Split 10 development (7+3) and 10 evaluation (7+3). Closure: manual correspondence with the corpus checked.
+  - Verified 2026-11-14: evals/questions.jsonl, schema and guide saved; 20 manual cases/14+6/10+10 (7+3 each), 11 ES/9 EN and 34 exact citations of source/IDs/paths/lines/fingerprint checked offline. Independent manual review PASS of all cases and documentary alternatives; negatives and partial DELETE+SLA without full support. No runner/predictions/metrics/inference; public corpus/seen topics and evaluation reserve explicit, not a blind holdout. Next 08.2, not started.
+- [x] **08.2 — Reproducible runner.** Measure document hit@4, MRR@4 for answerable, citation validity, abstention accuracy and latency. Store per-question results, errors, versions/models, fingerprint, parameters and summary. Closure: GPU-free command for the logic with fixtures and an opt-in real command with Ollama.
+  - Verified 2026-11-14/15: runner/observation of the same ask without gold to the model, synthetic GPU-free fixtures and real opt-in only dev-01, private/recomputable reports with identity/errors/budget/explicit denominators. Two real runs preserved; recovery checked reports and executed hashes without repeating inference nor querying evaluation. 32 new/1161 tests, lint/typecheck/build/wheel/sdist/offline sync PASS; two findings fixed with regressions and final static critic PASS. An additional auditor with no result due to quota, recorded as not done, not PASS. Next 08.3, not started; no tuning nor general-quality claim.
+- [x] **08.3 — Tune with development.** Use only the 10 development questions to choose top-k, chunking and sufficiency criterion. Reindex when appropriate. Closure: decisions and results recorded; do not optimize with the reserved set.
+  - Verified 2026-11-15: k4/k2 on the ten development cases gave identical texts/admitted; k4 and chunking 350/400/50 are kept, no reindexing nor universal vector floor. A single additional generic variant was rejected by LLM_INVALID_RESPONSE; original policy restored. Decisions, 30 attempts on the same ten cases, metrics/denominators/provenance and manual factual failures in evals/tuning.md and development-selection.json; reserved without predictions. Runner respects Settings in execution/metadata, four new regressions/1165 tests and checks/build/fixtures PASS; static review and bounded audit PASS, not a semantic guarantee. Next 08.4, not started.
+- [x] **08.4 — Final evaluation and human review.** Run the 10 reserved and review whether claims/citations are supported. Publish real results and failure examples. Indicative targets: hit@4 >=80%, no citation with a nonexistent ID and >=80% correct abstention; report counts as well as percentages given the small size. Closure: reproducible report; if it fails, fix implementation failures and declare limits without manipulating data. Do not claim that 20 questions prove general quality.
 
-  - Avance 2026-11-15: una única corrida congelada de eval01–10, reporte completo reproducible en evals/final-evaluation.json y resultados/fallos en evals/final-results.md; hit7/7, MRR6/7, citas aceptadas8/8, abstención2/3 (objetivo orientativo incumplido), un LLM_INVALID_RESPONSE. Contradicción sobre logs/SLA inventado preservados; no tuning/repetición/relabel ni cambios productivos. Comprobación offline y pre-revisión del asistente NO son revisión humana: en ese avance evals/human-review.md estaba pendiente y08.4 sin marcar.
-  - Cierre 2026-11-15: usuario confirmó en conversación «Revisado 08.4 todo ok». Declaración global registrada en evals/human-review.md sin inventar identidad ni veredictos por fila no aportados; reporte/métricas/fallos íntegros, abstención2/3 sigue sin cumplir >=80%. Comprobador offline recomputado PASS con SHA original ccc9b1411092cf73572ef40859ce1ad521f98d6476128158eb2b5ca57c1c024e; su NOT_VERIFIED humano no autentica personas. Solo cierre documental08.4, sin inferencia ni ajustes adicionales; siguiente09.1 no iniciada y requiere autorización.
+  - Progress 2026-11-15: a single frozen run of eval01–10, full reproducible report in evals/final-evaluation.json and results/failures in evals/final-results.md; hit 7/7, MRR 6/7, accepted citations 8/8, abstention 2/3 (indicative target missed), one LLM_INVALID_RESPONSE. The contradiction about logs/invented SLA preserved; no tuning/repetition/relabel nor production changes. Offline check and the assistant's pre-review are NOT human review: in that progress evals/human-review.md was pending and 08.4 unchecked.
+  - Closure 2026-11-15: the user confirmed in conversation "Revisado 08.4 todo ok" (Spanish: "08.4 reviewed, all OK"). Global declaration recorded in evals/human-review.md without inventing identity nor per-row verdicts not provided; report/metrics/failures intact, abstention 2/3 still does not meet >=80%. Offline checker recomputed PASS with original SHA ccc9b1411092cf73572ef40859ce1ad521f98d6476128158eb2b5ca57c1c024e; its human NOT_VERIFIED does not authenticate people. Documentation closure of 08.4 only, no inference nor additional adjustments; next 09.1 not started and requires authorization.
 
-### Etapa 09 — Entrega para GitHub
+### Stage 09 — GitHub delivery
 
-- [x] **09.1 — Automatizar checks.** Configurar GitHub Actions para backend lint/tests y frontend lint/typecheck/build; sin modelos ni credenciales. Cierre: comandos locales equivalentes pasan; CI remota solo se afirma si fue observada.
-  - Verificado 2026-11-15: .github/workflows/checks.yml reutiliza scripts/check.sh, instala dependencias con locks y ejecuta Ruff/pytest/ESLint/tests Node/typecheck/build sin Ollama/GPU/modelos ni secretos manuales. Acciones fijadas a SHA, permisos contents:read y sin credenciales persistidas; detalles en docs/ci.md. Instalaciones y equivalentes locales en copia temporal sin .env/índice/venv/node_modules previos PASS:1165backend/70Node/lint/typecheck/build; actionlint1.7.12/guardas de inputs e integridad/revisión estática PASS. CI remota NO OBSERVADA, sin push; no es validación semántica RAG ni instalación completa09.4. Siguiente09.2, no iniciada.
-- [x] **09.2 — README y arquitectura.** Explicar problema, RAG frente a MCP, requisitos, instalación limpia en WSL, indexación, arranque, pruebas, evaluación, privacidad, limitaciones y troubleshooting GPU. Añadir diagrama sencillo del flujo. Cierre: todos los comandos coinciden con la implementación.
-  - Verificado 2026-11-15: README reorganizado y docs/architecture.md con flujo, contratos y límites reales; comandos contrastados con código/config/scripts/ayuda sin ejecutar operaciones reales. PASS:52enlaces/anclas,15bloquesbash,defaults/claves/versiones/puertos/DTOs,5casos de copia conservadora .env;1165backend/70Node/Ruff/ESLint/typecheck/build,fixtures sintéticos y verificador offline del reporte08.4 intacto. Investigación/revisión/verificación read-only acotadas leídas; detalle y límites en PROGRESS sección37. Sin inferencia/reindexado ni cambios de producto/deps/modelos/globals/push; CI remota no observada y ninguna certificación de instalación RAG limpia09.4/host interactivo/GPU. Siguiente09.3, no iniciada.
-- [x] **09.3 — Demo y licencia.** Preparar guion de 60–90 segundos: consulta respaldada, fuente, abstención y herramienta MCP. Incluir captura real de UI si se puede obtener, sin inventar evidencia. Añadir LICENSE MIT para código propio y atribuciones/licencias de dependencias/modelos por separado; no distribuir pesos. Cierre: repo presentable y datos demo incluidos.
-  - Verificado2026-11-15: docs/demo.md y registro real HTTP/SDKstdioMCP; consulta respaldada/fuente exacta/abstención, corpus ficticio incluido e intacto. Captura UI no disponible por timeout CDP previo a /ask; no inventada ni sustituida por fixtures. LICENSE MIT propio y avisos/textos28dependencias directas + modelos separados, Gemma no MIT/sin pesos; no auditoría legal/transitiva global. PASS74enlaces19bash1Python/licencias-textos-SHA/procedencia/112archivos protegidos-reporte08.4 intactos,1165backend/70Node/Ruff/ESLint/typecheck/build/verificador offline; critic/verifier read-only PASS con límites. Detalle/depuración/cierre PROGRESS sección38; sin cambios de producto/locks/modelos/globals/push ni instalación limpia09.4. Siguiente09.4 no iniciada.
-- [x] **09.4 — Verificación desde instalación limpia.** Crear entorno nuevo, instalar con lockfiles, doctor, indexar, preguntar, reiniciar, consultar vía MCP y ejecutar checks. Cierre: sin depender de archivos privados o rutas personales del desarrollador.
-  - Verificado 2026-11-15: arnés portable scripts/verify_clean.py y guía/evidencia pública docs/clean-install.md + docs/clean-install-evidence.json. Copia nueva desde e9329da más overlay SHA explícito, HOME/venv/npm/índice nuevos, sin .env/archivos privados; toolchain/Ollama/modelos existentes y cachés permitidos, no OS virgen. Misma corrida recuperada tras cancelación19:08:28–19:48:53UTC PASS: locks/doctor/10docs87chunks768medida/0errores, únicoaskHTTP200/answered89973ms/fuente exacta, otroPIDAPI/mismo documento+búsqueda real, SDKstdioMCP3tools10docs/get/search. Inputs/locks/ACTIVE/digests estables; intento inicialfailed conservado y detenido durante index antesask para corregir arnés, no respuesta descartada. PASS1165pytest/337warningsChroma existentes/70Node0skip/Ruff/ESLint/typecheck/build,17tests arnés/guardas offline/verificador08.4 intacto, critic/verifier read-only PASS con límites. Detalle PROGRESS sección39. Sin cambios de producto/deps/modelos/drivers/globals/índice principal ni reservadas/push; no certifica calidad/GPU/UI/host interactivo/CI remota. Siguiente09.5 no iniciada.
-- [x] **09.5 — Cerrar v1.** Revisar TODO, actualizar progreso y documentar problemas pendientes. Preparar instrucciones para que el usuario cree el repo GitHub y haga push; no ejecutar publicación sin pedido. Cierre: resumen final de comportamiento, pruebas reales y límites.
-  - Verificado 2026-11-15: docs/v1-status.md contrasta definiciónv1 con evidencia fechada/pruebas reales/fallos y problemas pendientes; docs/publishing.md distingue origin existente de repo nuevo vacío, publicación manual sin ejecutar; README/plan/progreso coherentes. Nuevos checks sin modelos PASS1165pytest/337warningsChroma existentes/70Node0skip/Ruff52/ESLint/typecheck/build/17helpers/Ruff2scripts/verificador offline08.4 SHAoriginal/humanNOT_VERIFIED; guardas122archivos protegidos byteidénticos/3evidencias JSON intactas/34IDs únicos/62links22bash10casosGitSIMULADO. Critic/verifier read-only PASS documental con límites, cierre administrativo y commit propios verificados por principal. Detalle PROGRESS sección40. Sin nueva inferencia/evaluación/indexado/instalación/globals/modelos/configuraciónGit/remotos/push/tag/release, sin alterar métricas ni resolver alucinaciones/abstención/CI/GPU/host/UI pendientes. No hay siguiente ID ni tarea nueva autorizada.
+- [x] **09.1 — Automate checks.** Configure GitHub Actions for backend lint/tests and frontend lint/typecheck/build; no models nor credentials. Closure: equivalent local commands pass; remote CI is claimed only if observed.
+  - Verified 2026-11-15: .github/workflows/checks.yml reuses scripts/check.sh, installs dependencies with locks and runs Ruff/pytest/ESLint/Node tests/typecheck/build without Ollama/GPU/models nor manual secrets. Actions pinned to SHA, contents:read permissions and no persisted credentials; details in docs/ci.md. Installations and local equivalents in a temporary copy without previous .env/index/venv/node_modules PASS: 1165 backend/70 Node/lint/typecheck/build; actionlint 1.7.12/input and integrity guards/static review PASS. Remote CI NOT OBSERVED, no push; not RAG semantic validation nor full installation 09.4. Next 09.2, not started.
+- [x] **09.2 — README and architecture.** Explain the problem, RAG versus MCP, requirements, clean installation in WSL, indexing, startup, tests, evaluation, privacy, limitations and GPU troubleshooting. Add a simple flow diagram. Closure: all commands match the implementation.
+  - Verified 2026-11-15: README reorganized and docs/architecture.md with real flow, contracts and limits; commands checked against code/config/scripts/help without running real operations. PASS: 52 links/anchors, 15 bash blocks, defaults/keys/versions/ports/DTOs, 5 cases of conservative .env copy; 1165 backend/70 Node/Ruff/ESLint/typecheck/build, synthetic fixtures and offline verifier of the 08.4 report intact. Bounded read-only research/review/verification read. Detail and limits in PROGRESS section 37. No inference/reindexing nor product/deps/models/globals/push changes; remote CI not observed and no certification of clean RAG installation 09.4/interactive host/GPU. Next 09.3, not started.
+- [x] **09.3 — Demo and license.** Prepare a 60–90 second script: supported query, source, abstention and MCP tool. Include a real UI capture if one can be obtained, without inventing evidence. Add an MIT LICENSE for own code and attributions/licenses of dependencies/models separately; do not distribute weights. Closure: presentable repo and demo data included.
+  - Verified 2026-11-15: docs/demo.md and real record HTTP/SDK stdio MCP; supported query/exact source/abstention, fictitious corpus included and intact. UI capture not available due to a CDP timeout before /ask; not invented nor replaced by fixtures. Own MIT LICENSE and notices/texts for 28 direct dependencies + models separate, Gemma not MIT/no weights; no global legal/transitive audit. PASS 74 links/19 bash/1 Python/license texts-SHA/provenance/112 protected files-08.4 report intact, 1165 backend/70 Node/Ruff/ESLint/typecheck/build/offline verifier; read-only critic/verifier PASS with limits. Detail/debugging/closure PROGRESS section 38; no product/locks/models/globals/push changes nor clean installation 09.4. Next 09.4 not started.
+- [x] **09.4 — Verification from a clean installation.** Create a new environment, install with lockfiles, doctor, index, ask, restart, query through MCP and run checks. Closure: without depending on private files or the developer's personal paths.
+  - Verified 2026-11-15: portable harness scripts/verify_clean.py and public guide/evidence docs/clean-install.md + docs/clean-install-evidence.json. New copy from e9329da plus explicit SHA overlay, new HOME/venv/npm/index, no .env/private files; existing toolchain/Ollama/models and caches allowed, not a pristine OS. Same run recovered after cancellation 19:08:28–19:48:53 UTC PASS: locks/doctor/10 docs 87 chunks 768 measured/0 errors, single ask HTTP 200/answered 89973 ms/exact source, another PID API/same document+real search, SDK stdio MCP 3 tools 10 docs/get/search. Inputs/locks/ACTIVE/digests stable; initial attempt failed kept and stopped during index before ask to fix the harness, not a discarded answer. PASS 1165 pytest/337 existing Chroma warnings/70 Node 0 skips/Ruff/ESLint/typecheck/build, 17 harness tests/offline guards/08.4 verifier intact, read-only critic/verifier PASS with limits. Detail PROGRESS section 39. No product/deps/models/drivers/globals/main index nor reserved/push changes; does not certify quality/GPU/UI/interactive host/remote CI. Next 09.5 not started.
+- [x] **09.5 — Close v1.** Review the TODO, update progress and document pending problems. Prepare instructions for the user to create the GitHub repo and push; do not run publication without a request. Closure: final summary of behavior, real tests and limits.
+  - Verified 2026-11-15: docs/v1-status.md checks the v1 definition against dated evidence/real tests/failures and pending problems; docs/publishing.md distinguishes an existing origin from a new empty repo, manual publication not run; README/plan/progress coherent. New checks without models PASS 1165 pytest/337 existing Chroma warnings/70 Node 0 skips/Ruff 52/ESLint/typecheck/build/17 helpers/Ruff 2 scripts/offline verifier 08.4 original SHA/human NOT_VERIFIED; guards 122 protected files byte-identical/3 JSON evidence intact/34 unique IDs/62 links 22 bash 10 cases SIMULATED Git. Read-only critic/verifier PASS documentary with limits, administrative closure and own commit verified by the main session. Detail PROGRESS section 40. No new inference/evaluation/indexing/installation/globals/models/Git configuration/remotes/push/tag/release, without altering metrics nor resolving the pending hallucinations/abstention/CI/GPU/host/UI. There is no next ID nor new authorized task.
 
-## 6. Flujo de uso esperado
+## 6. Expected usage flow
 
-Los nombres finales de comandos se fijan en 00.3 y se documentan. Implementar una CLI instalable con estas operaciones equivalentes:
+The final command names are fixed in 00.3 and documented. Implement an installable CLI with these equivalent operations:
 
 ```bash
-# Desde la raíz, después de instalar dependencias del backend
+# From the root, after installing the backend dependencies
 uv run --project backend docvernia doctor
 uv run --project backend docvernia index
 uv run --project backend docvernia search "¿Cómo configuro el proyecto?"
 uv run --project backend docvernia ask "¿Cómo configuro el proyecto?"
 uv run --project backend docvernia api
-# En otra terminal
+# In another terminal
 npm --prefix frontend run dev
-# Para un cliente MCP: proceso independiente
+# For an MCP client: independent process
 uv run --project backend docvernia mcp
 ```
 
-No es obligatorio tener todos los procesos abiertos: CLI para diagnóstico/demo, API para UI, MCP para host externo. Detener API/MCP antes de reconstruir el índice en v1. Los modelos se ejecutan bajo demanda; no confundir pesos descargados con modelos residentes.
+It is not mandatory to have all processes open: CLI for diagnostics/demo, API for the UI, MCP for an external host. Stop the API/MCP before rebuilding the index in v1. Models run on demand; do not confuse downloaded weights with resident models.
 
-## 7. Definición de v1 terminada
+## 7. Definition of v1 done
 
-- Instalación reproducible con lockfiles y documentación incluida.
-- Indexación segura y persistente de ejemplos Markdown.
-- Respuesta real local con citas navegables y abstención probada.
-- Reinicio sin volver a generar todos los embeddings.
-- UI funcional, estados accionables y manejo de errores.
-- Las tres herramientas MCP invocadas mediante un cliente real del protocolo.
-- Evaluación con resultados medidos, procedencia y límites.
-- Checks automáticos sin necesitar GPU; integración local registrada aparte.
-- Sin secretos, documentos privados, índices ni pesos en Git.
-- TODO y PROGRESS.md coherentes con el estado real; pendientes transparentes.
+- Reproducible installation with lockfiles and included documentation.
+- Safe and persistent indexing of sample Markdown.
+- Real local answer with navigable citations and tested abstention.
+- Restart without regenerating all the embeddings.
+- Functional UI, actionable states and error handling.
+- The three MCP tools invoked through a real protocol client.
+- Evaluation with measured results, provenance and limits.
+- Automatic checks without needing a GPU; local integration recorded separately.
+- No secrets, private documents, indexes nor weights in Git.
+- TODO and PROGRESS.md coherent with the real state; pending items transparent.
 
-## 8. Prompts para usar con Codex
+## 8. Prompts to use with Codex
 
-### Primer inicio — desde una carpeta padre
-
-```text
-Vamos a crear Docvernia desde cero. Lee completo DOCVERNIA_CODEX_PLAN.md, que adjunto o cuya ruta te indico. Mi entorno es Ubuntu WSL 2 y Ollama ya tiene qwen3:4b y embeddinggemma; no reinstales Ollama ni drivers.
-Ejecuta SOLO la tarea 00.1. Crea docvernia dentro del directorio actual si no existe, copia allí el plan y prepara AGENTS.md y PROGRESS.md con el protocolo de continuidad. Si ya existe, inspecciónala antes de editar. No crees repositorios remotos ni hagas push. Al terminar guarda todo, verifica el resultado y detente indicando el siguiente ID.
-```
-
-### Continuar — desde la raíz de Docvernia
+### First start — from a parent folder
 
 ```text
-Lee AGENTS.md, DOCVERNIA_CODEX_PLAN.md y PROGRESS.md. Inspecciona git status y el diff para reconciliar el estado real con lo registrado. Si hay una tarea interrumpida, retómala; de lo contrario ejecuta SOLO la próxima tarea pendiente. No rehagas tareas completas ni avances a otra sin que yo lo pida. Actualiza el progreso al inicio y al cierre, ejecuta la verificación correspondiente y haz un commit local de tus cambios si Git está configurado. Detente al cerrar la tarea e indica el próximo ID y cualquier bloqueo.
+Let's create Docvernia from scratch. Read DOCVERNIA_CODEX_PLAN.md completely, which I attach or whose path I give you. My environment is Ubuntu WSL 2 and Ollama already has qwen3:4b and embeddinggemma; do not reinstall Ollama or drivers.
+Execute ONLY task 00.1. Create docvernia inside the current directory if it does not exist, copy the plan there and prepare AGENTS.md and PROGRESS.md with the continuity protocol. If it already exists, inspect it before editing. Do not create remote repositories nor push. When finished, save everything, verify the result and stop, stating the next ID.
 ```
 
-### Ejecutar un paso específico
+### Continue — from the Docvernia root
 
 ```text
-Lee los archivos de continuidad y ejecuta SOLO la tarea XX.Y del plan de Docvernia. Verifica sus dependencias antes de empezar. Si no están completas, informa cuál falta sin implementar etapas adicionales. Conserva cambios existentes, verifica el criterio de cierre y actualiza TODO y PROGRESS.md.
+Read AGENTS.md, DOCVERNIA_CODEX_PLAN.md and PROGRESS.md. Inspect git status and the diff to reconcile the real state with what is recorded. If there is an interrupted task, resume it; otherwise execute ONLY the next pending task. Do not redo completed tasks nor advance to another without my asking. Update progress at the start and close, run the corresponding verification and make a local commit of your changes if Git is configured. Stop when closing the task and state the next ID and any blocker.
 ```
 
-### Pausar antes de agotar la cuota
+### Execute a specific step
 
 ```text
-No empieces más tareas. Guarda los cambios actuales y actualiza PROGRESS.md con el ID en curso, archivos modificados, lo que falta, pruebas ejecutadas y siguiente acción exacta. Deja sin marcar lo incompleto. Si es seguro, crea un commit local solo con tu trabajo y aclara si es parcial. No hagas push. Finaliza con instrucciones breves para retomar.
+Read the continuity files and execute ONLY task XX.Y of the Docvernia plan. Verify its dependencies before starting. If they are not complete, report which one is missing without implementing additional stages. Keep existing changes, verify the closure criterion and update the TODO and PROGRESS.md.
 ```
 
-### Recuperar tras cancelación abrupta
+### Pause before running out of quota
 
 ```text
-La sesión anterior fue cancelada. No asumas que terminó el último paso. Lee AGENTS.md, el plan y PROGRESS.md; inspecciona archivos, git status y diff. Determina qué parte de la tarea en curso está implementada y qué falta verificar. Corrige el registro si quedó desactualizado y completa SOLO esa tarea. No borres ni reviertas cambios ajenos y no avances a la siguiente.
+Do not start more tasks. Save the current changes and update PROGRESS.md with the ID in progress, modified files, what is missing, tests run and the exact next action. Leave incomplete work unchecked. If it is safe, create a local commit with only your work and make clear whether it is partial. Do not push. Finish with brief instructions to resume.
 ```
 
-## 9. Referencias técnicas
+### Recover after an abrupt cancellation
 
-Consultar documentación oficial durante la tarea 00.2 y registrar versiones elegidas; los comandos de este plan expresan contratos deseados, no sustituyen comprobar APIs actuales.
+```text
+The previous session was cancelled. Do not assume the last step finished. Read AGENTS.md, the plan and PROGRESS.md; inspect files, git status and the diff. Determine which part of the task in progress is implemented and what remains to be verified. Fix the record if it became outdated and complete ONLY that task. Do not delete nor revert other people's changes and do not advance to the next one.
+```
+
+## 9. Technical references
+
+Consult official documentation during task 00.2 and record the chosen versions; the commands in this plan express desired contracts and do not replace checking current APIs.
 
 - Ollama Linux: https://docs.ollama.com/linux
 - Ollama embeddings: https://docs.ollama.com/capabilities/embeddings
@@ -322,4 +324,4 @@ Consultar documentación oficial durante la tarea 00.2 y registrar versiones ele
 - uv: https://docs.astral.sh/uv/
 - Vite: https://vite.dev/guide/
 
-No añadir frameworks, servicios o features por popularidad: cualquier cambio de alcance necesita una justificación concreta y debe quedar registrado.
+Do not add frameworks, services or features for popularity: any change of scope needs a concrete justification and must be recorded.

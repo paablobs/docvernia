@@ -1,4 +1,4 @@
-"""Catálogo offline del corpus activo; sin búsqueda, embeddings ni lectura por path."""
+"""Offline catalog of the active corpus; no search, embeddings or path-based reading."""
 
 import re
 from dataclasses import asdict, dataclass
@@ -27,7 +27,7 @@ class DocumentContent(DocumentSummary):
 
 
 class CatalogError(Exception):
-    """Código estable/mensaje fijo: sin textos, IDs o rutas del usuario."""
+    """Stable code/fixed message: no user text, IDs or paths."""
 
     def __init__(self, code: str, message: str) -> None:
         self.code = code
@@ -35,12 +35,12 @@ class CatalogError(Exception):
 
 
 class DocumentCatalog:
-    """Cada operación valida una instantánea de lectura, sin caché persistente.
+    """Each operation validates a read snapshot, with no persistent cache.
 
-    LOCK_SH protege de escritores cooperantes, NO de editores de fuentes. Mantener
-    corpus estable. Devuelve texto ya leído por read_corpus, nunca reabre un path
-    recibido del usuario o de metadata. IDs deterministas no son autorización.
-    Compatibilidad solo de fuentes; no acredita pesos/dimensión actuales del modelo.
+    LOCK_SH protects against cooperating writers, NOT source editors. Keep the
+    corpus stable. Returns text already read by read_corpus, never reopens a path
+    received from the user or from metadata. Deterministic IDs are not authorization.
+    Source compatibility only; it does not vouch for current model weights/dimension.
     """
 
     def __init__(self, settings: Settings) -> None:
@@ -51,11 +51,11 @@ class DocumentCatalog:
 
     def get_document(self, document_id: str) -> DocumentContent:
         if not isinstance(document_id, str) or _DOCUMENT_ID.fullmatch(document_id) is None:
-            raise CatalogError("CATALOG_ID", "Se requiere un ID documental, no una ruta.")
+            raise CatalogError("CATALOG_ID", "A document ID is required, not a path.")
         for document in self._snapshot():
             if document.id == document_id:
                 return document
-        raise CatalogError("CATALOG_NOT_FOUND", "ID inexistente en el catálogo activo.")
+        raise CatalogError("CATALOG_NOT_FOUND", "ID does not exist in the active catalog.")
 
     def _snapshot(self) -> tuple[DocumentContent, ...]:
         try:
@@ -78,7 +78,7 @@ class DocumentCatalog:
                         store.manifest.fingerprint != active.manifest_sha256
                         or store.count != active.chunks
                     ):
-                        raise StorageError("INDEX_ACTIVE", "Generación inconsistente; reindexar.")
+                        raise StorageError("INDEX_ACTIVE", "Inconsistent generation; reindex.")
                     for source in corpus.documents:
                         document = chunk_document(source, expected.chunking.config)
                         for offset in range(0, len(document.chunks), VERIFY_BATCH_SIZE):
@@ -88,8 +88,8 @@ class DocumentCatalog:
                                 metadata = asdict(chunk)
                                 del metadata["text"]
                                 metadata["chunking_fingerprint"] = document.chunking_fingerprint
-                                # IndexStore valida formato/tipos; aquí cotejar TODA
-                                # la procedencia contra la fuente original actual.
+                                # IndexStore validates format/types; here, check ALL
+                                # provenance against the current original source.
                                 if (
                                     node.text != chunk.text
                                     or node.node_id != chunk.chunk_id
@@ -98,7 +98,7 @@ class DocumentCatalog:
                                     or node.source_node.node_id != document.document_id
                                 ):
                                     raise StorageError(
-                                        "INDEX_RECORD", "Procedencia inconsistente; reindexar."
+                                        "INDEX_RECORD", "Inconsistent provenance; reindex."
                                     )
                             count += len(chunks)
                         result.append(
@@ -107,19 +107,19 @@ class DocumentCatalog:
                             )
                         )
                     if count != active.chunks:
-                        raise StorageError("INDEX_RECORD", "Corpus incompleto; reindexar.")
-                # La edición de fuentes no participa en flock. Detectar cambios
-                # observables durante verificación/cierre, sin prometer snapshot FS.
+                        raise StorageError("INDEX_RECORD", "Incomplete corpus; reindex.")
+                # Source editing does not take part in flock. Detect observable
+                # changes during verification/closing, without promising an FS snapshot.
                 if corpus_fingerprint(read_corpus(self._settings).documents) != fingerprint:
-                    raise CatalogError("CATALOG_CHANGED", "Fuentes cambiaron; reindexar.")
+                    raise CatalogError("CATALOG_CHANGED", "Sources changed; reindex.")
                 return tuple(result)
         except CatalogError:
             raise
         except StorageError as error:
-            raise CatalogError(error.code, "Índice no disponible/compatible; reindexar.") from None
+            raise CatalogError(error.code, "Index unavailable/incompatible; reindex.") from None
         except CorpusError as error:
             raise CatalogError(
-                error.code, "Fuente no legible/segura; revisar y reindexar."
+                error.code, "Source unreadable/unsafe; review and reindex."
             ) from None
         except Exception:
-            raise CatalogError("CATALOG_READ", "No se pudo validar catálogo; reindexar.") from None
+            raise CatalogError("CATALOG_READ", "Could not validate the catalog; reindex.") from None

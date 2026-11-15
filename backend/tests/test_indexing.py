@@ -1,4 +1,4 @@
-"""Rebuild real sobre Chroma temporal; embeddings sintéticos y sin red."""
+"""Real rebuild over temporary Chroma; synthetic embeddings and no network."""
 
 import json
 import os
@@ -245,7 +245,7 @@ def test_publication_failure_or_signal_never_deletes_potentially_active_candidat
     monkeypatch.setattr(generations.os, "replace", fail)
     with pytest.raises(IndexingError, match="INDEX_ACTIVATION_UNCERTAIN"):
         rebuild(settings)
-    # La activación pudo ocurrir: ningún rollback y ningún borrado tras el intento.
+    # Activation may have happened: no rollback and no deletion after the attempt.
     assert len(list((settings.index_dir / "generations").iterdir())) == 2
     if when == "before":
         assert_old_active(settings, raw, spec)
@@ -380,7 +380,7 @@ def test_orphan_is_not_reused_and_lock_inode_stable(setup):
     assert (settings.index_dir / ".lock").stat().st_ino == inode
 
 
-# Procesos separados y handshake por stdout/stdin; sin sleeps ni red.
+# Separate processes and a stdout/stdin handshake; no sleeps or network.
 HOLDER = """
 import socket, sys
 from pathlib import Path
@@ -453,7 +453,7 @@ def test_unsafe_lock_denied(setup, kind, tmp_path):
     settings, _ = setup
     rebuild(settings)
     lock = settings.index_dir / ".lock"
-    lock.unlink()  # Fixture sin holders; producto nunca lo borra.
+    lock.unlink()  # Fixture without holders; the product never deletes it.
     other = tmp_path / "outside"
     other.write_text("")
     if kind == "symlink":
@@ -655,7 +655,7 @@ def test_whitespace_only_chunks_keep_exact_provenance_and_use_document_context(
     assert report.files == 2
     assert report.chunks == sum(len(document.chunks) for document in documents)
     assert all(text.strip() for text in models[-1].inputs)
-    assert models[-1].inputs == inputs  # Donantes deterministas y aislados por documento.
+    assert models[-1].inputs == inputs  # Deterministic donors, isolated per document.
     assert len(models[-1].inputs) == report.chunks
     with open_active(settings.index_dir, expected(settings)) as store:
         for source, document in zip(sources, documents, strict=True):
@@ -700,7 +700,7 @@ def test_first_failed_build_has_no_active_or_candidate(setup, monkeypatch):
     assert not (settings.index_dir / "ACTIVE").exists()
     assert not list((settings.index_dir / "generations").iterdir())
     with index_lock(settings.index_dir, exclusive=True):
-        pass  # Lock liberado también sin generación anterior.
+        pass  # Lock released even without a previous generation.
 
 
 def test_verify_batches_cover_every_chunk_and_no_dimension_probe(setup, monkeypatch):

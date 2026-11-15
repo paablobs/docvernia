@@ -1,4 +1,4 @@
-"""Inspección metadata-only; no readiness semántico ni observación de residencia."""
+"""Metadata-only inspection; no semantic readiness or residency observation."""
 
 import httpx
 from pydantic import BaseModel
@@ -49,7 +49,7 @@ def _model(name: str, tags: _EmbeddingTags | None, code: str | None) -> ModelSta
 
 
 def inspect_status(settings: Settings) -> StatusResponse:
-    # Importación tardía: health/factory no importan/construyen Chroma ni SDKs.
+    # Late import: health/factory do not import/build Chroma or SDKs.
     from docvernia.catalog import CatalogError, DocumentCatalog
 
     with httpx.Client(
@@ -69,7 +69,7 @@ def inspect_status(settings: Settings) -> StatusResponse:
         version=version.version if version is not None else None,
         code=version_code or tags_code,
     )
-    # Independiente de Ollama. No volver a abrir ACTIVE para mezclar dos instantáneas.
+    # Independent of Ollama. Do not reopen ACTIVE to mix two snapshots.
     try:
         documents = DocumentCatalog(settings).list_documents()
         index = IndexStatus(state="catalog_validated", documents=len(documents))

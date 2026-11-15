@@ -1,4 +1,4 @@
-"""Generaciones locales: locks cooperantes Linux/WSL2 y punto de publicación ACTIVE."""
+"""Local generations: cooperative Linux/WSL2 locks and the ACTIVE publication point."""
 
 import errno
 import fcntl
@@ -31,7 +31,7 @@ class ActiveGeneration(BaseModel):
     @classmethod
     def exact_version(cls, value: object) -> object:
         if type(value) is not int:
-            raise ValueError("Versión no entera")
+            raise ValueError("Non-integer version")
         return value
 
 
@@ -41,64 +41,62 @@ def _directory(path: Path) -> None:
     except OSError:
         valid = False
     if not valid:
-        raise StorageError("INDEX_LAYOUT", "Se requiere directorio absoluto local no symlink.")
+        raise StorageError("INDEX_LAYOUT", "A local, absolute, non-symlink directory is required.")
 
 
 @contextmanager
 def index_lock(root: Path, *, exclusive: bool = False) -> Iterator[None]:
-    """No esperar. Nunca borrar/reemplazar .lock; conservarlo entre generaciones.
+    """Do not wait. Never delete/replace .lock; keep it across generations.
 
-    Lectores deben cerrar su IndexStore ANTES de liberar LOCK_SH. No protege a
-    consumidores directos de IndexStore ni a procesos que ignoren este protocolo.
+    Readers must close their IndexStore BEFORE releasing LOCK_SH. It does not protect
+    direct IndexStore consumers or processes that ignore this protocol.
     """
     fd = None
     try:
         if not root.is_absolute():
-            raise StorageError("INDEX_LAYOUT", "INDEX_DIR debe ser absoluto.")
+            raise StorageError("INDEX_LAYOUT", "INDEX_DIR must be absolute.")
         if exclusive:
             root.mkdir(parents=True, exist_ok=True)
         elif not root.exists():
-            raise StorageError("INDEX_MISSING", "No hay índice; ejecutar docvernia index.")
+            raise StorageError("INDEX_MISSING", "No index; run docvernia index.")
         _directory(root)
         flags = os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK
         flags |= (os.O_RDWR | os.O_CREAT) if exclusive else os.O_RDONLY
         fd = os.open(root / ".lock", flags, 0o600)
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-            raise StorageError("INDEX_LAYOUT", "Lock no regular; revisar INDEX_DIR.")
+            raise StorageError("INDEX_LAYOUT", "Lock is not a regular file; check INDEX_DIR.")
         try:
             fcntl.flock(fd, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
         except OSError as error:
             if error.errno in (errno.EAGAIN, errno.EACCES):
                 raise StorageError(
-                    "INDEX_BUSY", "Índice ocupado; detener lectores/API/MCP y reintentar."
+                    "INDEX_BUSY", "Index busy; stop readers/API/MCP and retry."
                 ) from None
             raise
     except FileNotFoundError:
         if fd is not None:
             os.close(fd)
-        raise StorageError(
-            "INDEX_MISSING", "No hay índice activo; ejecutar docvernia index."
-        ) from None
+        raise StorageError("INDEX_MISSING", "No active index; run docvernia index.") from None
     except BaseException as error:
         if fd is not None:
             os.close(fd)
         if isinstance(error, OSError):
-            raise StorageError("INDEX_LOCK", "No se pudo bloquear INDEX_DIR.") from None
+            raise StorageError("INDEX_LOCK", "Could not lock INDEX_DIR.") from None
         raise
     try:
         yield
     finally:
-        # close libera flock incluso en excepciones/cancelación; sin unlink.
+        # close releases flock even on exceptions/cancellation; no unlink.
         os.close(fd)
 
 
 @contextmanager
 def ai_lock(root: Path) -> Iterator[None]:
-    """Solo dentro de index_lock: serializar IA cooperante por INDEX_DIR.
+    """Only inside index_lock: serialize cooperating AI work per INDEX_DIR.
 
-    Orden índice → IA, nunca recursivo. No protege clientes externos de Ollama.
-    API/ask/MCP deben integrarlo en sus tareas, no adquirirlo otra vez al anidar.
+    Order index → AI, never recursive. It does not protect external Ollama clients.
+    API/ask/MCP must integrate it into their tasks, not acquire it again when nesting.
     """
     _directory(root)
     fd = None
@@ -110,23 +108,23 @@ def ai_lock(root: Path) -> Iterator[None]:
         )
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-            raise StorageError("AI_LOCK", "Lock de IA no regular; revisar INDEX_DIR.")
+            raise StorageError("AI_LOCK", "AI lock is not a regular file; check INDEX_DIR.")
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as error:
             if error.errno in (errno.EAGAIN, errno.EACCES):
-                raise StorageError("AI_BUSY", "IA ocupada; reintentar más tarde.") from None
+                raise StorageError("AI_BUSY", "AI busy; retry later.") from None
             raise
     except BaseException as error:
         if fd is not None:
             os.close(fd)
         if isinstance(error, OSError):
-            raise StorageError("AI_LOCK", "No se pudo bloquear IA.") from None
+            raise StorageError("AI_LOCK", "Could not lock AI.") from None
         raise
     try:
         yield
     finally:
-        os.close(fd)  # Mantener inode estable; no unlink.
+        os.close(fd)  # Keep the inode stable; no unlink.
 
 
 def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -139,31 +137,31 @@ def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def read_active(root: Path) -> ActiveGeneration:
-    """Solo bajo index_lock; no seguir enlaces ni aceptar rutas arbitrarias."""
+    """Only under index_lock; do not follow links or accept arbitrary paths."""
     try:
         fd = os.open(root / "ACTIVE", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
         with os.fdopen(fd, "rb") as handle:
             if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
-                raise ValueError("ACTIVE no regular")
+                raise ValueError("ACTIVE is not a regular file")
             raw = handle.read(MAX_ACTIVE_BYTES + 1)
         if not 0 < len(raw) <= MAX_ACTIVE_BYTES:
-            raise ValueError("ACTIVE fuera de límite")
+            raise ValueError("ACTIVE out of bounds")
         json.loads(raw, object_pairs_hook=_unique)
         return ActiveGeneration.model_validate_json(raw)
     except FileNotFoundError:
-        raise StorageError(
-            "INDEX_MISSING", "No hay índice activo; ejecutar docvernia index."
-        ) from None
+        raise StorageError("INDEX_MISSING", "No active index; run docvernia index.") from None
     except (OSError, ValueError):
-        raise StorageError("INDEX_ACTIVE", "ACTIVE inválido; reindexar sin borrar datos.") from None
+        raise StorageError(
+            "INDEX_ACTIVE", "Invalid ACTIVE; reindex without deleting data."
+        ) from None
 
 
 @contextmanager
 def open_active(root: Path, expected: IndexSpec) -> Iterator[IndexStore]:
-    """Mantiene LOCK_SH durante toda la vida del store, incluida su clausura.
+    """Holds LOCK_SH for the whole life of the store, including its closing.
 
-    expected debe venir de configuración/corpus/identidad ACTUALES del caller,
-    nunca de copiar el manifest guardado. Sin catálogo, búsqueda ni sondeos aquí.
+    expected must come from the caller's CURRENT configuration/corpus/identity,
+    never from copying the stored manifest. No catalog, search or probing here.
     """
     with index_lock(root):
         active = read_active(root)
@@ -173,19 +171,17 @@ def open_active(root: Path, expected: IndexSpec) -> Iterator[IndexStore]:
         _directory(container)
         with IndexStore.open(container / "index", expected) as store:
             if store.manifest.fingerprint != active.manifest_sha256 or store.count != active.chunks:
-                raise StorageError(
-                    "INDEX_ACTIVE", "Generación incompleta/inconsistente; reindexar."
-                )
+                raise StorageError("INDEX_ACTIVE", "Incomplete/inconsistent generation; reindex.")
             yield store
 
 
 def publish_active(root: Path, active: ActiveGeneration) -> bool:
-    """Solo escritor con LOCK_EX. os.replace es el commit; no rollback después.
+    """Writer with LOCK_EX only. os.replace is the commit; no rollback afterwards.
 
-    Retorna aviso de fsync del directorio, no un fallo de indexación post-commit.
-    Una interrupción alrededor de replace tiene resultado incierto: retener el
-    candidato y comprobar ACTIVE, nunca asumir que la generación vieja sigue activa.
-    No se promete durabilidad de la BD ante pérdida de alimentación.
+    Returns a directory-fsync warning, not a post-commit indexing failure.
+    An interruption around replace has an uncertain outcome: keep the
+    candidate and check ACTIVE, never assume the old generation is still active.
+    DB durability on power loss is not promised.
     """
     directory = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
     temp = None

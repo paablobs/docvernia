@@ -1,23 +1,23 @@
-# Licencias y atribuciones de terceros
+# Third-party licenses and attributions
 
-La [MIT de Docvernia](LICENSE) cubre el código y la documentación propios,
-incluido el corpus ficticio escrito para este proyecto. **No relicencia**
-dependencias, herramientas, modelos ni sus pesos. Los titulares y avisos de
-terceros se conservan en las copias de licencias enlazadas abajo; no implican
-patrocinio. Este repositorio no distribuye pesos, entornos instalados ni bundles.
+[Docvernia's MIT](LICENSE) covers the own code and documentation,
+including the fictitious corpus written for this project. It **does not relicense**
+dependencies, tools, models or their weights. Third-party holders and notices are
+kept in the license copies linked below; they do not imply endorsement. This
+repository does not distribute weights, installed environments or bundles.
 
-## Dependencias directas
+## Direct dependencies
 
-Inventario contrastado el **2026-11-15** con
+Inventory checked on **2026-11-15** against
 [backend/pyproject.toml](backend/pyproject.toml),
-[frontend/package.json](frontend/package.json), sus locks y los `METADATA` /
-`package.json` instalados. Las versiones son las observadas, no rangos de licencia.
-**[Textos completos y avisos originales](docs/licenses/dependencies.txt)**:
-28 archivos copiados de las distribuciones, con ruta de procedencia y SHA-256 por
-bloque; se conservan también los avisos de componentes que sus autores incluyeron
-allí. La cabecera/separadores del recopilatorio no forman parte de esas licencias.
+[frontend/package.json](frontend/package.json), their locks and the installed `METADATA` /
+`package.json`. Versions are those observed, not license ranges.
+**[Full texts and original notices](docs/licenses/dependencies.txt)**:
+28 files copied from the distributions, with provenance path and SHA-256 per
+block; notices for components that their authors included there are also kept.
+The compilation's header/separators are not part of those licenses.
 
-| Paquete Python | Versión | Uso | Licencia principal declarada |
+| Python package | Version | Use | Declared main license |
 | --- | --- | --- | --- |
 | fastapi | 0.162.0 | runtime | MIT |
 | pydantic | 2.14.2 | runtime | MIT |
@@ -28,95 +28,95 @@ allí. La cabecera/separadores del recopilatorio no forman parte de esas licenci
 | llama-index-llms-ollama | 0.11.0 | runtime | MIT |
 | llama-index-embeddings-ollama | 0.10.0 | runtime | MIT |
 | llama-index-vector-stores-chroma | 0.6.0 | runtime | MIT |
-| chromadb | 1.5.9 | runtime | Apache-2.0 (texto LICENSE verificado) |
+| chromadb | 1.5.9 | runtime | Apache-2.0 (LICENSE text verified) |
 | mcp | 2.3.0 | runtime | MIT |
-| pytest | 9.2.0 | desarrollo | MIT |
-| ruff | 0.17.3 | desarrollo | MIT |
+| pytest | 9.2.0 | development | MIT |
+| ruff | 0.17.3 | development | MIT |
 
-Fuentes de distribución: [PyPI](https://pypi.org/), versiones/digests en
-[backend/uv.lock](backend/uv.lock); los copyrights exactos están en cada bloque,
-no se sustituyen por el copyright de Docvernia.
+Distribution sources: [PyPI](https://pypi.org/), versions/digests in
+[backend/uv.lock](backend/uv.lock); the exact copyrights are in each block and
+are not replaced by Docvernia's copyright.
 
-| Paquete frontend | Versión instalada | Uso | Licencia principal declarada |
+| Frontend package | Installed version | Use | Declared main license |
 | --- | --- | --- | --- |
 | react | 19.3.1 | runtime | MIT |
 | react-dom | 19.3.1 | runtime | MIT |
 | react-markdown | 10.1.0 | runtime | MIT |
-| @eslint/js | 10.0.1 | desarrollo | MIT |
-| @types/node | 24.19.2 | desarrollo | MIT |
-| @types/react | 19.3.0 | desarrollo | MIT |
-| @types/react-dom | 19.3.0 | desarrollo | MIT |
-| @vitejs/plugin-react | 6.1.2 | desarrollo | MIT |
-| eslint | 10.14.0 | desarrollo | MIT |
-| eslint-plugin-react-hooks | 7.1.1 | desarrollo | MIT |
-| eslint-plugin-react-refresh | 0.5.7 | desarrollo | MIT |
-| globals | 17.14.0 | desarrollo | MIT |
-| typescript | 6.0.3 | desarrollo | Apache-2.0 |
-| typescript-eslint | 8.72.1 | desarrollo | MIT |
-| vite | 8.3.5 | desarrollo | MIT |
+| @eslint/js | 10.0.1 | development | MIT |
+| @types/node | 24.19.2 | development | MIT |
+| @types/react | 19.3.0 | development | MIT |
+| @types/react-dom | 19.3.0 | development | MIT |
+| @vitejs/plugin-react | 6.1.2 | development | MIT |
+| eslint | 10.14.0 | development | MIT |
+| eslint-plugin-react-hooks | 7.1.1 | development | MIT |
+| eslint-plugin-react-refresh | 0.5.7 | development | MIT |
+| globals | 17.14.0 | development | MIT |
+| typescript | 6.0.3 | development | Apache-2.0 |
+| typescript-eslint | 8.72.1 | development | MIT |
+| vite | 8.3.5 | development | MIT |
 
-Fuentes de distribución: [npm](https://www.npmjs.com/), versiones/integridad en
-[frontend/package-lock.json](frontend/package-lock.json). El archivo de Vite, por
-ejemplo, incluye avisos adicionales: **MIT en la tabla no significa que todos
-sus componentes sean MIT**.
+Distribution sources: [npm](https://www.npmjs.com/), versions/integrity in
+[frontend/package-lock.json](frontend/package-lock.json). Vite's file, for
+example, includes additional notices: **MIT in the table does not mean that all
+its components are MIT**.
 
-### Alcance y redistribución
+### Scope and redistribution
 
-No es un inventario exhaustivo ni una auditoría jurídica de todas las transitivas,
-binarios nativos, herramientas o futuras versiones. Los locks fijan paquetes, no
-acreditan por sí mismos cumplimiento de licencias. No se han copiado fuentes de
-esas dependencias al código propio.
+This is not an exhaustive inventory nor a legal audit of all transitive dependencies,
+native binaries, tools or future versions. The locks pin packages; they do not by
+themselves vouch for license compliance. No sources of those dependencies were copied
+into the own code.
 
-Al instalar, conservar los `LICENSE`, `NOTICE` y copyrights suministrados en
-`backend/.venv/lib/python3.12/site-packages/` y `frontend/node_modules/`.
-**Antes de distribuir un bundle, imagen o ejecutable**, inventariar también todas
-las transitivas/componentes realmente incluidos y adjuntar sus avisos/textos
-aplicables; este recopilatorio de directas no sustituye ese trabajo. No eliminar
-avisos de terceros al minificar/empaquetar. Ollama, Python, Node, uv y Chromium
-son herramientas externas, no componentes relicenciados ni redistribuidos aquí;
-consultar sus respectivas distribuciones/licencias.
+When installing, keep the `LICENSE`, `NOTICE` and copyrights supplied in
+`backend/.venv/lib/python3.12/site-packages/` and `frontend/node_modules/`.
+**Before distributing a bundle, image or executable**, also inventory all
+the transitive dependencies/components actually included and attach their applicable
+notices/texts; this compilation of direct dependencies does not replace that work. Do
+not remove third-party notices when minifying/packaging. Ollama, Python, Node, uv and
+Chromium are external tools, not components relicensed or redistributed here;
+consult their respective distributions/licenses.
 
-## Modelos: condiciones independientes
+## Models: independent terms
 
-Se consultaron `/api/show` y `/api/tags` de la instalación local existente,
-sin descargar ni cambiar modelos. [Copias de los campos locales `license`](docs/licenses/models.txt)
-conservan sus textos y hashes, **no pesos**. Las etiquetas pueden cambiar:
-registrar/revisar digest y términos de la versión usada, no inferir licencia por
-el nombre de familia.
+`/api/show` and `/api/tags` of the existing local installation were queried,
+without downloading or changing models. [Copies of the local `license` fields](docs/licenses/models.txt)
+keep their texts and hashes, **not weights**. Tags can change:
+record/review the digest and terms of the version used; do not infer a license from
+the family name.
 
-| Modelo observado | Titular/proveedor | Condiciones | Digest observado |
+| Observed model | Holder/provider | Terms | Observed digest |
 | --- | --- | --- | --- |
-| qwen3:4b | Alibaba Cloud / equipo Qwen | Apache License 2.0 | `359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7` |
-| embeddinggemma:latest | Google | Gemma Terms of Use + Gemma Prohibited Use Policy; **no MIT ni Apache-2.0** | `85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1` |
+| qwen3:4b | Alibaba Cloud / Qwen team | Apache License 2.0 | `359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7` |
+| embeddinggemma:latest | Google | Gemma Terms of Use + Gemma Prohibited Use Policy; **not MIT nor Apache-2.0** | `85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1` |
 
-Fuentes oficiales consultadas el 2026-11-15:
+Official sources consulted on 2026-11-15:
 
-- [Qwen3-4B: LICENSE del autor](https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE),
-  [distribución qwen3:4b en Ollama](https://ollama.com/library/qwen3:4b).
-  La copia local conserva `Copyright 2024 Alibaba Cloud` y Apache-2.0.
-- [EmbeddingGemma en Ollama](https://ollama.com/library/embeddinggemma),
+- [Qwen3-4B: the author's LICENSE](https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE),
+  [qwen3:4b distribution on Ollama](https://ollama.com/library/qwen3:4b).
+  The local copy keeps `Copyright 2024 Alibaba Cloud` and Apache-2.0.
+- [EmbeddingGemma on Ollama](https://ollama.com/library/embeddinggemma),
   [Gemma Terms of Use](https://ai.google.dev/gemma/terms),
   [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy).
-  El apéndice web incluye EmbeddingGemma; no confundir con términos de otras
-  familias, por ejemplo Gemma 4.
+  The web appendix includes EmbeddingGemma; do not confuse it with the terms of other
+  families, for example Gemma 4.
 
-**Diferencia de fechas observada:** el campo local de EmbeddingGemma dice
-`Last modified: March 24, 2025`; la página oficial consultada dice
-`Last modified: April 1, 2026`. Se conserva la copia local sin alterarla, pero no
-se presenta como copia de la página vigente ni se decide aquí qué versión rige
-cada uso. Revisar los términos aplicables y su política antes de usar/distribuir;
-los enlaces y resúmenes no sustituyen el acuerdo.
+**Observed date difference:** the local EmbeddingGemma field says
+`Last modified: March 24, 2025`; the official page consulted says
+`Last modified: April 1, 2026`. The local copy is kept unaltered, but it is not
+presented as a copy of the current page nor does this document decide which version
+governs each use. Review the applicable terms and their policy before using/distributing;
+the links and summaries do not replace the agreement.
 
-Los términos de Gemma imponen restricciones de uso y condiciones de distribución;
-su definición de distribución incluye ofrecer funcionalidad por servicio alojado.
-No basta con evitar copiar pesos para ignorarlos. Revisar especialmente §§3.1–3.2:
-avisos, copia del acuerdo, restricciones exigibles a receptores y modificaciones,
-según corresponda. Aviso exigido para distribuciones no alojadas:
+The Gemma terms impose usage restrictions and distribution conditions;
+their definition of distribution includes offering functionality as a hosted service.
+Avoiding copying weights is not enough to ignore them. Review especially §§3.1–3.2:
+notices, a copy of the agreement, restrictions required of recipients and modifications,
+as applicable. Notice required for non-hosted distributions:
 
 > Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms
 
-Este repositorio de código no distribuye Gemma ni derivados de modelos, no
-configura un servicio público y no asegura que una futura publicación alojada
-cumpla esas condiciones. Las salidas de los modelos no son garantías de exactitud
-ni autorizaciones para usar datos de terceros. Los datos/capturas ajenos que se
-incorporen en el futuro requieren revisar permisos por separado.
+This code repository does not distribute Gemma nor model derivatives, does not
+configure a public service and does not ensure that a future hosted publication
+complies with those terms. Model outputs are not guarantees of accuracy
+nor authorizations to use third-party data. Third-party data/captures incorporated in
+the future require reviewing permissions separately.

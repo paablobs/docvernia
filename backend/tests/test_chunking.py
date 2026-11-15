@@ -1,4 +1,4 @@
-"""Fixtures offline: cobertura sin pérdida, identidad y coordenadas originales."""
+"""Offline fixtures: lossless coverage, identity and original coordinates."""
 
 import builtins
 import hashlib
@@ -32,7 +32,7 @@ def document(text: str, path: str = "docs/source.md") -> SourceDocument:
 
 
 def physical_lines(text: str) -> list[int]:
-    """Oráculo independiente por caracteres; U+2028/VT no son saltos físicos."""
+    """Independent per-character oracle; U+2028/VT are not physical line breaks."""
     result = []
     line = 1
     index = 0
@@ -254,7 +254,7 @@ def test_large_fence_and_oversized_unicode_line_are_split_without_synthetic_text
     assert len(result.chunks) > 10
     assert [s.heading for s in result.sections] == ["Real"]
     assert any(chunk.overlap_tokens > 0 for chunk in result.chunks)
-    # El opener puede repetirse por overlap, nunca añadirse sintéticamente.
+    # The opener may repeat through overlap, but is never added synthetically.
     cores = [source.text[c.core_start_offset : c.end_offset] for c in result.chunks]
     assert sum(core.count("```python") for core in cores) == 1
     for chunk in result.chunks:
@@ -401,8 +401,8 @@ def test_versioned_identity_golden_vector() -> None:
 
 
 def test_long_interior_whitespace_heading_has_no_quadratic_cleanup(tmp_path: Path) -> None:
-    # Caso real del review, dentro de 1 MiB; timeout en proceso hijo para que una
-    # regresión de backtracking no bloquee pytest indefinidamente. No es benchmark.
+    # Real case from the review, within 1 MiB; timeout in a child process so that a
+    # backtracking regression cannot block pytest indefinitely. Not a benchmark.
     code = """
 import socket
 
@@ -507,7 +507,7 @@ def test_chunker_never_opens_source_or_executes_untrusted_content(
     )
 
     def forbidden(*args: object, **kwargs: object) -> None:
-        raise AssertionError("El chunker debe ser una transformación en memoria")
+        raise AssertionError("The chunker must be an in-memory transformation")
 
     with monkeypatch.context() as context:
         context.setattr(builtins, "open", forbidden)
@@ -542,7 +542,7 @@ def test_exact_guard_boundary_is_allowed_and_accumulates_across_sections(
     monkeypatch.setattr(chunking, "MAX_CHUNKS_PER_DOCUMENT", 3)
     source = document("# A\n# B\n# C\n")
     assert_provenance(source, chunk_document(source))
-    # Tres secciones válidas, pero la primera ya necesita dos chunks.
+    # Three valid sections, but the first one already needs two chunks.
     with pytest.raises(ValueError, match="^CHUNK_LIMIT:"):
         chunk_document(document("# A\n" + "x" * 400 + "\n# B\n# C\n"))
 

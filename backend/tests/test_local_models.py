@@ -1,4 +1,4 @@
-"""Verificar construcción y política HTTP con transporte simulado, sin inferencia."""
+"""Verify construction and HTTP policy with a simulated transport, without inference."""
 
 import asyncio
 import os
@@ -33,7 +33,7 @@ class FakeHTTP:
 
 @pytest.fixture
 def fake_http(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeHTTP]:
-    """Interceptar constructores públicos usados por Ollama, conservando HTTPX real."""
+    """Intercept public constructors used by Ollama, keeping real HTTPX."""
     fake = FakeHTTP()
     sync_type, async_type = httpx.Client, httpx.AsyncClient
     transport = httpx.MockTransport(fake.respond)
@@ -64,7 +64,7 @@ def fake_http(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeHTTP]:
 
 
 def test_local_objects_explicit_and_no_global_settings(fake_http: FakeHTTP) -> None:
-    # Leer el almacenamiento interno evita activar los getters lazy de LlamaIndex.
+    # Reading internal storage avoids triggering LlamaIndex lazy getters.
     global_before = dict(vars(LlamaSettings))
     settings = Settings()
     llm = create_llm(settings)
@@ -80,7 +80,7 @@ def test_local_objects_explicit_and_no_global_settings(fake_http: FakeHTTP) -> N
     assert llm.thinking is False
     assert llm.keep_alive == embed.keep_alive == 0
     assert llm._model_kwargs == {"temperature": 0.0, "num_ctx": 4096, "num_predict": 512}
-    assert llm.metadata.context_window == 4096  # no show() implícito
+    assert llm.metadata.context_window == 4096  # no implicit show()
     assert embed.embed_batch_size == 1
     assert not fake_http.requests
     assert vars(LlamaSettings) == global_before
@@ -124,8 +124,8 @@ def test_no_external_credentials_or_proxy_transmitted(
     embed = create_embed_model(Settings())
     assert not fake_http.requests
     llm.client.list()
-    # El adaptador de embeddings no expone sus clientes públicamente; comprobar
-    # transporte sync/async en estos SDK fijados no genera embeddings.
+    # The embeddings adapter does not expose its clients publicly; checking the
+    # sync/async transport in these pinned SDKs does not generate embeddings.
     embed._client.list()
 
     async def send_async() -> None:

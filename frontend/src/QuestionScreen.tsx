@@ -7,22 +7,22 @@ import { MAX_QUESTION_CHARACTERS, questionProblem, submissionBlock } from './scr
 import type { IndexState, OllamaState, ScreenState } from './screenState'
 
 const OLLAMA_COPY: Record<OllamaState, [string, string]> = {
-  unknown: ['Sin comprobar', 'Todavía no se ha consultado Ollama.'],
-  checking: ['Comprobando', 'Consultando el estado de Ollama…'],
-  available: ['Modelos presentes', 'Su presencia no comprueba que la inferencia funcione.'],
-  unavailable: ['No disponible', 'No se puede contactar con Ollama. Comprueba el servicio local.'],
-  'missing-model': ['Falta un modelo', 'Revisa los modelos configurados desde la terminal.'],
-  error: ['Error de estado', 'No se pudo comprobar Ollama. No se presupone su disponibilidad.'],
+  unknown: ['Not checked', 'Ollama has not been queried yet.'],
+  checking: ['Checking', 'Querying the Ollama status…'],
+  available: ['Models present', 'Their presence does not prove that inference works.'],
+  unavailable: ['Unavailable', 'Ollama cannot be reached. Check the local service.'],
+  'missing-model': ['Model missing', 'Check the configured models from the terminal.'],
+  error: ['Status error', 'Ollama could not be checked. Its availability is not assumed.'],
 }
 
 const INDEX_COPY: Record<IndexState, [string, string]> = {
-  unknown: ['Sin comprobar', 'Todavía no se ha consultado el índice.'],
-  checking: ['Comprobando', 'Consultando el estado del índice…'],
-  available: ['Catálogo disponible', 'La compatibilidad vectorial aún debe comprobarse al consultar.'],
-  missing: ['Índice ausente', 'Indexa los Markdown desde la terminal, con la API detenida.'],
-  empty: ['Índice vacío', 'No hay documentos indexados. Revisa el corpus desde la terminal.'],
-  busy: ['Índice ocupado', 'Espera y actualiza el estado antes de consultar.'],
-  error: ['Error de índice', 'No se pudo validar el índice. Revisa su estado antes de consultar.'],
+  unknown: ['Not checked', 'The index has not been queried yet.'],
+  checking: ['Checking', 'Querying the index status…'],
+  available: ['Catalog available', 'Vector compatibility must still be checked when querying.'],
+  missing: ['Index missing', 'Index the Markdown files from the terminal, with the API stopped.'],
+  empty: ['Index empty', 'There are no indexed documents. Check the corpus from the terminal.'],
+  busy: ['Index busy', 'Wait and refresh the status before querying.'],
+  error: ['Index error', 'The index could not be validated. Check its state before querying.'],
 }
 
 type Props = {
@@ -82,19 +82,19 @@ export default function QuestionScreen({ state, onSubmit, onRefresh, refreshing 
 
   return (
     <>
-      <a className="skip-link" href="#question">Ir a la pregunta</a>
+      <a className="skip-link" href="#question">Skip to the question</a>
       <main className="workspace">
         <header className="page-header">
-          <p className="eyebrow">DOCUMENTACIÓN · MARKDOWN · LOCAL</p>
+          <p className="eyebrow">DOCUMENTATION · MARKDOWN · LOCAL</p>
           <h1>Docvernia</h1>
-          <p className="intro">Tu documentación, a un paso de la pregunta.</p>
+          <p className="intro">Your documentation, one question away.</p>
           <p className="connection-note">
-            {connectionNote ?? 'Pantalla preparada para conexión local. No se comprueban servicios ni se envían preguntas automáticamente.'}
+            {connectionNote ?? 'Screen ready for a local connection. No services are checked and no questions are sent automatically.'}
           </p>
         </header>
 
         <section aria-labelledby="system-heading" className="system-panel">
-          <h2 id="system-heading">Estado del entorno</h2>
+          <h2 id="system-heading">Environment status</h2>
           <div className="status-grid" aria-live="polite" aria-atomic="true">
             <article className="status-card" data-state={state.ollama}>
               <h3>Ollama</h3>
@@ -102,26 +102,26 @@ export default function QuestionScreen({ state, onSubmit, onRefresh, refreshing 
               <p>{ollama[1]}</p>
             </article>
             <article className="status-card" data-state={state.index}>
-              <h3>Índice de documentos</h3>
+              <h3>Document index</h3>
               <p className="status-label">{index[0]}</p>
               <p>{index[1]}</p>
             </article>
           </div>
           {onRefresh && <button type="button" className="refresh-status" aria-disabled={refreshing}
             onClick={() => { if (!refreshing) onRefresh() }}>
-            {refreshing ? 'Comprobando estado…' : 'Actualizar estado'}
+            {refreshing ? 'Checking status…' : 'Refresh status'}
           </button>}
           {onRefresh && <p role="status" aria-atomic="true" className="field-help">
-            {refreshing ? 'Consultando metadatos locales. No se cargan modelos.' : 'Comprobación finalizada. Los metadatos no garantizan compatibilidad vectorial ni inferencia.'}
+            {refreshing ? 'Querying local metadata. No models are loaded.' : 'Check finished. Metadata does not guarantee vector compatibility or inference.'}
           </p>}
         </section>
 
         <section className="question-panel" aria-labelledby="question-heading">
-          <h2 id="question-heading">Pregunta a tu documentación</h2>
+          <h2 id="question-heading">Ask your documentation</h2>
           <form onSubmit={(event) => { void submit(event) }} aria-busy={pending} autoComplete="off">
-            <label htmlFor="question">Tu pregunta</label>
+            <label htmlFor="question">Your question</label>
             <p id="question-help" className="field-help">
-              Escribe con tus palabras. Enter añade una línea; Tab lleva al botón.
+              Write in your own words. Enter adds a line; Tab moves to the button.
             </p>
             <textarea
               id="question"
@@ -140,7 +140,7 @@ export default function QuestionScreen({ state, onSubmit, onRefresh, refreshing 
               spellCheck
               aria-describedby="question-help question-count question-validation submission-block"
               aria-invalid={Boolean(question && problem)}
-              placeholder="Por ejemplo: ¿qué requisitos de instalación describe el proyecto?"
+              placeholder="For example: what installation requirements does the project describe?"
             />
             <div className="field-meta">
               <p id="question-validation">{question && problem ? problem : ''}</p>
@@ -148,21 +148,21 @@ export default function QuestionScreen({ state, onSubmit, onRefresh, refreshing 
             </div>
             <p id="submission-block" className="blocked-reason">{blocked}</p>
             <button ref={button} type="submit" disabled={pending || Boolean(problem) || Boolean(blocked)}>
-              {pending ? 'Consultando…' : 'Preguntar'}
+              {pending ? 'Querying…' : 'Ask'}
             </button>
           </form>
           <p id="request-status" role="status" aria-atomic="true" className="request-status">
             {pending && <span className="activity-dot" aria-hidden="true" />}
-            {pending ? 'Consulta en curso. Espera antes de volver a enviar.' : result ? 'Respuesta disponible. Consulta la respuesta y sus fuentes a continuación.' : 'Sin solicitud en curso.'}
+            {pending ? 'Query in progress. Wait before sending again.' : result ? 'Answer available. See the answer and its sources below.' : 'No request in progress.'}
           </p>
           <div role="alert" className="request-error">
-            {request === 'error' ? 'No se pudo completar la solicitud. Tu pregunta se conserva; puedes reintentarlo. Si el servicio está ocupado, espera; comprueba el estado antes de reintentar.' : ''}
+            {request === 'error' ? 'The request could not be completed. Your question is kept; you can retry. If the service is busy, wait; check the status before retrying.' : ''}
           </div>
         </section>
         {result && <AnswerView result={result} />}
         <footer>
-          <p>Los estados no garantizan compatibilidad ni calidad de las respuestas.</p>
-          <p>La pantalla no persiste tu pregunta. No hay indexación desde esta pantalla.</p>
+          <p>Statuses do not guarantee compatibility or answer quality.</p>
+          <p>This screen does not persist your question. There is no indexing from this screen.</p>
         </footer>
       </main>
     </>

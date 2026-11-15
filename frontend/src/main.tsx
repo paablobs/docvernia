@@ -4,7 +4,7 @@ import App from './App'
 import './styles.css'
 
 const root = document.getElementById('root')
-if (!root) throw new Error('No se encontró el contenedor raíz de Docvernia')
+if (!root) throw new Error('Docvernia root container not found')
 
 createRoot(root).render(
   <StrictMode>

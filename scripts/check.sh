@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks del esqueleto; no requieren Ollama ni descargan modelos.
+# Project checks; they neither require Ollama nor download models.
 set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"

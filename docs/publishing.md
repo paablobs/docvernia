@@ -1,25 +1,25 @@
-# Publicar en GitHub: instrucciones para el usuario
+# Publishing to GitHub: instructions for the user
 
-**Guía manual; no ejecutada por la tarea 09.5.** Publicar requiere una petición
-explícita separada. No instala GitHub CLI, configura credenciales, cambia remotos,
-crea repositorios, hace push, tags/releases ni despliega automáticamente.
+**Manual guide; not executed by task 09.5.** Publishing requires a separate explicit
+request. It does not install the GitHub CLI, configure credentials, change remotes,
+create repositories, push, create tags/releases or deploy automatically.
 
-## Situación de esta entrega
+## Situation of this delivery
 
-El checkout ya es un repositorio Git, rama `master`, con origin
-`https://github.com/paablobs/docvernia.git`. La publicación de `207ee3e` fue pedida
-por el usuario y verificada antes de iniciar 09.5. El commit de este cierre es
-**local**; consulte `git log -1` para su hash. No asuma que llegó al remoto por
-estar documentado aquí ni que el workflow de Actions ya pasó.
+The checkout is already a Git repository, branch `master`, with origin
+`https://github.com/paablobs/docvernia.git`. The publication of `207ee3e` was requested
+by the user and verified before starting 09.5. This closure's commit is
+**local**; see `git log -1` for its hash. Do not assume it reached the remote
+because it is documented here, nor that the Actions workflow has already passed.
 
-**Para este checkout use la ruta A.** No cree otro repositorio, no ejecute
-`git init`, no renombre la rama y no sustituya origin. La ruta B solo sirve para
-una copia Git que de verdad no tenga origin y para un repositorio nuevo vacío.
+**For this checkout use route A.** Do not create another repository, do not run
+`git init`, do not rename the branch and do not replace origin. Route B is only for
+a Git copy that truly has no origin and for a new empty repository.
 
-Todos los bloques son para Bash en Ubuntu WSL, desde la raíz del checkout. Lea
-las condiciones antes de ejecutar; no pegue todos los bloques de ambas rutas.
+All blocks are for Bash on Ubuntu WSL, from the checkout root. Read
+the conditions before running; do not paste all the blocks from both routes.
 
-## Revisión previa, antes de cualquier operación remota
+## Pre-review, before any remote operation
 
 ```bash
 git status --short --branch
@@ -30,40 +30,40 @@ git remote -v
 git ls-files
 ```
 
-Revise localmente los archivos y commits que pretende publicar, no solo los
-archivos ignorados. `.gitignore` **no retira un secreto ya versionado**, y un push
-publica los commits alcanzables, incluido su historial. No incluir `.env`, API
-keys, contraseñas, tokens, corpus privados, índices, pesos, entornos, logs ni
-reportes privados. Los reportes demo elegidos contienen datos ficticios públicos;
-no constituyen permiso para publicar futuros reportes.
+Review locally the files and commits you intend to publish, not just the ignored
+files. `.gitignore` **does not remove a secret that is already versioned**, and a push
+publishes the reachable commits, including their history. Do not include `.env`, API
+keys, passwords, tokens, private corpora, indexes, weights, environments, logs or
+private reports. The chosen demo reports contain public fictitious data; they are not
+permission to publish future reports.
 
-Si encuentra información sensible: **deténgase**, no haga push ni borre/reescriba
-historial automáticamente. Revocar/rotar una credencial y sanear su historial
-requiere un procedimiento deliberado; borrar el archivo del último commit no
-elimina versiones anteriores. La revisión de esta entrega no es una auditoría
-exhaustiva de secretos del historial. No comparta salidas con credenciales en URLs.
+If you find sensitive information: **stop**, do not push and do not delete/rewrite
+history automatically. Revoking/rotating a credential and cleaning its history
+requires a deliberate procedure; deleting the file in the latest commit does not
+remove earlier versions. This delivery's review is not an exhaustive audit of
+secrets in the history. Do not share output containing credentials in URLs.
 
-Compruebe [MIT y atribuciones](../THIRD_PARTY_NOTICES.md), derechos de todos los
-archivos y visibilidad deseada. Mantener privado no sustituye retirar secretos.
-Autentíquese con su mecanismo GitHub existente (HTTPS mediante gestor de
-credenciales o SSH configurado por usted). No ponga tokens en URLs/comandos,
-archivos del repo o capturas; no hay que crear API keys para ejecutar Docvernia.
+Check [MIT and attributions](../THIRD_PARTY_NOTICES.md), rights over all
+files and the desired visibility. Keeping it private is not a substitute for removing
+secrets. Authenticate with your existing GitHub mechanism (HTTPS through a credential
+manager or SSH configured by you). Do not put tokens in URLs/commands,
+repo files or screenshots; no API keys need to be created to run Docvernia.
 
-El cierre ya contiene su commit local. Si hay cambios adicionales sin commit,
-no los incluya ciegamente: revise su propósito y autoría, añada **rutas explícitas**
-y haga un commit deliberado con identidad existente. No usar `git add .`, inventar
-identidad, modificar configuración global ni descartar cambios ajenos. Para
-comprobar software sin GPU/Ollama, consulte [los checks del cierre](v1-status.md).
+The closure already contains its local commit. If there are additional uncommitted
+changes, do not include them blindly: review their purpose and authorship, add **explicit
+paths** and make a deliberate commit with an existing identity. Do not use `git add .`,
+invent an identity, modify global configuration or discard other people's changes. To
+check the software without GPU/Ollama, see [the closure checks](v1-status.md).
 
-## Ruta A: origin ya existe (caso actual)
+## Route A: origin already exists (current case)
 
-1. Compruebe que `git remote get-url --all origin` y
-   `git remote get-url --all --push origin` señalan únicamente al mismo destino
-   esperado **sin credenciales embebidas**. Si no coinciden
-   con su intención, deténgase; no cambie URL ni borre origin por reflejo.
-2. Solo después de aprobar la publicación, actualice referencias remotas y revise
-   divergencia. `fetch` usa red/autenticación y actualiza referencias locales,
-   pero no hace merge ni push:
+1. Check that `git remote get-url --all origin` and
+   `git remote get-url --all --push origin` point only to the same expected
+   destination **without embedded credentials**. If they do not match
+   your intent, stop; do not change the URL or delete origin reflexively.
+2. Only after approving publication, update remote references and review
+   divergence. `fetch` uses network/authentication and updates local references,
+   but does not merge or push:
 
 ```bash
 branch=$(git symbolic-ref --quiet --short HEAD) || exit 1
@@ -73,14 +73,14 @@ git log --oneline "origin/$branch..HEAD" || exit 1
 git log --oneline "HEAD..origin/$branch" || exit 1
 ```
 
-Para la entrega actual `branch` debe ser `master`. Si aparece error por rama
-remota inexistente, deténgase y revise; no convierta este caso automáticamente
-en creación de repo. El primer log muestra commits locales a enviar, el segundo
-commits remotos no incorporados. Si el segundo no está vacío, o hay divergencia,
-revise con el usuario; no hacer pull/rebase/merge/reset ni push forzado automático.
+For the current delivery `branch` must be `master`. If an error appears for a
+nonexistent remote branch, stop and review; do not automatically turn this case into
+repo creation. The first log shows local commits to send, the second
+remote commits not yet incorporated. If the second is not empty, or there is divergence,
+review with the user; do not pull/rebase/merge/reset or force-push automatically.
 
-3. Confirme árbol limpio, los commits/destino revisados y consentimiento para
-   enviar. Entonces, y solo entonces, el usuario puede ejecutar:
+3. Confirm a clean tree, the reviewed commits/destination and consent to
+   send. Then, and only then, the user can run:
 
 ```bash
 test -z "$(git status --porcelain)" || exit 1
@@ -88,40 +88,40 @@ branch=$(git symbolic-ref --quiet --short HEAD) || exit 1
 git push origin "$branch"
 ```
 
-Si no hay commits nuevos, Git puede indicar que ya está actualizado. Si falla por
-permisos, protección de rama o non-fast-forward, conserve el error y revise la
-causa: no usar `--force`, cambiar visibilidad ni saltarse políticas.
+If there are no new commits, Git may say it is already up to date. If it fails due to
+permissions, branch protection or non-fast-forward, keep the error and review the
+cause: do not use `--force`, change visibility or skip policies.
 
-## Ruta B: no existe origin y el usuario quiere un repositorio nuevo
+## Route B: no origin exists and the user wants a new repository
 
-**No corresponde al checkout de esta entrega.** Si origin existe, vuelva a A.
+**It does not apply to this delivery's checkout.** If origin exists, go back to A.
 
-1. Con su sesión GitHub y permisos apropiados, cree un repositorio en la cuenta
-   u organización elegida. Decida visibilidad explícitamente; privado es una
-   opción prudente, no una garantía de confidencialidad.
-2. Créelo **vacío**, sin inicializar README, licencia ni `.gitignore`: esos archivos
-   y su historia ya están en el repositorio local. No usar importadores que
-   reciban documentos privados ni crear un segundo historial por accidente.
-3. Copie su URL HTTPS sin credenciales. En una copia Git sin origin, este bloque
-   pide esa URL y solo añade origin si corresponde a GitHub y no contiene datos
-   de autenticación ni caracteres de shell. Requiere confirmar antes el destino:
+1. With your GitHub session and appropriate permissions, create a repository in the
+   chosen account or organization. Decide visibility explicitly; private is a
+   prudent option, not a guarantee of confidentiality.
+2. Create it **empty**, without initializing a README, license or `.gitignore`: those
+   files and their history are already in the local repository. Do not use importers
+   that receive private documents or create a second history by accident.
+3. Copy its HTTPS URL without credentials. In a Git copy without origin, this block
+   asks for that URL and only adds origin if it matches GitHub and contains no
+   authentication data or shell characters. Confirm the destination first:
 
 ```bash
 if git remote get-url origin >/dev/null 2>&1; then
-  printf '%s\n' 'STOP: origin ya existe; use la ruta A.'
+  printf '%s\n' 'STOP: origin already exists; use route A.'
 else
-  read -r -p 'URL HTTPS del repo GitHub vacío, sin credenciales: ' remote_url
+  read -r -p 'HTTPS URL of the empty GitHub repo, no credentials: ' remote_url
   if [[ "$remote_url" =~ ^https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+\.git$ ]]; then
     git remote add origin "$remote_url"
   else
-    printf '%s\n' 'URL no admitida; revisar sin cambiar remotos.'
+    printf '%s\n' 'URL not accepted; review without changing remotes.'
   fi
 fi
 ```
 
-4. Revise `git remote -v` y las comprobaciones previas. Si el repositorio es
-   realmente vacío y aprobó enviar todos los commits alcanzables, publique la
-   rama actual, sin renombrarla ni sobreescribir historia remota:
+4. Review `git remote -v` and the earlier checks. If the repository is truly empty
+   and you approved sending all reachable commits, publish the current branch,
+   without renaming it or overwriting remote history:
 
 ```bash
 test -z "$(git status --porcelain)" || exit 1
@@ -129,12 +129,12 @@ branch=$(git symbolic-ref --quiet --short HEAD) || exit 1
 git push -u origin "$branch"
 ```
 
-Si Git rechaza el envío porque el remoto ya tiene historia, deténgase. No borrar
-el repositorio, forzar el push ni resolver una historia ajena automáticamente.
+If Git rejects the push because the remote already has history, stop. Do not delete
+the repository, force the push or resolve someone else's history automatically.
 
-## Verificación posterior al push manual
+## Verification after the manual push
 
-Con el mismo remoto/rama aprobados y después de que el push termine correctamente:
+With the same approved remote/branch and after the push finishes successfully:
 
 ```bash
 branch=$(git symbolic-ref --quiet --short HEAD) || exit 1
@@ -142,23 +142,23 @@ local_sha=$(git rev-parse HEAD) || exit 1
 remote_sha=$(git ls-remote --exit-code origin "refs/heads/$branch" | cut -f1)
 test -n "$remote_sha" && test "$local_sha" = "$remote_sha" || exit 1
 git status --short --branch
-printf 'HEAD local/remoto verificado: %s\n' "$local_sha"
+printf 'Local/remote HEAD verified: %s\n' "$local_sha"
 ```
 
-Inspeccione también en GitHub la rama/commit y que no haya archivos sensibles.
-El SHA coincidente confirma publicación de esa rama, **no** tests remotos ni
-que todas las ramas/tags del repositorio sean iguales. Revise Actions por separado
-si decide verificar CI: registre URL/commit/resultado realmente observados, nunca
-invente un badge PASS. No se publica un tag/release ni se cambia a público como
-parte de estos comandos.
+Also inspect the branch/commit on GitHub and that there are no sensitive files.
+A matching SHA confirms publication of that branch, **not** remote tests nor
+that all branches/tags of the repository are the same. Review Actions separately
+if you decide to verify CI: record the URL/commit/result actually observed, never
+invent a PASS badge. No tag/release is published and visibility is not changed to
+public as part of these commands.
 
-## Fuentes oficiales
+## Official sources
 
-Consultadas el 2026-11-15; son referencia, no autorización para ejecutar sus
-recetas completas ni sus ejemplos de `git add .`/creación/push automáticos:
+Consulted on 2026-11-15; they are reference, not authorization to run their complete
+recipes or their automatic `git add .`/creation/push examples:
 
-- [Código local a GitHub](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github).
-- [Administrar remotos](https://docs.github.com/en/get-started/git-basics/managing-remote-repositories).
-- [Secret scanning y sus límites](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning).
+- [Adding locally hosted code to GitHub](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github).
+- [Managing remote repositories](https://docs.github.com/en/get-started/git-basics/managing-remote-repositories).
+- [Secret scanning and its limits](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning).
 
-[Volver al balance de v1](v1-status.md). No hay siguiente tarea automática.
+[Back to the v1 summary](v1-status.md). There is no automatic next task.

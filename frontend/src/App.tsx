@@ -28,5 +28,5 @@ export default function App() {
   }
 
   return <QuestionScreen state={state} onSubmit={ask} onRefresh={refresh} refreshing={checking}
-    connectionNote="API local: http://127.0.0.1:8000. Solo se consultan metadatos al abrir o actualizar el estado. Las preguntas se envían únicamente al pulsar Preguntar; las comprobaciones completas se realizan al consultar." />
+    connectionNote="Local API: http://127.0.0.1:8000. Only metadata is queried when opening or refreshing the status. Questions are sent only when pressing Ask; full checks are performed when querying." />
 }

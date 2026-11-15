@@ -1,4 +1,4 @@
-"""Configuración determinista: sin Ollama, credenciales ni directorios de datos."""
+"""Deterministic configuration: no Ollama, credentials or data directories."""
 
 import shutil
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Búsqueda real en Chroma temporal con vectores sintéticos; sockets bloqueados."""
+"""Real search in temporary Chroma with synthetic vectors; sockets blocked."""
 
 import errno
 import json
@@ -34,7 +34,7 @@ class FakeModel:
         return self.vector
 
     def get_text_embedding_batch(self, *args, **kwargs):
-        pytest.fail("No embedding de corpus, probe ni rebuild en búsqueda")
+        pytest.fail("No corpus embedding, probe or rebuild during search")
 
     def close(self):
         self.closed = True
@@ -125,7 +125,7 @@ def test_defaults_limits_less_than_requested_and_second_query_no_cache(indexed, 
     "value", [None, True, 12, [], {}, "", " \r\n", "a\x00b", "\ud800", "a" * 2001]
 )
 def test_invalid_query_before_any_io(tmp_path, monkeypatch, value):
-    monkeypatch.setattr(search, "index_lock", lambda *a, **kw: pytest.fail("I/O inválido"))
+    monkeypatch.setattr(search, "index_lock", lambda *a, **kw: pytest.fail("Invalid I/O"))
     with pytest.raises(SearchError) as error:
         SearchService(Settings(root_dir=tmp_path)).search(value)
     assert error.value.code == "SEARCH_INPUT"
@@ -133,7 +133,7 @@ def test_invalid_query_before_any_io(tmp_path, monkeypatch, value):
 
 @pytest.mark.parametrize("value", [True, False, 0, -1, 21, 1.0, "4", [], {}, float("nan")])
 def test_invalid_top_k_before_io(tmp_path, monkeypatch, value):
-    monkeypatch.setattr(search, "index_lock", lambda *a, **kw: pytest.fail("I/O inválido"))
+    monkeypatch.setattr(search, "index_lock", lambda *a, **kw: pytest.fail("Invalid I/O"))
     with pytest.raises(SearchError, match="SEARCH_INPUT"):
         SearchService(Settings(root_dir=tmp_path)).search("valid", value)
 
@@ -147,7 +147,7 @@ def test_exact_max_question_and_configured_default(indexed):
 
 
 def test_missing_index_before_ollama(tmp_path, monkeypatch):
-    monkeypatch.setattr(search, "embedding_identity", lambda _: pytest.fail("Sin índice no HTTP"))
+    monkeypatch.setattr(search, "embedding_identity", lambda _: pytest.fail("No index, no HTTP"))
     with pytest.raises(SearchError, match="INDEX_MISSING"):
         SearchService(Settings(root_dir=tmp_path)).search("valid")
     assert not (tmp_path / "data").exists()
@@ -192,7 +192,7 @@ def test_full_current_spec_incompatibility(indexed, monkeypatch, change):
 
         spec = spec.model_copy(update={"chunking": ChunkingSpec(target_tokens=349)})
         active = generations.read_active(settings.index_dir)
-        # Binding correcto de un manifest con otra configuración: no basta validar ACTIVE.
+        # Correct binding of a manifest with another configuration: validating ACTIVE is not enough.
         with IndexStore.open(
             path,
             IndexSpec(

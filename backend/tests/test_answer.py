@@ -1,4 +1,4 @@
-"""Chroma temporal real + SDK/integración fijados vía MockTransport; sin sockets."""
+"""Real temporary Chroma + pinned SDK/integration via MockTransport; no sockets."""
 
 import asyncio
 import hashlib
@@ -377,8 +377,8 @@ def test_source_change_during_generation_and_locks_held_through_close(indexed, l
 
 def test_template_fixture_identity_and_conservative_literal_frame():
     assert hashlib.sha256(TEMPLATE.encode()).hexdigest() == QWEN_TEMPLATE_SHA256
-    # Sobrecota sin contar especiales como 1: marcadores/roles LF + think off,
-    # end-of-turn/BOS/EOS extra por prudencia, sin tools ni historial/Modelfile MESSAGE.
+    # Over-estimate without counting specials as 1: markers/roles LF + think off,
+    # extra end-of-turn/BOS/EOS out of caution, no tools or history/Modelfile MESSAGE.
     frame = (
         "<|im_start|>system\n\n\n<|im_end|>\n<|im_start|>user\n<|im_end|>\n"
         "<|im_start|>assistant\n<think>\n</think>\n\n/no_think\n<|im_end|><|endoftext|>"

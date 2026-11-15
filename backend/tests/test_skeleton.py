@@ -1,4 +1,4 @@
-"""Smoke tests sin Ollama, modelos ni descargas."""
+"""Smoke tests without Ollama, models or downloads."""
 
 import importlib
 import subprocess
@@ -63,7 +63,7 @@ def test_cli_module_version() -> None:
 
 
 def test_api_command_binds_loopback(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    # `api` valida la configuración antes de arrancar: no depender del .env/entorno real.
+    # `api` validates the configuration before starting: do not depend on the real .env/environment.
     monkeypatch.setattr("docvernia.config.load_settings", lambda: Settings(root_dir=tmp_path))
     calls = []
     monkeypatch.setattr("uvicorn.run", lambda *args, **kwargs: calls.append((args, kwargs)))
@@ -91,7 +91,7 @@ def test_api_command_rejects_invalid_config_before_serving(
         raise ValueError("secret-config user:secretpw@127.0.0.1")
 
     def unexpected(*args, **kwargs):
-        pytest.fail("No debe arrancar uvicorn si la configuración es inválida")
+        pytest.fail("uvicorn must not start if the configuration is invalid")
 
     monkeypatch.setattr("docvernia.config.load_settings", invalid)
     monkeypatch.setattr("uvicorn.run", unexpected)
@@ -99,14 +99,14 @@ def test_api_command_rejects_invalid_config_before_serving(
     captured = capsys.readouterr()
     assert not captured.out and captured.err.startswith("CONFIG_INVALID:")
     assert "secret" not in captured.err and "Traceback" not in captured.err
-    # Sin banner de arranque: el servidor no llegó a iniciarse.
+    # No startup banner: the server never started.
     assert "http://127.0.0.1:8000" not in captured.err
 
 
 def test_api_command_real_invalid_config_exits_2_without_echoing_values(
     tmp_path: Path,
 ) -> None:
-    """Proceso real: antes salía con traceback, código 1 y el valor rechazado en stderr."""
+    """Real process: it used to exit with a traceback, code 1 and the rejected value on stderr."""
     import os
 
     env = {

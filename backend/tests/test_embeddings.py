@@ -1,4 +1,4 @@
-"""Contratos del servicio y transporte real del adaptador, siempre sin red."""
+"""Service contracts and real adapter transport, always without network."""
 
 import asyncio
 import json
@@ -72,13 +72,13 @@ def test_explicit_factory_no_probe_and_measured_dimension(http: HTTP) -> None:
         assert service.dimension is None and not http.requests
         result = service.embed_texts(["  Español 😀\r\n", "code: print('ok')"])
         assert result.model_name == "embeddinggemma"
-        assert result.dimension == service.dimension == 3  # No dimensión del modelo hardcodeada.
+        assert result.dimension == service.dimension == 3  # No hardcoded model dimension.
         assert result.vectors == ((1.0, 2.0, -3.0), (1.0, 2.0, -3.0))
         with pytest.raises(FrozenInstanceError):
             result.dimension = 1
         with pytest.raises(TypeError):
             result.vectors[0][0] = 9
-        assert len(http.requests) == 2  # Sin probe, GET/show/pull/generación ni retries.
+        assert len(http.requests) == 2  # No probe, GET/show/pull/generation or retries.
         for request, text in zip(http.requests, ["Español 😀", "code: print('ok')"], strict=True):
             assert request.method == "POST"
             assert str(request.url) == "http://127.0.0.1:11434/api/embed"
@@ -171,7 +171,7 @@ def test_invalid_query_before_network(http: HTTP, value: object) -> None:
 def test_expected_dimension_validation(http: HTTP, value: object) -> None:
     model = create_embed_model(Settings())
     try:
-        with pytest.raises(ValueError, match="entero positivo"):
+        with pytest.raises(ValueError, match="positive integer"):
             EmbeddingService(model, expected_dimension=value)
         assert not http.requests
     finally:
@@ -390,7 +390,7 @@ def test_direct_multi_batch_cardinality_before_indexing(http: HTTP) -> None:
 
 @dataclass
 class BadBackend:
-    """El servicio valida incluso un backend inyectado que incumple su protocolo."""
+    """The service validates even an injected backend that violates its protocol."""
 
     value: object
     model_name: str = "explicit-test-backend"

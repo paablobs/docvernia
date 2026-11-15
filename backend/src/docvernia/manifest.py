@@ -1,4 +1,4 @@
-"""Identidad persistida y compatibilidad; sin I/O ni descubrimiento de modelos."""
+"""Persisted identity and compatibility; no I/O or model discovery."""
 
 import hashlib
 import json
@@ -15,7 +15,7 @@ from docvernia.corpus import SourceDocument
 
 
 class StorageError(Exception):
-    """Error controlado, sin texto documental ni errores internos de la BD."""
+    """Controlled error, without document text or internal DB errors."""
 
     def __init__(self, code: str, message: str) -> None:
         self.code = code
@@ -28,11 +28,11 @@ def sha256(raw: bytes) -> str:
 
 def relative_path(value: str) -> str:
     if not isinstance(value, str) or not value or "\x00" in value:
-        raise ValueError("Ruta documental inválida")
+        raise ValueError("Invalid document path")
     value.encode("utf-8", errors="strict")
     path = PurePosixPath(value)
     if path.is_absolute() or path.as_posix() != value or ".." in path.parts or value == ".":
-        raise ValueError("Se requiere ruta relativa canónica")
+        raise ValueError("A canonical relative path is required")
     return value
 
 
@@ -42,13 +42,13 @@ def canonical_model(value: str) -> str:
 
 
 def corpus_fingerprint(documents: Sequence[SourceDocument]) -> str:
-    """Orden independiente; incluye rutas y bytes UTF-8 exactos, incluso vacíos."""
+    """Order-independent; includes paths and exact UTF-8 bytes, even empty ones."""
     entries: dict[str, str] = {}
     for document in documents:
         path = relative_path(document.path)
         raw = document.text.encode("utf-8", errors="strict")
         if path in entries or len(raw) != document.size_bytes:
-            raise ValueError("Documento duplicado o tamaño inconsistente")
+            raise ValueError("Duplicate document or inconsistent size")
         entries[path] = sha256(raw)
     return sha256(
         json.dumps(
@@ -105,12 +105,12 @@ class IndexSpec(_Frozen):
         if value is not None:
             value = value.removeprefix("sha256:").lower()
             if len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
-                raise ValueError("Digest debe ser SHA-256 o None si no está disponible")
+                raise ValueError("Digest must be SHA-256 or None if unavailable")
         return value
 
 
 class CatalogSpec(_Frozen):
-    """Compatibilidad SOLO de fuentes, no de vectores/digest/dimensión actuales."""
+    """Compatibility of sources ONLY, not of current vectors/digest/dimension."""
 
     embedding_model: str
     chunking: ChunkingSpec = ChunkingSpec()
@@ -133,24 +133,24 @@ class IndexManifest(_Frozen):
     @classmethod
     def exact_version(cls, value: object) -> object:
         if type(value) is not int:
-            raise ValueError("schema_version debe ser entero")
+            raise ValueError("schema_version must be an integer")
         return value
 
     @field_validator("created_at")
     @classmethod
     def utc_date(cls, value: datetime) -> datetime:
         if value.utcoffset() != timedelta(0):
-            raise ValueError("created_at debe tener timezone UTC")
+            raise ValueError("created_at must have a UTC timezone")
         return value
 
     def require_compatible(self, expected: IndexSpec) -> None:
         self.spec.chunking.require_supported()
         expected.chunking.require_supported()
         if self.spec != expected:
-            raise StorageError("INDEX_INCOMPATIBLE", "Configuración o corpus cambió; reindexar.")
+            raise StorageError("INDEX_INCOMPATIBLE", "Configuration or corpus changed; reindex.")
 
     def require_catalog_compatible(self, expected: CatalogSpec) -> None:
-        """No acredita pesos/dimensión actuales; nunca usar para búsqueda semántica."""
+        """Does not vouch for current weights/dimension; never use for semantic search."""
         self.spec.chunking.require_supported()
         expected.chunking.require_supported()
         if (
@@ -158,7 +158,7 @@ class IndexManifest(_Frozen):
             or self.spec.chunking != expected.chunking
             or self.spec.corpus_fingerprint != expected.corpus_fingerprint
         ):
-            raise StorageError("INDEX_INCOMPATIBLE", "Configuración o corpus cambió; reindexar.")
+            raise StorageError("INDEX_INCOMPATIBLE", "Configuration or corpus changed; reindex.")
 
     def canonical_bytes(self) -> bytes:
         return json.dumps(

@@ -1,7 +1,7 @@
-"""Segmentación Markdown offline y pérdida cero sobre coordenadas originales.
+"""Offline Markdown segmentation with zero loss over original coordinates.
 
-El estimador usa bytes UTF-8, NO el tokenizer de un modelo. No hay normalización,
-I/O, tokenizer implícito, LlamaIndex global, modelos ni ejecución de documentos.
+The estimator uses UTF-8 bytes, NOT a model tokenizer. There is no normalization,
+I/O, implicit tokenizer, global LlamaIndex, models or document execution.
 """
 
 import hashlib
@@ -44,11 +44,11 @@ class ChunkingConfig:
     def __post_init__(self) -> None:
         values = (self.target_tokens, self.max_tokens, self.overlap_tokens)
         if any(type(value) is not int for value in values):
-            raise ValueError("Los presupuestos de chunking deben ser enteros")
+            raise ValueError("Chunking budgets must be integers")
         if not 4 <= self.target_tokens <= self.max_tokens:
-            raise ValueError("Chunking requiere 4 <= target_tokens <= max_tokens")
+            raise ValueError("Chunking requires 4 <= target_tokens <= max_tokens")
         if not 0 <= self.overlap_tokens < self.target_tokens:
-            raise ValueError("Chunking requiere 0 <= overlap_tokens < target_tokens")
+            raise ValueError("Chunking requires 0 <= overlap_tokens < target_tokens")
 
     @property
     def fingerprint(self) -> str:
@@ -132,7 +132,7 @@ class _Source:
 
 
 def _atx_heading(raw: str) -> str:
-    """Retirar hashes de cierre sin búsqueda/backtracking sobre espacios internos."""
+    """Strip closing hashes without searching/backtracking over inner spaces."""
     heading = raw.strip(" \t")
     prefix = heading.rstrip("#")
     if len(prefix) < len(heading) and (not prefix or prefix.endswith((" ", "\t"))):
@@ -141,7 +141,7 @@ def _atx_heading(raw: str) -> str:
 
 
 def _scan(source: _Source) -> tuple[tuple[Section, ...], dict[int, int]]:
-    """Subset explícito: ATX, Setext de una línea y fences fuera de containers."""
+    """Explicit subset: ATX, single-line Setext and fences outside containers."""
     markers = [(0, "", 0)]
     fences: dict[int, int] = {}
     opened: tuple[str, int, int] | None = None
@@ -184,7 +184,7 @@ def _scan(source: _Source) -> tuple[tuple[Section, ...], dict[int, int]]:
             else:
                 if len(markers) >= MAX_SECTIONS_PER_DOCUMENT:
                     raise ValueError(
-                        f"SECTION_LIMIT: máximo {MAX_SECTIONS_PER_DOCUMENT} por documento"
+                        f"SECTION_LIMIT: maximum {MAX_SECTIONS_PER_DOCUMENT} per document"
                     )
                 markers.append((start, heading, level))
         index += 1
@@ -264,13 +264,13 @@ def _overlap_start(
             return offset == protected_starts[index]
         return not source.crlf_boundary(offset)
 
-    # Preferir líneas completas, sin empezar dentro de una fence protegida.
+    # Prefer whole lines, without starting inside a protected fence.
     for index in range(bisect_left(source.lines, earliest), bisect_left(source.lines, low)):
         candidate = source.lines[index]
         if allowed(candidate):
             return candidate
-    # Si no cabe una línea completa, permitir prefijo parcial de prosa/fence
-    # sobredimensionada, pero nunca cortar una fence protegida ni CRLF.
+    # If a whole line does not fit, allow a partial prefix of prose/oversized
+    # fence, but never cut a protected fence or a CRLF.
     if source.crlf_boundary(earliest):
         earliest += 1
     if earliest < low and allowed(earliest):
@@ -281,11 +281,11 @@ def _overlap_start(
 def chunk_document(
     document: SourceDocument, config: ChunkingConfig = DEFAULT_CHUNKING_CONFIG
 ) -> ChunkedDocument:
-    """Transformar un SourceDocument ya leído; no vuelve a abrir archivos.
+    """Transform an already-read SourceDocument; it does not reopen files.
 
-    Offsets de caracteres Python [start,end); líneas físicas 1-based inclusivas.
-    Cada core particiona el original; overlap se antepone sin cruzar secciones.
-    La entrada vacía produce cero chunks; blancos directos se conservan.
+    Python character offsets [start,end); 1-based inclusive physical lines.
+    Each core partitions the original; overlap is prepended without crossing sections.
+    Empty input yields zero chunks; direct blanks are preserved.
     """
     path = PurePosixPath(document.path)
     if (
@@ -295,18 +295,18 @@ def chunk_document(
         or ".." in path.parts
         or "\x00" in document.path
     ):
-        raise ValueError("Se requiere ruta relativa POSIX canónica")
+        raise ValueError("A canonical relative POSIX path is required")
     try:
         raw = document.text.encode("utf-8", errors="strict")
         document.path.encode("utf-8", errors="strict")
     except UnicodeError:
-        raise ValueError("SourceDocument debe contener UTF-8 válido") from None
+        raise ValueError("SourceDocument must contain valid UTF-8") from None
     if (
         "\x00" in document.text
         or type(document.size_bytes) is not int
         or document.size_bytes != len(raw)
     ):
-        raise ValueError("Contenido o tamaño de SourceDocument inválido")
+        raise ValueError("Invalid SourceDocument content or size")
     source = _Source(document.text)
     sections, fences = _scan(source)
     protected = {
@@ -317,7 +317,7 @@ def chunk_document(
     fingerprint = config.fingerprint
     chunks = []
     for section in sections:
-        # Calcular una vez: un heading muy largo no debe rehashearse por chunk.
+        # Compute once: a very long heading must not be rehashed per chunk.
         section_identity = _identity(
             [
                 section.index,
@@ -329,7 +329,7 @@ def chunk_document(
         previous_start = section.start_offset - 1
         for low, high in _cores(source, _pieces(source, section, fences, config), config):
             if len(chunks) >= MAX_CHUNKS_PER_DOCUMENT:
-                raise ValueError(f"CHUNK_LIMIT: máximo {MAX_CHUNKS_PER_DOCUMENT} por documento")
+                raise ValueError(f"CHUNK_LIMIT: maximum {MAX_CHUNKS_PER_DOCUMENT} per document")
             start = _overlap_start(
                 source, low, high, section, previous_start, protected, protected_starts, config
             )

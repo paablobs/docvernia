@@ -1,4 +1,4 @@
-"""Las pruebas básicas no deben contactar Ollama ni proveedores externos."""
+"""Basic tests must not contact Ollama or external providers."""
 
 import os
 import socket
@@ -27,7 +27,7 @@ def clean_config_environment(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
     def blocked(*args: object, **kwargs: object) -> None:
-        raise AssertionError("Los smoke tests no permiten conexiones de red")
+        raise AssertionError("Smoke tests do not allow network connections")
 
     monkeypatch.setattr(socket.socket, "connect", blocked)
     monkeypatch.setattr(socket.socket, "connect_ex", blocked)

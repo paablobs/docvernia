@@ -1,7 +1,7 @@
-"""Contratos HTTP ligeros: importar no construye servicios, clientes ni índices.
+"""Lightweight HTTP contracts: importing builds no services, clients or indexes.
 
-DTOs de frontera independientes de módulos que importan Chroma/Ollama. Se validan
-por atributos desde los dataclasses existentes, sin mover sus contratos internos.
+Boundary DTOs independent of modules that import Chroma/Ollama. They are validated
+by attributes from the existing dataclasses, without moving their internal contracts.
 """
 
 from typing import Literal
@@ -38,7 +38,7 @@ class DocumentListResponse(HTTPModel):
 
 
 class SearchRequest(HTTPModel):
-    query: str = Field(min_length=1, description="Límite de longitud según MAX_QUESTION_CHARS.")
+    query: str = Field(min_length=1, description="Length limit per MAX_QUESTION_CHARS.")
     top_k: int | None = Field(default=None, ge=1, le=20)
 
 
@@ -58,7 +58,7 @@ class SearchResponse(HTTPModel):
 
 
 class AskRequest(SearchRequest):
-    """Mismos límites de pregunta/top_k, sin aceptar prompts, rutas ni opciones de modelo."""
+    """Same question/top_k limits, without accepting prompts, paths or model options."""
 
 
 class ModelsUsedResponse(HTTPModel):

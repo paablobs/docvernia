@@ -1,84 +1,101 @@
 # Docvernia
 
-Asistente **local** para consultar una carpeta de Markdown y responder con fragmentos
-citados. Sirve para encontrar decisiones, requisitos y procedimientos dispersos sin
-pegar manualmente toda la documentación en un chat. La UI permite leer la respuesta
-y abrir sus fuentes; la API y el servidor MCP reutilizan el mismo índice.
+**Local** assistant for querying a folder of Markdown files and answering with cited
+fragments. It helps find decisions, requirements and procedures scattered across
+documentation without pasting everything into a chat by hand. The UI lets you read
+the answer and open its sources; the API and the MCP server reuse the same index.
 
-Es un prototipo en desarrollo, **no un sistema de respuestas fiables por defecto**:
-una cita válida no demuestra que la afirmación esté respaldada. La evaluación
-congelada encontró respuestas falsas y abstenciones incorrectas; véase
-[Resultados y límites](#resultados-y-limites).
+It is a prototype under development, **not a reliable answering system by default**:
+a valid citation does not prove that the claim is supported. The frozen evaluation
+found false answers and incorrect abstentions; see
+[Results and limits](#results-and-limits).
 
-**Entrega v1:** [balance, pruebas y problemas pendientes](docs/v1-status.md).
-Cierre funcional/documental de un prototipo, no aprobación de calidad general.
-[Publicación manual por el usuario](docs/publishing.md); este cierre no hace push.
+**v1 delivery:** [summary, tests and open problems](docs/v1-status.md).
+The functional/documentation closure of a prototype, not an approval of general quality.
+[Manual publication by the user](docs/publishing.md); this closure does not push.
 
-**Presentación:** [guion de demo 60–90 s y evidencia real](docs/demo.md).
-**Licencia:** [MIT para código propio](LICENSE), con
-[licencias y atribuciones de terceros/modelos por separado](THIRD_PARTY_NOTICES.md).
-No se distribuyen pesos. Captura UI no disponible en la demo 09.3; no se ha inventado.
+**Presentation:** [60–90 s demo script and real evidence](docs/demo.md).
+**License:** [MIT for original code](LICENSE), with
+[third-party and model licenses and attributions kept separate](THIRD_PARTY_NOTICES.md).
+No weights are distributed. A UI screenshot was not available for demo 09.3; none was invented.
 
-## RAG y MCP no son lo mismo
+## Language
 
-- **RAG:** recupera fragmentos, construye un contexto acotado y pide a `qwen3:4b`
-  una respuesta con referencias. Se usa en `ask`, `POST /ask` y la UI.
-- **MCP:** protocolo para que un host externo invoque herramientas. Docvernia ofrece
-  solo `list_documents`, `get_document` y `search_docs`: leer y recuperar, **no**
-  responder con el LLM, reindexar ni escribir. El host decide qué hace después.
-- **LlamaIndex** aporta los adaptadores locales; **Chroma** persiste los vectores;
-  **Ollama** ejecuta `embeddinggemma` y `qwen3:4b`. No hay proveedor cloud ni fallback
-  remoto en los servicios propios de Docvernia.
+Documentation, code comments, CLI/API messages and the UI are in English. The following
+are deliberately **left in Spanish** because they are frozen evidence or data:
+
+- the fictitious sample corpus in `examples/docs/` (Brisal 0.4) and the evaluation
+  questions in `evals/questions.jsonl` (the sample queries below are Spanish for that reason);
+- the frozen evaluation and recorded evidence (`evals/final-evaluation.json`,
+  `docs/*evidence*.json`) and the historical log in [PROGRESS.md](PROGRESS.md);
+- seven source files and the prompt text hashed by the frozen evaluation (`answer.py`,
+  `context.py`, `search.py`, `local_models.py`, `config.py`, `evaluation.py`,
+  `evaluation_fixtures.py`). `evals/verify_final.py` checks their bytes, so they were not
+  edited. This includes the fixed Spanish abstention text returned by `ask`/`POST /ask`,
+  the prompt rule that defaults to Spanish when the question language is unclear, and the
+  `EVAL_FAILED: ...` message printed by `python -m docvernia.evaluation`. So the English UI
+  shows a Spanish abstention message. Translating those requires a new evaluation run.
+
+## RAG and MCP are not the same thing
+
+- **RAG:** retrieves fragments, builds a bounded context and asks `qwen3:4b` for an
+  answer with references. Used by `ask`, `POST /ask` and the UI.
+- **MCP:** a protocol for an external host to invoke tools. Docvernia offers only
+  `list_documents`, `get_document` and `search_docs`: read and retrieve, **not**
+  answer with the LLM, reindex or write. The host decides what to do next.
+- **LlamaIndex** provides the local adapters; **Chroma** persists the vectors;
+  **Ollama** runs `embeddinggemma` and `qwen3:4b`. There is no cloud provider or
+  remote fallback in Docvernia's own services.
 
 ```text
-Markdown --index--> chunks --embeddinggemma--> Chroma + manifiesto + ACTIVE
+Markdown --index--> chunks --embeddinggemma--> Chroma + manifest + ACTIVE
                                                    ^
-pregunta --> UI React --> API FastAPI --> búsqueda -+
+question --> React UI --> FastAPI API --> search --+
                                          |
-                                         +--> contexto --> qwen3:4b
-                                               --> validación --> respuesta + fuentes
+                                         +--> context --> qwen3:4b
+                                               --> validation --> answer + sources
 
-host externo --> MCP stdio --> catálogo / misma búsqueda --> documentos o fragmentos
-                             (no pasa por la API HTTP ni genera respuesta LLM)
+external host --> MCP stdio --> catalog / same search --> documents or fragments
+                             (does not go through the HTTP API or produce an LLM answer)
 ```
 
-Más detalle: [arquitectura, contratos y decisiones](docs/architecture.md).
+More detail: [architecture, contracts and decisions](docs/architecture.md).
 
-## Requisitos
+## Requirements
 
-| Componente | Requisito / referencia comprobada |
+| Component | Requirement / verified reference |
 |---|---|
-| Sistema | Ubuntu en **WSL 2**; backend usa locks POSIX. Windows nativo no está validado. |
-| Python | `>=3.12,<3.13`; comprobado con 3.12.3. |
-| uv | 0.13.6 en la verificación y CI; entorno virtual del proyecto, no pip global. |
-| Node.js | `^20.19.0 \|\| ^22.13.0 \|\| >=24.0.0`; comprobado con 24.11.1 y npm 11.6.2. No es una matriz probada. |
-| Ollama | Ya instalado, accesible en `http://127.0.0.1:11434`; modelos locales `qwen3:4b` y `embeddinggemma` ya descargados. |
-| GPU / memoria | GPU compatible y memoria disponible según el modelo/contexto; no se certifica un mínimo de VRAM ni rendimiento. Los checks no necesitan GPU. |
-| Red / credenciales | Internet para dependencias sin caché y acceso al checkout si es privado. El runtime propio no requiere API keys. |
+| System | Ubuntu on **WSL 2**; the backend uses POSIX locks. Native Windows is not validated. |
+| Python | `>=3.12,<3.13`; verified with 3.12.3. |
+| uv | 0.13.6 in verification and CI; the project's virtual environment, not global pip. |
+| Node.js | `^20.19.0 \|\| ^22.13.0 \|\| >=24.0.0`; verified with 24.11.1 and npm 11.6.2. Not a tested matrix. |
+| Ollama | Already installed, reachable at `http://127.0.0.1:11434`; local models `qwen3:4b` and `embeddinggemma` already downloaded. |
+| GPU / memory | Compatible GPU and available memory depending on the model/context; no minimum VRAM or performance is certified. The checks need no GPU. |
+| Network / credentials | Internet for uncached dependencies and access to the checkout if private. Docvernia's own runtime needs no API keys. |
 
-**No reinstalar Ollama, modelos ni drivers.** No hace falta instalar CUDA Toolkit,
-Docker o servicios adicionales para seguir esta guía. Si faltan Python/uv/Node,
-prepararlos por separado con aprobación del operador y sus guías oficiales:
+**Do not reinstall Ollama, models or drivers.** There is no need to install the CUDA
+Toolkit, Docker or additional services to follow this guide. If Python/uv/Node are
+missing, set them up separately with the operator's approval and their official guides:
 [Python](https://www.python.org/downloads/), [uv](https://docs.astral.sh/uv/getting-started/installation/),
-[Node.js](https://nodejs.org/en/download). No hay un instalador que modifique el sistema.
+[Node.js](https://nodejs.org/en/download). There is no installer that modifies the system.
 
-## Instalacion en Ubuntu WSL 2
+## Installation on Ubuntu WSL 2
 
-### 1. Obtener el código y situarse en la raíz
+### 1. Get the code and go to the root
 
-Use una terminal Ubuntu WSL, no PowerShell para los bloques `bash`. Si ya existe
-el checkout, **no clone encima**: inspecciónelo y entre en él. Solo si todavía no
-existe `~/docvernia` y tiene acceso al repositorio:
+Use an Ubuntu WSL terminal, not PowerShell, for the `bash` blocks. If the checkout
+already exists, **do not clone over it**: inspect it and enter it. Only if `~/docvernia`
+does not exist yet and you have access to the repository:
 
 ```bash
 cd ~
 git clone https://github.com/paablobs/docvernia.git docvernia
 ```
 
-No presupone que el repositorio sea público. En los siguientes comandos se usa
-`~/docvernia`; ajuste esa ruta si lo guardó en otro lugar. Mantenga los entornos
-y el índice en el filesystem Linux de WSL, no comparta una base Chroma viva entre
-Windows y Linux.
+This does not assume the repository is public. The following commands use
+`~/docvernia`; adjust that path if you stored it elsewhere. Keep the environments
+and the index on the WSL Linux filesystem; do not share a live Chroma database between
+Windows and Linux.
 
 ```bash
 cd ~/docvernia
@@ -91,17 +108,17 @@ UV_PYTHON_DOWNLOADS=never uv sync --locked --project backend --python python3.12
 npm --prefix frontend ci --ignore-scripts --no-audit --no-fund
 ```
 
-Se crean `backend/.venv` y `frontend/node_modules` desde los locks versionados.
-No se instalan modelos ni paquetes globales. `UV_PYTHON_DOWNLOADS=never` exige que
-Python 3.12 exista; no quite locks para solucionar un error. Las dependencias sin
-caché requieren red. Tras instalarlas, `uv run --locked --offline` no descarga
-paquetes, pero **no bloquea las llamadas de Docvernia a Ollama**.
+This creates `backend/.venv` and `frontend/node_modules` from the versioned locks.
+No models or global packages are installed. `UV_PYTHON_DOWNLOADS=never` requires that
+Python 3.12 already exists; do not remove locks to work around an error. Uncached
+dependencies need network access. After installing them, `uv run --locked --offline`
+does not download packages, but it **does not block Docvernia's calls to Ollama**.
 
-### 2. Configuración local, sin sobrescribir lo existente
+### 2. Local configuration, without overwriting what exists
 
-Los defaults sirven para el corpus público. `.env` es opcional y va en la **raíz**,
-no en `backend/`. Si desea un ejemplo editable, este bloque conserva un archivo
-existente, incluso si es un enlace simbólico:
+The defaults work for the public corpus. `.env` is optional and goes in the **root**,
+not in `backend/`. If you want an editable example, this block preserves an existing
+file, even if it is a symbolic link:
 
 ```bash
 if [ ! -e .env ] && [ ! -L .env ]; then
@@ -109,117 +126,118 @@ if [ ! -e .env ] && [ ! -L .env ]; then
 fi
 ```
 
-Revise el archivo localmente antes de editar; no publique su contenido. Solo se
-admiten las claves de [.env.example](.env.example). Variables del proceso > `.env`
-de la raíz seleccionada > defaults. No se descubre `.env` desde el directorio
-actual ni ancestros. `DOCVERNIA_ROOT`, si se necesita, se define **en el entorno**
-como ruta absoluta existente, antes de leer dotenv. Las rutas relativas se
-resuelven desde esa raíz. No se puede usar el mismo directorio o uno contenido
-en el otro para corpus e índice.
+Review the file locally before editing; do not publish its contents. Only the keys in
+[.env.example](.env.example) are accepted. Process variables > the selected root's
+`.env` > defaults. `.env` is not discovered from the current directory or ancestors.
+`DOCVERNIA_ROOT`, if needed, is set **in the environment** as an existing absolute path,
+before dotenv is read. Relative paths are resolved from that root. The corpus and the
+index cannot be the same directory or one inside the other.
 
-| Clave | Default y significado |
+| Key | Default and meaning |
 |---|---|
-| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434`; solo loopback/localhost, sin credenciales, path, query ni fragmento. |
-| `LLM_MODEL` / `EMBED_MODEL` | `qwen3:4b` / `embeddinggemma`; identificadores locales, no URLs ni modelos cloud. |
+| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434`; loopback/localhost only, no credentials, path, query or fragment. |
+| `LLM_MODEL` / `EMBED_MODEL` | `qwen3:4b` / `embeddinggemma`; local identifiers, not URLs or cloud models. |
 | `DOCS_DIR` / `INDEX_DIR` | `examples/docs` / `data/index`. |
-| `LLM_CONTEXT_SIZE` | 4096; contexto total presupuestado, no solo el texto recuperado. |
-| `LLM_MAX_OUTPUT_TOKENS` | 512, menor que el contexto. |
-| `RETRIEVAL_TOP_K` | 4; entero 1–20, no umbral de confianza. |
-| `OLLAMA_TIMEOUT_SECONDS` | 120 por fase/inactividad HTTP; **no deadline total**. |
-| `MAX_FILES` / `MAX_FILE_BYTES` / `MAX_TOTAL_BYTES` | 200 / 1048576 / 20971520: 200 Markdown, 1 MiB por archivo, 20 MiB total. |
-| `MAX_QUESTION_CHARS` | 2000 caracteres por defecto. |
+| `LLM_CONTEXT_SIZE` | 4096; total budgeted context, not just the retrieved text. |
+| `LLM_MAX_OUTPUT_TOKENS` | 512, smaller than the context. |
+| `RETRIEVAL_TOP_K` | 4; integer 1–20, not a confidence threshold. |
+| `OLLAMA_TIMEOUT_SECONDS` | 120 per phase/HTTP inactivity; **no total deadline**. |
+| `MAX_FILES` / `MAX_FILE_BYTES` / `MAX_TOTAL_BYTES` | 200 / 1048576 / 20971520: 200 Markdown files, 1 MiB per file, 20 MiB total. |
+| `MAX_QUESTION_CHARS` | 2000 characters by default. |
 
-### 3. Comprobar metadatos, sin cargar modelos
+### 3. Check metadata, without loading models
 
 ```bash
 uv run --locked --offline --project backend docvernia doctor
 ```
 
-Comprueba acceso a Ollama y modelos descargados; **no** verifica generación,
-embeddings, residencia, GPU ni compatibilidad semántica del índice. Si falla,
-revise [diagnóstico](#diagnostico-y-gpu-en-wsl), sin descargar ni reinstalar nada.
+It checks access to Ollama and downloaded models; it does **not** verify generation,
+embeddings, residency, GPU or semantic index compatibility. If it fails, see
+[diagnostics](#diagnostics-and-gpu-in-wsl), without downloading or reinstalling anything.
 
-## Indexado y consultas
+## Indexing and queries
 
-Todos los comandos siguientes parten de la raíz del checkout y requieren las
-dependencias instaladas. El corpus incluido son diez Markdown **ficticios de
-Brisal 0.4**, no un manual de comandos de Docvernia. Un checkout limpio no trae
-el índice privado generado; hay que indexar antes de buscar.
+All the following commands start from the checkout root and require the dependencies
+to be installed. The included corpus is ten **fictitious** Markdown files about
+**Brisal 0.4**, not a Docvernia command manual. A clean checkout does not ship the
+generated private index; you must index before searching.
 
-### Crear o reconstruir el índice
+### Create or rebuild the index
 
-**Operación real:** llama al modelo de embeddings y escribe una generación nueva.
-Detenga primero la API, los hosts/procesos MCP y cualquier otro lector. Mantenga
-el corpus estable durante indexación, consultas y evaluación. El comando de 03.2
-es un rebuild completo, no una actualización incremental:
+**Real operation:** it calls the embeddings model and writes a new generation. Stop the
+API, the MCP hosts/processes and any other reader first. Keep the corpus stable during
+indexing, queries and evaluation. The 03.2 command is a full rebuild, not an
+incremental update:
 
 ```bash
 uv run --locked --offline --project backend docvernia index
 ```
 
-Publica `data/index/ACTIVE` solo tras construir, cerrar, reabrir y verificar la
-nueva generación. Conserva generaciones anteriores; no borre archivos de locks ni
-edite `ACTIVE` para forzar una apertura. Ante una activación incierta, conserve
-los datos y revise el error, no asuma rollback. Un fallo antes de publicación no
-debe sustituir el índice anterior.
+It publishes `data/index/ACTIVE` only after building, closing, reopening and verifying
+the new generation. It keeps previous generations; do not delete lock files or edit
+`ACTIVE` to force an open. On an uncertain activation, keep the data and review the
+error; do not assume rollback. A failure before publication must not replace the
+previous index.
 
-Hay que reconstruir si cambia el corpus, modelo/digest/dimensión de embeddings o
-política de chunking. No hay migración silenciosa. Si aparece un índice directo
-antiguo, use un `INDEX_DIR` nuevo tras revisar y preservar el existente. Consulte
-[compatibilidad y publicación](docs/architecture.md#indice-y-compatibilidad).
+You must rebuild if the corpus, the embeddings model/digest/dimension or the chunking
+policy changes. There is no silent migration. If an old direct index appears, use a new
+`INDEX_DIR` after reviewing and preserving the existing one. See
+[compatibility and publication](docs/architecture.md#index-and-compatibility).
 
-### Recuperar o responder desde CLI
+### Retrieve or answer from the CLI
+
+The sample queries are in Spanish because the bundled corpus is Spanish.
 
 ```bash
 uv run --locked --offline --project backend docvernia search "¿Qué versiones de Python y SQLite necesita Brisal 0.4?" --top-k 4
 uv run --locked --offline --project backend docvernia ask "¿Qué versiones de Python y SQLite necesita Brisal 0.4?" --top-k 4
 ```
 
-`search` hace embedding de la consulta, pero no genera respuesta. `ask` puede usar
-ambos modelos. Devuelven JSON; los fragmentos incluyen ID, ruta, sección y líneas.
-El `score` es `1 - distancia coseno`, **no probabilidad ni confianza calibrada**.
-Las fuentes son las admitidas y citadas, no necesariamente todos los candidatos.
-No confunda un error de infraestructura con `insufficient_evidence`.
+`search` embeds the query but does not generate an answer. `ask` may use both models.
+They return JSON; fragments include ID, path, section and lines. The `score` is
+`1 - cosine distance`, **not a probability or calibrated confidence**. Sources are the
+admitted and cited ones, not necessarily all candidates. Do not confuse an
+infrastructure error with `insufficient_evidence`.
 
-La ayuda disponible es `docvernia --help` y `docvernia SUBCOMANDO --help`; no hay
-`serve`, `reindex`, flags de host/puerto ni descarga automática. Configuración
-inválida devuelve código 2; fallos de operaciones, 1; cancelación de
-index/search/ask, 130. Una salida exitosa no certifica calidad factual.
+The available help is `docvernia --help` and `docvernia SUBCOMMAND --help`; there is
+no `serve`, `reindex`, host/port flags or automatic download. Invalid configuration
+returns code 2; operation failures, 1; cancellation of index/search/ask, 130. A
+successful exit does not certify factual quality.
 
-## API y UI
+## API and UI
 
-En una primera terminal WSL, desde la raíz:
+In a first WSL terminal, from the root:
 
 ```bash
 uv run --locked --offline --project backend docvernia api
 ```
 
-En otra terminal WSL, desde la misma raíz:
+In another WSL terminal, from the same root:
 
 ```bash
 npm --prefix frontend run dev
 ```
 
-Abra **http://127.0.0.1:5173**, no `localhost`. La API está fijada en
-**http://127.0.0.1:8000**; Vite usa puertos estrictos. No amplíe Host/CORS ni use
-`0.0.0.0` para resolver errores. API sin autenticación, no apta para LAN/Internet.
-Detenga procesos con Ctrl+C antes de reconstruir el índice.
+Open **http://127.0.0.1:5173**, not `localhost`. The API is fixed at
+**http://127.0.0.1:8000**; Vite uses strict ports. Do not widen Host/CORS or use
+`0.0.0.0` to fix errors. The API has no authentication and is not suitable for a
+LAN/Internet. Stop processes with Ctrl+C before rebuilding the index.
 
-La UI consulta estado al abrir/actualizar; solo envía una pregunta al pulsar
-**Preguntar**. No reintenta automáticamente. Las citas se expanden mostrando el
-fragmento real. Markdown sin HTML ejecutable ni carga automática de imágenes;
-los enlaces HTTP(S) se abren solo por acción del usuario.
+The UI queries status on open/refresh; it only sends a question when you press
+**Ask**. It does not retry automatically. Citations expand to show the real fragment.
+Markdown without executable HTML or automatic image loading; HTTP(S) links open only
+on user action.
 
-| Método y ruta | Función |
+| Method and route | Function |
 |---|---|
-| `GET /health` | Liveness; sin clientes, red ni índice. No es readiness. |
-| `GET /status` | Metadatos de Ollama/modelos y catálogo; no carga modelos ni prueba GPU/vectores. |
-| `GET /documents` | IDs, títulos y rutas del catálogo activo. |
-| `GET /documents/{document_id}` | Texto original por ID devuelto; no acepta una ruta arbitraria. |
-| `POST /search` | Recuperación semántica. |
-| `POST /ask` | RAG, respuesta JSON con fuentes utilizadas. |
+| `GET /health` | Liveness; no clients, network or index. Not readiness. |
+| `GET /status` | Ollama/model metadata and catalog; does not load models or test GPU/vectors. |
+| `GET /documents` | IDs, titles and paths of the active catalog. |
+| `GET /documents/{document_id}` | Original text by returned ID; does not accept an arbitrary path. |
+| `POST /search` | Semantic retrieval. |
+| `POST /ask` | RAG, JSON answer with the sources used. |
 
-Comprobaciones manuales con la API ya en ejecución; el POST **sí hace inferencia**:
+Manual checks with the API already running; the POST **does** run inference:
 
 ```bash
 curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:8000/health
@@ -229,38 +247,38 @@ curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:8000/ask \
   --data '{"query":"¿Qué versiones de Python y SQLite necesita Brisal 0.4?","top_k":4}'
 ```
 
-El POST devuelve `status` (`answered` o `insufficient_evidence`), `answer`, `sources`,
-`elapsed_ms` y `models_used`. Las excepciones HTTP usan `code/message/details`,
-no stack/payload del proveedor. Detalles: [contratos](docs/architecture.md#interfaces).
-Para servir una compilación local, `npm --prefix frontend run build` seguido de
-`npm --prefix frontend run preview`: **http://127.0.0.1:4173**. No es un despliegue
-público ni un servidor de producción.
+The POST returns `status` (`answered` or `insufficient_evidence`), `answer`, `sources`,
+`elapsed_ms` and `models_used`. HTTP exceptions use `code/message/details`, not the
+provider's stack/payload. Details: [contracts](docs/architecture.md#interfaces).
+To serve a local build, `npm --prefix frontend run build` followed by
+`npm --prefix frontend run preview`: **http://127.0.0.1:4173**. This is not a public
+deployment or a production server.
 
-## MCP desde otro host
+## MCP from another host
 
-Un cliente MCP inicia `uv run --locked --offline --project backend docvernia mcp`
-como proceso **stdio**, sin mezclar stderr con stdout ni añadir banners. No es un
-servidor HTTP ni una prueba interactiva por escribir texto en stdin. API/UI pueden
-estar apagadas. Todos los procesos deben usar el mismo corpus e `INDEX_DIR`.
+An MCP client starts `uv run --locked --offline --project backend docvernia mcp`
+as a **stdio** process, without mixing stderr with stdout or adding banners. It is not
+an HTTP server or an interactive test by typing text into stdin. The API/UI may be off.
+All processes must use the same corpus and `INDEX_DIR`.
 
-Siga [la guía de conexión y ejemplo WSL](docs/mcp-connection.md): comando absoluto,
-cwd/env, configuración personal del host, confianza y comprobación de una llamada
-real. El JSON es un ejemplo, no se instala automáticamente ni sobrescribe ajustes.
-**El host VS Code/Copilot interactivo no está certificado**; las pruebas SDK/stdio
-no lo sustituyen. Un host externo puede enviar documentos a su propio proveedor:
-Docvernia local **no vuelve local al host**.
+Follow [the connection guide and WSL example](docs/mcp-connection.md): absolute
+command, cwd/env, the host's personal configuration, trust and a real call check. The
+JSON is an example; it is not installed automatically and does not overwrite settings.
+**The interactive VS Code/Copilot host is not certified**; the SDK/stdio tests do not
+replace it. An external host may send documents to its own provider: a local Docvernia
+**does not make the host local**.
 
-## Tests y CI sin modelos
+## Tests and CI without models
 
-Tras instalar las dependencias desde los locks:
+After installing the dependencies from the locks:
 
 ```bash
 UV_OFFLINE=true ./scripts/check.sh
 ```
 
-Ejecuta Ruff lint/formato, pytest backend, ESLint, tests Node y build con typecheck.
-No llama Ollama ni requiere GPU/modelos: usa fixtures y Chroma local temporal con
-vectores sintéticos. No es un sandbox de red universal. Para separarlos:
+It runs Ruff lint/format, backend pytest, ESLint, Node tests and a build with typecheck.
+It does not call Ollama or require GPU/models: it uses fixtures and a temporary local
+Chroma with synthetic vectors. It is not a universal network sandbox. To run them separately:
 
 ```bash
 uv run --locked --offline --project backend ruff check backend
@@ -272,191 +290,191 @@ npm --prefix frontend run typecheck
 npm --prefix frontend run build
 ```
 
-Las pruebas de navegador son opcionales: `npm --prefix frontend run test:browser`
-requiere un Chromium **ya instalado**, detectado en `/usr/bin/chromium` o
-`/usr/bin/google-chrome`, o `CHROMIUM_BIN` apuntando al ejecutable existente. No hay
-descarga automática. No están incluidas en el job de CI.
+Browser tests are optional: `npm --prefix frontend run test:browser` requires an
+**already installed** Chromium, detected at `/usr/bin/chromium` or
+`/usr/bin/google-chrome`, or `CHROMIUM_BIN` pointing to the existing executable. There
+is no automatic download. They are not included in the CI job.
 
-[CI y equivalentes locales](docs/ci.md): workflow con permisos de lectura, acciones
-fijadas a SHA, sin modelos ni secretos manuales. La verificación local de 09.1 pasó
-1165 tests backend y 70 Node, lint/typecheck/build; es evidencia fechada, no un badge
-de éxito remoto. **CI remota no observada** en este cierre documental, aunque el
-workflow esté publicado. La evaluación semántica se informa por separado.
+[CI and local equivalents](docs/ci.md): workflow with read permissions, actions pinned
+to SHA, no models or manual secrets. The local 09.1 verification passed 1165 backend
+tests and 70 Node tests, lint/typecheck/build; it is dated evidence, not a remote
+success badge. **Remote CI not observed** in this documentation closure, even though
+the workflow is published. Semantic evaluation is reported separately.
 
-## Evaluacion reproducible
+## Reproducible evaluation
 
-[Dataset y protocolo](evals/README.md), [runner](evals/runner.md) y
-[decisiones de desarrollo](evals/tuning.md). Son 20 preguntas manuales con fuentes
-gold: diez de desarrollo y diez reservadas, corpus público ficticio. No constituyen
-un benchmark ciego; familias y respuestas del corpus ya se inspeccionaron.
+[Dataset and protocol](evals/README.md), [runner](evals/runner.md) and
+[development decisions](evals/tuning.md). There are 20 manual questions with gold
+sources: ten for development and ten reserved, over the fictitious public corpus. They
+are not a blind benchmark; the corpus families and answers have already been inspected.
 
-Evaluación **sintética**, sin inferencia ni índice, para comprobar el runner:
+**Synthetic** evaluation, without inference or an index, to check the runner:
 
 ```bash
 uv run --locked --offline --project backend python -m docvernia.evaluation --fixtures
 ```
 
-Incluye un error simulado esperado (`errors: 1`) y crea un reporte sintético nuevo
-en `evals/reports/` (ignorado por Git); no representa las veinte preguntas ni una
-tasa de calidad. Si se decide ejecutar una evaluación real de **desarrollo**,
-con índice/modelos compatibles y recursos libres:
+It includes an expected simulated error (`errors: 1`) and creates a new synthetic
+report in `evals/reports/` (ignored by Git); it does not represent the twenty questions
+or a quality rate. If you decide to run a real **development** evaluation, with a
+compatible index/models and free resources:
 
 ```bash
 uv run --locked --offline --project backend python -m docvernia.evaluation --real --split development --limit 1
 ```
 
-**Ese comando sí contacta Ollama y escribe un reporte privado**; sin `--limit`
-procesa las diez preguntas del split. Los reportes predeterminados se crean en
-`evals/reports/run-<uuid>.json`, modo 0600, sin sobrescribir; contienen preguntas,
-textos y respuestas. `--output` exige una ruta de archivo nuevo. Salida 0 significa
-reporte escrito, no calidad aprobada. No publique reportes de documentos privados.
+**That command does contact Ollama and writes a private report**; without `--limit` it
+processes the ten questions in the split. Default reports are created at
+`evals/reports/run-<uuid>.json`, mode 0600, without overwriting; they contain questions,
+texts and answers. `--output` requires a new file path. Exit 0 means the report was
+written, not that quality was approved. Do not publish reports from private documents.
 
-**No repita el split reservado para mejorar métricas ni ajustar prompts.** La
-corrida final 08.4 está congelada. Puede verificar su consistencia **offline**:
+**Do not repeat the reserved split to improve metrics or tune prompts.** The final run
+08.4 is frozen. You can verify its consistency **offline**:
 
 ```bash
 uv run --locked --offline --project backend python evals/verify_final.py
 ```
 
-Ese verificador comprueba integridad/consistencia, no entailment ni identidad de
-una persona. `human_review: NOT_VERIFIED` es deliberado aunque exista confirmación
-global del usuario. Las condiciones y limitaciones están en los documentos de evals.
+That verifier checks integrity/consistency, not entailment or a person's identity.
+`human_review: NOT_VERIFIED` is deliberate even though a global user confirmation
+exists. The conditions and limitations are in the eval documents.
 
-## Resultados y limites
+## Results and limits
 
-Evidencia fechada de la única corrida final de diez preguntas, **2026-11-15**:
-[reporte y fallos](evals/final-results.md), [JSON congelado](evals/final-evaluation.json)
-y [revisión humana declarada](evals/human-review.md). Algunos documentos históricos
-mencionan tareas entonces pendientes; el estado de continuidad actual está en
-[PROGRESS.md](PROGRESS.md), y el único TODO en [el plan](DOCVERNIA_CODEX_PLAN.md).
+Dated evidence from the single final ten-question run, **2026-11-15**:
+[report and failures](evals/final-results.md), [frozen JSON](evals/final-evaluation.json)
+and [declared human review](evals/human-review.md). Some historical documents mention
+tasks that were then pending; the current continuity state is in
+[PROGRESS.md](PROGRESS.md), and the only TODO is in [the plan](DOCVERNIA_CODEX_PLAN.md).
 
-| Métrica | Resultado / interpretación |
+| Metric | Result / interpretation |
 |---|---|
-| Hit-rate@4 | 7/7 positivos; no mide calidad de la respuesta. |
-| MRR@4 | 6/7 ≈ 0.8571, positivos. |
-| Citas mecánicamente válidas | 8/8; IDs y fuentes admitidas, **no respaldo factual**. |
-| Abstención en no respondibles | 2/3 ≈ 66.7%; **no alcanza** el objetivo orientativo 80%. |
-| Otros fallos | Una falsa abstención y un `LLM_INVALID_RESPONSE`; este error no cuenta como abstención. |
-| Latencia media | ≈31.98 s en diez casos, hardware/carga específicos; no SLA. |
+| Hit-rate@4 | 7/7 positives; does not measure answer quality. |
+| MRR@4 | 6/7 ≈ 0.8571, positives. |
+| Mechanically valid citations | 8/8; IDs and admitted sources, **not factual support**. |
+| Abstention on unanswerable questions | 2/3 ≈ 66.7%; **does not reach** the indicative 80% target. |
+| Other failures | One false abstention and one `LLM_INVALID_RESPONSE`; this error does not count as an abstention. |
+| Mean latency | ≈31.98 s over ten cases, specific hardware/load; not an SLA. |
 
-`eval-06` afirmó falsamente que se guardan payloads completos en logs; `eval-10`
-inventó un SLA de 99.99%. Permanecen en el reporte, no son funciones del sistema.
-Los FAIL de canary/inyección y el inventado límite de 0 RPS de 04.4 tampoco se
-ocultan: [evidencia histórica](docs/evidence-04.4.md). No se ha corregido el modelo
-ni repetido el reservado en este trabajo documental.
+`eval-06` falsely claimed that full payloads are stored in logs; `eval-10` invented a
+99.99% SLA. They remain in the report; they are not system features. The canary/injection
+FAILs and the invented 0 RPS limit from 04.4 are not hidden either:
+[historical evidence](docs/evidence-04.4.md). The model was not corrected and the
+reserved split was not repeated in this documentation work.
 
-Límites principales:
+Main limits:
 
-- Solo Markdown UTF-8; sin PDF, OCR, adjuntos, navegación web o carga de archivos en UI.
-- Chunking 350/400/50 usa **bytes UTF-8 como proxy conservador**, no tokens medidos
-  por tokenizer. Embeddings medidos de dimensión 768 en la ejecución histórica,
-  nunca fijada como constante universal.
-- Contexto 4096/salida 512: se admiten fragmentos completos según presupuesto,
-  que puede dejar fuera evidencia útil. `think=False`, temperatura 0 y
-  `keep_alive=0` no eliminan alucinaciones. Timeout no es deadline.
-- Un único recurso IA cooperante por índice; rechaza ocupación, sin cola. No es
-  multiusuario ni alta disponibilidad. No hay autenticación, despliegue LAN ni SLA.
-- Instrucciones en documentos son datos no confiables. Validar JSON/IDs/presupuesto
-  no elimina inyección, omisiones, contradicciones ni citas fuera de contexto.
-- No hay verificación de entailment, confianza calibrada ni garantía de abstención.
+- UTF-8 Markdown only; no PDF, OCR, attachments, web browsing or file upload in the UI.
+- Chunking 350/400/50 uses **UTF-8 bytes as a conservative proxy**, not tokens measured
+  by a tokenizer. Embeddings measured at dimension 768 in the historical run, never
+  fixed as a universal constant.
+- Context 4096/output 512: complete fragments are admitted according to budget, which
+  may leave out useful evidence. `think=False`, temperature 0 and `keep_alive=0` do not
+  eliminate hallucinations. A timeout is not a deadline.
+- A single cooperating AI resource per index; it rejects when busy, no queue. Not
+  multi-user or high availability. No authentication, LAN deployment or SLA.
+- Instructions inside documents are untrusted data. Validating JSON/IDs/budget does not
+  eliminate injection, omissions, contradictions or out-of-context citations.
+- No entailment verification, calibrated confidence or abstention guarantee.
 
-## Privacidad y frontera local
+## Privacy and local boundary
 
-Los servicios propios usan Ollama loopback y Chroma persistente local, sin
-telemetría Chroma/LlamaIndex. El comando oficial API desactiva access logs y reduce
-los diagnósticos propios a eventos fijos; no registra deliberadamente preguntas,
-prompts, fragmentos ni respuestas. **No es garantía de cero logs** del SO, Ollama,
-librerías nativas, terminal, navegador o host MCP. CLI/HTTP/MCP devuelven texto
-solicitado; historial de shell, capturas y reportes pueden contenerlo.
+Our own services use loopback Ollama and local persistent Chroma, with no
+Chroma/LlamaIndex telemetry. The official API command disables access logs and reduces
+our own diagnostics to fixed events; it does not deliberately log questions, prompts,
+fragments or answers. **This is not a zero-logs guarantee** from the OS, Ollama, native
+libraries, terminal, browser or MCP host. CLI/HTTP/MCP return the requested text; shell
+history, screenshots and reports may contain it.
 
-No versionar `.env`, documentos privados, índices, modelos, logs ni reportes
-privados; revise siempre los archivos a publicar. No ponga credenciales en preguntas
-ni use corpus sensibles sin valorar permisos, retención y políticas del host.
-La frontera Host/Origin/CORS acepta IP numérica y orígenes locales exactos, pero
-**CORS no es autenticación**, no aísla procesos del mismo equipo ni certifica el
-forwarding de puertos de WSL/Windows. No exponga los puertos al exterior.
+Do not version `.env`, private documents, indexes, models, logs or private reports;
+always review the files to be published. Do not put credentials in questions or use
+sensitive corpora without weighing permissions, retention and host policies. The
+Host/Origin/CORS boundary accepts a numeric IP and exact local origins, but **CORS is not
+authentication**, does not isolate processes on the same machine and does not certify
+WSL/Windows port forwarding. Do not expose the ports externally.
 
-## Diagnostico y GPU en WSL
+## Diagnostics and GPU in WSL
 
-| Síntoma | Acción segura |
+| Symptom | Safe action |
 |---|---|
-| uv/Python/Node no encontrado o versión incompatible | Revisar PATH y requisitos en la terminal WSL; instalar runtimes por separado, no regenerar locks. |
-| `CONFIG_INVALID` | Revisar claves/tipos de `.env` en raíz y variables que lo sobrescriben; rutas absolutas de root y corpus/índice distintos. |
-| Ollama no accesible / modelo ausente | Usar `doctor`; revisar el servicio **ya instalado** en el entorno correcto y endpoint loopback. No lanzar un segundo daemon ni descargar modelos automáticamente. |
-| `INDEX_MISSING` | En un checkout limpio es esperado: verificar `INDEX_DIR` e indexar deliberadamente antes de buscar. |
-| Incompatible / fuentes o modelo cambiaron | Revisar causa; detener lectores y reconstruir solo cuando corresponda. No quitar validaciones ni borrar el índice. |
-| `AI_BUSY` / `INDEX_BUSY` (HTTP 409) | Dejar terminar la operación y reintentar manualmente. No borrar locks. |
-| UI no conecta / CORS / puerto ocupado | Usar `127.0.0.1`, puertos 8000/5173 o preview 4173; detener instancia duplicada, no ampliar Host/CORS. |
-| Timeout / falta de VRAM | Evitar otras cargas, revisar recursos y logs locales; no aumentar contexto por reflejo ni cambiar modelo sin revisar compatibilidad. |
-| `LLM_PROFILE` / respuesta inválida | Perfil de plantilla/capacidades o JSON rechazado; revisar código y evidencia. No aceptar una respuesta recortada ni inventar citas. |
+| uv/Python/Node not found or incompatible version | Check PATH and requirements in the WSL terminal; install runtimes separately, do not regenerate locks. |
+| `CONFIG_INVALID` | Check the keys/types of the root `.env` and the variables that override it; absolute root path and distinct corpus/index. |
+| Ollama not reachable / model missing | Use `doctor`; check the service **already installed** in the right environment and the loopback endpoint. Do not launch a second daemon or download models automatically. |
+| `INDEX_MISSING` | Expected on a clean checkout: verify `INDEX_DIR` and index deliberately before searching. |
+| Incompatible / sources or model changed | Review the cause; stop readers and rebuild only when appropriate. Do not remove validations or delete the index. |
+| `AI_BUSY` / `INDEX_BUSY` (HTTP 409) | Let the operation finish and retry manually. Do not delete locks. |
+| UI cannot connect / CORS / port in use | Use `127.0.0.1`, ports 8000/5173 or preview 4173; stop the duplicate instance, do not widen Host/CORS. |
+| Timeout / out of VRAM | Avoid other loads, check local resources and logs; do not raise the context reflexively or change the model without checking compatibility. |
+| `LLM_PROFILE` / invalid response | Template/capability profile or rejected JSON; review code and evidence. Do not accept a truncated response or invent citations. |
 
-Diagnóstico de GPU **solo lectura**, con NVIDIA si corresponde:
+**Read-only** GPU diagnostics, with NVIDIA if applicable:
 
 ```bash
 ollama ps
 nvidia-smi
 ```
 
-`ollama ps` sirve **durante una operación ya autorizada** para observar residencia
-CPU/GPU. Con `keep_alive=0`, una lista vacía después de terminar es normal; no prueba
-que no se usara GPU. `doctor` y `/status` tampoco lo prueban. Si `nvidia-smi` no está
-en PATH, NVIDIA documenta `/usr/lib/wsl/lib/nvidia-smi`; WSL tiene consultas NVML
-limitadas. No aplica a GPUs de otro fabricante.
+`ollama ps` is useful **during an already authorized operation** to observe CPU/GPU
+residency. With `keep_alive=0`, an empty list after finishing is normal; it does not
+prove the GPU was not used. `doctor` and `/status` do not prove it either. If
+`nvidia-smi` is not on PATH, NVIDIA documents `/usr/lib/wsl/lib/nvidia-smi`; WSL has
+limited NVML queries. This does not apply to GPUs from other vendors.
 
-Desde **PowerShell de Windows**, no como comandos Linux de Docvernia:
+From **Windows PowerShell**, not as Docvernia Linux commands:
 
 ```powershell
 wsl.exe --version
 wsl.exe -l -v
 ```
 
-Si el servicio Ollama es una unidad systemd **en ese Ubuntu**, puede revisar
-localmente `journalctl -u ollama -n 50 --no-pager`; si corre en Windows o en una
-terminal, use los logs de ese proceso. No copie logs completos a chats públicos.
-Ante fallo de GPU, conserve el diagnóstico y solicite revisión del entorno antes
-de cambiar drivers, kernel, servicio o configuración global. **No instale drivers
-NVIDIA Linux dentro de WSL**, no recargue módulos como receta genérica y no
-reinstale Ollama. Esta guía no ejecuta cambios del sistema.
+If the Ollama service is a systemd unit **in that Ubuntu**, you can check
+`journalctl -u ollama -n 50 --no-pager` locally; if it runs on Windows or in a terminal,
+use that process's logs. Do not copy full logs into public chats. On a GPU failure, keep
+the diagnostics and ask for a review of the environment before changing drivers, kernel,
+service or global configuration. **Do not install NVIDIA Linux drivers inside WSL**, do
+not reload modules as a generic recipe and do not reinstall Ollama. This guide does not
+make system changes.
 
-Referencias oficiales consultadas el 2026-11-15:
-[hardware Ollama](https://docs.ollama.com/gpu),
-[diagnóstico Ollama](https://docs.ollama.com/troubleshooting),
-[CUDA en WSL / advertencia de drivers](https://docs.nvidia.com/cuda/wsl-user-guide/index.html),
-[GPU en WSL](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gpu-compute).
-Estas referencias son contexto, no autorización para sus recetas de instalación.
+Official references consulted on 2026-11-15:
+[Ollama hardware](https://docs.ollama.com/gpu),
+[Ollama troubleshooting](https://docs.ollama.com/troubleshooting),
+[CUDA on WSL / driver warning](https://docs.nvidia.com/cuda/wsl-user-guide/index.html),
+[GPU on WSL](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gpu-compute).
+These references are context, not authorization for their installation recipes.
 
-## Licencias y demo
+## Licenses and demo
 
-El código/documentación propios y el corpus ficticio de este repositorio se
-ofrecen bajo [MIT](LICENSE). Las dependencias mantienen sus copyrights y licencias;
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) incluye inventario directo,
-textos originales y límites para empaquetado/transitivas. `qwen3:4b` usa Apache-2.0;
-`embeddinggemma` está sujeto a Gemma Terms of Use y su política, **no a MIT**.
-No se redistribuyen pesos ni se certifica cumplimiento de futuros servicios alojados.
+This repository's own code/documentation and fictitious corpus are offered under
+[MIT](LICENSE). Dependencies keep their copyrights and licenses;
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) includes the direct inventory, original
+texts and limits for packaging/transitive dependencies. `qwen3:4b` uses Apache-2.0;
+`embeddinggemma` is subject to the Gemma Terms of Use and its policy, **not to MIT**.
+No weights are redistributed and compliance for future hosted services is not certified.
 
-El [guion de demo](docs/demo.md) incluye consulta respaldada, fuente, abstención
-y lectura MCP, con [registro JSON de ejecución real](docs/demo/evidence.json).
-La captura UI no pudo obtenerse: el registro es de HTTP y SDK stdio, no de un
-navegador/host asistente operativo ni un vídeo. No reemplaza la evaluación congelada.
+The [demo script](docs/demo.md) includes a supported query, a source, an abstention
+and an MCP read, with a [real execution record in JSON](docs/demo/evidence.json).
+The UI screenshot could not be obtained: the record is of HTTP and SDK stdio, not of an
+operating browser/assistant host or a video. It does not replace the frozen evaluation.
 
-## Mapa del proyecto y continuidad
+## Project map and continuity
 
-- [Arquitectura](docs/architecture.md): flujo, interfaces, persistencia y fronteras.
-- `backend/src/docvernia/`: servicios Python, CLI, API HTTP y MCP; `backend/tests/`.
-- `frontend/`: React/TypeScript/Vite y pruebas; `examples/docs/`: corpus ficticio.
-- [Conexión MCP](docs/mcp-connection.md), [checks CI](docs/ci.md), [evaluación](evals/README.md).
-- [AGENTS.md](AGENTS.md): protocolo de trabajo. Leer plan/progreso antes de editar;
-  una tarea autorizada por vez, intención y cierre guardados, verificación y commit
-  local explícito. No push ni creación de remotos sin petición del usuario.
+- [Architecture](docs/architecture.md): flow, interfaces, persistence and boundaries.
+- `backend/src/docvernia/`: Python services, CLI, HTTP API and MCP; `backend/tests/`.
+- `frontend/`: React/TypeScript/Vite and tests; `examples/docs/`: fictitious corpus.
+- [MCP connection](docs/mcp-connection.md), [CI checks](docs/ci.md), [evaluation](evals/README.md).
+- [AGENTS.md](AGENTS.md): working protocol. Read the plan/progress before editing;
+  one authorized task at a time, saved intent and closure, verification and an explicit
+  local commit. No push or creation of remotes without a user request.
 
-La [verificación de instalación limpia 09.4](docs/clean-install.md), con
-[evidencia JSON real](docs/clean-install-evidence.json), instala ambos locks en
-una copia nueva, ejecuta doctor/index/ask, reinicia la API, recupera el mismo
-índice mediante búsqueda HTTP y MCP y pasa los checks. Usa únicamente archivos
-versionados más un arnés identificado por SHA; requiere toolchain y Ollama/modelos
-existentes y permite cachés de paquetes: no es un sistema operativo virgen.
-Esa prueba de instalación por sí sola no certifica calidad general, GPU, host
-interactivo ni CI remota. El [balance final de v1](docs/v1-status.md) reúne los
-criterios y límites sin resolver los fallos conocidos ni repetir la evaluación.
-No queda próximo ID en el plan al cerrar 09.5: se espera nueva autorización.
-Evidencia de hitos anteriores permanece en PROGRESS y Git.
+The [09.4 clean-installation verification](docs/clean-install.md), with
+[real JSON evidence](docs/clean-install-evidence.json), installs both locks in a fresh
+copy, runs doctor/index/ask, restarts the API, recovers the same index through HTTP
+search and MCP, and passes the checks. It uses only versioned files plus a harness
+identified by SHA; it requires the toolchain and existing Ollama/models and allows
+package caches: it is not a pristine operating system. That installation test alone does
+not certify general quality, GPU, an interactive host or remote CI. The
+[final v1 summary](docs/v1-status.md) gathers the criteria and limits without resolving
+the known failures or repeating the evaluation. No next ID remains in the plan after
+closing 09.5: new authorization is awaited. Evidence from earlier milestones remains in
+PROGRESS and Git.

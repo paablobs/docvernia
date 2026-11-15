@@ -33,7 +33,7 @@ test('reject NUL and malformed Unicode, accept valid pairs and original whitespa
 })
 
 test('callback alone cannot imply operational availability', () => {
-  assert.ok(submissionBlock({ ...ready, availability: { ready: false, reason: 'Sin comprobar' } }, true))
+  assert.ok(submissionBlock({ ...ready, availability: { ready: false, reason: 'Not checked' } }, true))
   assert.ok(submissionBlock({ ...ready, availability: { ready: false, reason: '' } }, true))
   assert.ok(submissionBlock(ready, false))
   assert.equal(submissionBlock(ready, true), null)

@@ -1,4 +1,4 @@
-"""HTTP 05.1 con Chroma temporal real/sockets bloqueados y metadatos simulados."""
+"""HTTP 05.1 with real temporary Chroma/blocked sockets and simulated metadata."""
 
 import json
 import subprocess
@@ -114,7 +114,7 @@ def test_exact_catalog_and_search_http_contracts_reuse_services(indexed):
             response = client.get("/documents/" + summary.id)
             assert response.status_code == 200
             assert response.json() == asdict(summary) | {"text": source.text}
-        # Todos los hits evitan suponer un desempate de candidatos HNSW idénticos.
+        # All hits avoid assuming a tie-break between identical HNSW candidates.
         hits = SearchService(settings).search(" original αβ ", 20)
         response = client.post("/search", json={"query": " original αβ ", "top_k": 20})
         assert response.status_code == 200 and response.json() == {

@@ -1,10 +1,16 @@
-# Progreso de Docvernia
+# Docvernia progress
 
-- Última tarea completada: 09.5 — Cerrar v1
-- Tarea en curso: ninguna
-- Próxima tarea: ninguna — plan v1 terminado; esperar nueva autorización
-- Estado: v1 cerrada como prototipo local funcional/documentado; 34 criterios revisados, fallos y límites conservados, sin bloqueos del cierre documental
-- Último commit: cierre09.5 por asunto `docs: close v1 with evidence, limitations and publication guide`; consultar git log para hash definitivo. Base/origin207ee3e publicado por petición anterior; este cierre solo local, sin push/tag/release.
+> Language note: this log is a historical continuity record written in Spanish while tasks
+> 00.1–09.5 were executed. Those entries are kept as written (they are dated evidence, and
+> several are cross-referenced by hash or section number from the docs). Only this header and
+> sections 41 and later are in English.
+
+- Last completed task: 09.5 — Close v1
+- Task in progress: none
+- Next task: none — v1 plan finished; await new authorization
+- State: v1 closed as a functional/documented local prototype; 34 criteria reviewed, failures and limits kept, no blockers in the documentation closure
+- Last commit: 09.5 closure by subject `docs: close v1 with evidence, limitations and publication guide`; see git log for the final hash. Base/origin 207ee3e published at an earlier request; that closure was local only, no push/tag/release.
+- Work after 09.5 (no plan ID, user-requested): sections 41 (PR #1) and 42 (English translation) below.
 
 ## Estado para retomar
 
@@ -1405,31 +1411,66 @@ uv run --locked --offline --project backend python evals/verify_final.py
   esto no resuelve problemas conocidos ni habilita uso crítico/producción.
   **No existe próximo ID**: detenerse y esperar nueva petición del usuario.
 
-## 41. Revisión de código y PR solicitados por el usuario (2026-11-15 UTC)
+## 41. Code review and PR requested by the user (2026-11-15 UTC)
 
-Sin ID en el plan: petición directa del usuario («revisar el repo, code-review y abrir un PR
-desde una rama nueva»). No se añade ni marca ninguna casilla de `DOCVERNIA_CODEX_PLAN.md`;
-«Próxima tarea: ninguna» sigue vigente. Push y PR autorizados por esa petición explícita.
+No plan ID: a direct user request ("review the repo, do a code review and open a PR from a
+new branch"). No checkbox in `DOCVERNIA_CODEX_PLAN.md` was added or marked; "Next task: none"
+remains valid. Push and PR were authorized by that explicit request.
 
-- Rama `fix/api-config-validation-and-docs` desde `master` (== `origin/master`, `6cf51d5`).
-- Hallazgo corregido: `docvernia api` con configuración inválida terminaba con traceback de
-  pydantic, código 1 y el valor rechazado reimpreso en stderr (p. ej. credenciales de
-  `OLLAMA_BASE_URL`); el resto de subcomandos ya devolvían `CONFIG_INVALID`/2. Ahora `api`
-  valida antes de arrancar uvicorn. Dos tests nuevos en `backend/tests/test_skeleton.py`
-  (fallan sin el cambio, pasan con él).
-- Docs/ayuda: espacios que faltaban en cuatro líneas de README y texto de `--help` obsoleto
-  («esqueleto»). No se tocaron locks, corpus, evidencias ni JSON congelados.
-- Línea base antes de editar: `UV_OFFLINE=true ./scripts/check.sh` → exit 0, 1165 pytest PASS.
-- Archivos propios: `backend/src/docvernia/cli.py`, `backend/tests/test_skeleton.py`,
-  `README.md`, `PROGRESS.md`. `test_api_command_binds_loopback` ahora parchea `load_settings`
-  (ya no depende del `.env`/entorno real).
-- Verificación (2026-11-15, sin Ollama/GPU/modelos): `UV_OFFLINE=true ./scripts/check.sh`
-  → exit 0, Ruff/formato PASS, **1167 pytest PASS** (+2 nuevos), ESLint, 70 Node PASS, build.
-  `uv run --locked --offline --project backend python evals/verify_final.py` → PASS 10 filas,
-  SHA original. `python3.12 scripts/test_verify_clean.py` → 17 tests OK. Los dos tests nuevos
-  FALLAN sin el cambio de `cli.py` (comprobado con stash) y PASAN con él. CI remota: no observada.
-- Commit local por asunto `fix(cli): validate config before starting the API; fix README spacing`;
-  hash con `git log -1 --oneline`. El «Último commit» de la cabecera no se toca: no hay ID de plan.
-- Observaciones sin cambiar (detalle en el cuerpo del PR): `answer.py` mapea fallos no-LLM
-  inesperados a `LLM_INVALID_RESPONSE`; `corpus.py` excluye directorios `index/`/`indexes/`;
-  el workflow corre dos veces por rama de PR; `check.sh` no cubre `scripts/`/`evals/`.
+- Branch `fix/api-config-validation-and-docs` from `master` (== `origin/master`, `6cf51d5`).
+- Finding fixed: `docvernia api` with an invalid configuration ended with a pydantic traceback,
+  exit code 1 and the rejected value reprinted on stderr (e.g. `OLLAMA_BASE_URL` credentials);
+  the other subcommands already returned `CONFIG_INVALID`/2. Now `api` validates before
+  starting uvicorn. Two new tests in `backend/tests/test_skeleton.py` (they fail without the
+  change, pass with it).
+- Docs/help: missing spaces in four README lines and the stale `--help` text ("esqueleto").
+  No locks, corpus, evidence or frozen JSON were touched.
+- Baseline before editing: `UV_OFFLINE=true ./scripts/check.sh` → exit 0, 1165 pytest PASS.
+- Own files: `backend/src/docvernia/cli.py`, `backend/tests/test_skeleton.py`, `README.md`,
+  `PROGRESS.md`. `test_api_command_binds_loopback` now patches `load_settings` (no longer
+  depends on the real `.env`/environment).
+- Verification (2026-11-15, no Ollama/GPU/models): `UV_OFFLINE=true ./scripts/check.sh` → exit 0,
+  Ruff/format PASS, **1167 pytest PASS** (+2 new), ESLint, 70 Node PASS, build.
+  `evals/verify_final.py` → PASS 10 rows, original SHA. `python3.12 scripts/test_verify_clean.py`
+  → 17 tests OK. Remote CI: not observed. PR #1 was merged by the user afterwards.
+- Observations left unchanged: `answer.py` maps unexpected non-LLM failures to
+  `LLM_INVALID_RESPONSE`; `corpus.py` excludes `index/`/`indexes/` directories; the workflow runs
+  twice per PR branch; `check.sh` does not cover `scripts/`/`evals/`.
+
+## 42. English translation of the project (2026-11-15 UTC)
+
+No plan ID: direct user request ("translate the entire project to English, in a new PR from
+master"). Branch `chore/translate-to-english` from `master` (`f52b9b7`, PR #1 merged). No plan
+checkbox was added or changed. Decisions confirmed with the user before starting:
+
+- Scope: code + docs; runtime messages (CLI/API/UI) in English; frozen data stays Spanish.
+- **Frozen files and prompt (user choice "freeze"):** `evals/verify_final.py` byte-hashes
+  `answer.py`, `context.py`, `search.py`, `local_models.py`, `config.py`, `evaluation.py` and
+  `evaluation_fixtures.py` (the report was made from uncommitted code, so the hashes cannot be
+  rebuilt from git) plus the prompt text. These were NOT edited, so their Spanish comments, the
+  fixed Spanish abstention message and the "default to Spanish" prompt rule remain.
+- Left in Spanish on purpose: `examples/docs/` corpus, `evals/questions.jsonl`,
+  `evals/final-evaluation.json`, `docs/*evidence*.json`, `backend/tests/fixtures/`, unicode test
+  data, `docs/licenses/*.txt`, `scripts/verify_clean.py` (harness SHA recorded in the evidence),
+  and the historical body of this log (sections 1–40).
+- Translated: README, AGENTS.md, plan, `docs/*.md`, `evals/*.md`, `THIRD_PARTY_NOTICES.md`,
+  `.env.example`, the header of this file, backend source comments/docstrings/messages (except
+  the seven frozen files), test comments/messages, frontend UI text and tests, `index.html`.
+- README anchors changed with the headings (`#results-and-limits`, `#diagnostics-and-gpu-in-wsl`,
+  `docs/architecture.md#index-and-compatibility`); links were re-checked.
+- Browser tests (`npm run test:browser`) were updated for the new UI text but NOT run: no
+  Chromium is installed here.
+- Verification (2026-11-15, no Ollama/GPU/models): `UV_OFFLINE=true ./scripts/check.sh` → exit 0,
+  Ruff/format PASS, **1167 pytest PASS**, ESLint, **70 Node PASS**, typecheck/build.
+  `uv run --locked --offline --project backend python evals/verify_final.py` → PASS 10 rows,
+  original SHA `ccc9b14…`; `python3.12 scripts/test_verify_clean.py` → 17 tests OK. Backend tests
+  that matched Spanish messages were updated (`reindexar`→`reindex`, `no descarga`→`does not
+  download`, etc.) without weakening them. `git diff --stat master` is empty for the seven
+  hashed modules, the frozen JSON, the corpus, `docs/licenses`, `scripts/verify_clean.py` and the
+  test fixtures. Markdown link/anchor check over all tracked `.md`: 0 broken.
+- NOT run: `npm run test:browser` (no Chromium here). Remote CI: not observed.
+- Commit by subject `chore: translate the project to English`; hash via `git log -1 --oneline`.
+- Critic review (read-only): confirmed 5 browser-test assertions still matching Spanish UI copy
+  (`compatibilidad vectorial`, `reintentarlo`) and 14 untranslated backend messages; all fixed
+  (browser tests only syntax-checked with `node --check`, not run). Critic found no changed code
+  tokens/error codes and no weakened backend assertions.

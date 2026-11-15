@@ -1,190 +1,190 @@
-# Runner reproducible — 08.2
+# Reproducible runner — 08.2
 
-Desde Ubuntu/WSL, checkout `/home/pablo/docvernia` con las dependencias ya
-sincronizadas. No instala Ollama, modelos, drivers ni dependencias adicionales.
-No levanta API/MCP ni reconstruye el índice.
+From Ubuntu/WSL, checkout `/home/pablo/docvernia` with the dependencies already
+synced. It does not install Ollama, models, drivers or additional dependencies.
+It does not start the API/MCP nor rebuild the index.
 
-## Comandos
+## Commands
 
-Sin GPU, Ollama ni consultas reales (también es el modo por defecto):
+Without GPU, Ollama or real queries (this is also the default mode):
 
 ```bash
 cd /home/pablo/docvernia
 uv run --project backend --locked --offline python -m docvernia.evaluation --fixtures
 ```
 
-Cinco escenarios **sintéticos**, NO predicciones de las veinte preguntas. Incluyen
-un timeout deliberado y una cita de un documento existente que no fue admitido:
-`errors: 1` es esperado, no una medición de Ollama. Las latencias son valores de
-fixture, **no benchmarks**. El comando imprime solo ruta/estado/conteo de errores.
-Validación con sockets bloqueados y pruebas de captura/métricas:
+Five **synthetic** scenarios, NOT predictions for the twenty questions. They include
+a deliberate timeout and a citation of an existing document that was not admitted:
+`errors: 1` is expected, not an Ollama measurement. The latencies are fixture
+values, **not benchmarks**. The command prints only path/status/error count.
+Validation with blocked sockets and capture/metrics tests:
 
 ```bash
 uv run --project backend --locked --offline pytest -q backend/tests/test_evaluation.py
 ```
 
-Opt-in real: usa el índice existente y los modelos locales, solo **un caso de
-DEVELOPMENT**, en orden del dataset, sin warm-up ni muestreo/selección favorable:
+Real opt-in: uses the existing index and local models, only **one DEVELOPMENT
+case**, in dataset order, without warm-up nor favorable sampling/selection:
 
 ```bash
 uv run --project backend --locked --offline python -m docvernia.evaluation \
   --real --split development --limit 1
 ```
 
-`--offline` impide resolver/descargar paquetes con uv; no convierte la inferencia
-en offline simulado: este modo contacta el Ollama loopback configurado. `--limit`
-acepta 1…10; omitido procesa los diez del split. No hay retries HTTP, cambio de
-parámetros ni bucle para conseguir una respuesta buena. Los dos intentos de
-validación ya definidos en AnswerService se mantienen; no son un nuevo retry.
-El timeout de 120 s por fase es el configurado en Settings, **no una deadline
-global**. Cancelar no prueba que una inferencia ya enviada al servidor termine.
+`--offline` prevents resolving/downloading packages with uv; it does not turn inference
+into a simulated offline one: this mode contacts the configured loopback Ollama. `--limit`
+accepts 1…10; omitted, it processes the ten of the split. There are no HTTP retries, no
+parameter changes and no loop to obtain a good answer. The two validation attempts
+already defined in AnswerService are kept; they are not a new retry.
+The 120 s per-phase timeout is the one configured in Settings, **not a global
+deadline**. Cancelling does not prove that an inference already sent to the server finishes.
 
-### Top-k de desarrollo (08.3)
+### Development top-k (08.3)
 
-El runner ahora respeta `RETRIEVAL_TOP_K` de Settings tanto en la llamada real
-como en `metadata.params.top_k` (default 4, rango 1…20). Antes estaba fijado a 4
-en ambos lugares. Para una comparación deliberada, sin cambiar `.env` ni los
-valores del servicio:
+The runner now respects Settings' `RETRIEVAL_TOP_K` both in the real call
+and in `metadata.params.top_k` (default 4, range 1…20). Before, it was fixed at 4
+in both places. For a deliberate comparison, without changing `.env` nor the
+service values:
 
 ```bash
 RETRIEVAL_TOP_K=2 uv run --project backend --locked --offline \
   python -m docvernia.evaluation --real --split development
 ```
 
-El scoring conserva su nombre/ventana **primeros cuatro chunks** y deduplicación
-documental: con k=2 solo dispone de hasta dos, no recupera otros para rellenar
-ni los llama hit@2. Comparar conteos y presupuesto/cobertura además del agregado.
-Cada proceso/archivo identifica su configuración; no mezclar filas de corridas ni
-reintentar para seleccionar un resultado favorable. Decisiones en `tuning.md`.
+The scoring keeps its name/window **first four chunks** and document deduplication:
+with k=2 it only has up to two, does not retrieve others to fill in
+nor call them hit@2. Compare counts and budget/coverage as well as the aggregate.
+Each process/file identifies its configuration; do not mix rows from runs nor
+retry to select a favorable result. Decisions in `tuning.md`.
 
-El selector `evaluation` requiere además el flag deliberado `--allow-reserved`;
-sin él se rechaza antes de contactar Ollama. Durante08.2/08.3 no estaba autorizado.
-En08.4 se ejecutó una sola vez con parámetros congelados: [resultados](final-results.md)
-y [confirmación global de revisión comunicada por el usuario](human-review.md),
-recibida2026-11-15UTC para cerrar08.4; no se inventan juicios humanos por fila.
-No repetir para mejorar métricas
-ni usar sus diez casos para ajustar. Validar estructura/fuentes
-de los veinte registros no ejecuta sus preguntas. Nunca pasan al answering path
-referencias, status esperado, IDs de oro, evidence o razones de abstención: solo
-`question` y top-k 4. No se cambia `questions.jsonl` ni su partición.
+The `evaluation` selector additionally requires the deliberate flag `--allow-reserved`;
+without it, it is rejected before contacting Ollama. During 08.2/08.3 it was not authorized.
+In 08.4 it was run only once with frozen parameters: [results](final-results.md)
+and the [global review confirmation communicated by the user](human-review.md),
+received 2026-11-15 UTC to close 08.4; per-row human judgments are not invented.
+Do not repeat to improve metrics
+nor use its ten cases to tune. Validating the structure/sources
+of the twenty records does not run their questions. References, expected status, gold IDs,
+evidence or abstention reasons never pass to the answering path: only
+`question` and top-k 4. `questions.jsonl` and its partition are not changed.
 
-## Qué se observa y puntúa
+## What is observed and scored
 
-Un hook **interno, por llamada y en memoria** en AnswerService conserva los
-candidatos de la misma recuperación y los fragmentos efectivamente admitidos por
-build_context, más fingerprint/generación/manifest. `ask(query, top_k)` público,
-Answer, HTTP y MCP no cambian. No hay segunda búsqueda, monkeypatch global ni
-callback con acceso al oro. Un fallo de contexto conserva candidatos; un fallo
-de generación conserva candidatos y contexto. Un fallo del observer tiene código
-`EVAL_OBSERVER_FAILED`, no se disfraza como timeout/abstención del modelo.
+An **internal, per-call, in-memory** hook in AnswerService keeps the
+candidates of the same retrieval and the fragments actually admitted by
+build_context, plus fingerprint/generation/manifest. The public `ask(query, top_k)`,
+Answer, HTTP and MCP do not change. There is no second search, global monkeypatch nor
+callback with access to the gold. A context failure keeps candidates; a generation
+failure keeps candidates and context. An observer failure has code
+`EVAL_OBSERVER_FAILED`, it is not disguised as a model timeout/abstention.
 
-- **hit@4 por documento y MRR@4:** solamente respondibles. Tomar los primeros
-  CUATRO CHUNKS devueltos, después deduplicar document_id conservando orden;
-  no buscar más para completar cuatro documentos. `[A,A,B,C]` da a B rango 2.
-  Cualquier documento en `expected_document_ids` es una alternativa OR válida;
-  hit=1 si hay alguna y reciprocal rank=1/primer rango. Nunca buscar paths dentro
-  de la prosa ni confundir citas utilizadas con candidatos de recuperación.
-- Si falla recuperación, valores crudos por caso son `null` y se informa coverage.
-  Agregados `*_failure_penalized` aportan cero por ese fallo, con denominador de
-  TODAS las respondibles intentadas. Si solo falla generación, el hit/MRR
-  recuperado sigue siendo medible. En una ejecución completa, intentadas equivale
-  a seleccionadas. Un reporte interrumpido declara seleccionadas/completadas/no
-  intentadas y su resumen parcial no es comparable con una evaluación completa.
-- **Validez de citas:** válidas/total de citas DEVUELTAS y número de answered con
-  todas sus citas válidas. Se compara el SearchHit completo (ID, documento, path,
-  sección, líneas, texto y score) contra el contexto admitido de esa llamada;
-  duplicados no ganan crédito. Una cita existente pero excluida, o metadata/texto
-  alterados, es inválida. Cero citas da proporción `null`, no 100%.
-  La producción ya rechaza IDs extraños: esta métrica describe una propiedad
-  estructural impuesta, **no entailment/completitud/veracidad**, y no cuenta los
-  intentos intermedios inválidos como citas aceptadas. Los errores de validación
-  siguen registrados como errores, no como prueba de cero alucinaciones.
-- **Abstención:** insuficiencias válidas predichas / todos los negativos intentados.
-  Los errores no son predicciones ni abstenciones correctas. Se informan también
-  falsas abstenciones en positivos y `expected_status_accuracy` separado; coincidir
-  en status no verifica contenido factual.
-- **Latencia:** reloj monotónico alrededor del pipeline intentado, también en
-  error; `Answer.elapsed_ms` se conserva separado. N/media/p50/p95 separados para
-  todos, éxitos y errores. p50=mediana; p95=nearest rank `ceil(.95*n)`. Denominadores
-  vacíos son `null`, nunca NaN. Las fixtures identifican latencia sintética.
+- **Document hit@4 and MRR@4:** answerable only. Take the first
+  FOUR CHUNKS returned, then deduplicate document_id keeping order;
+  do not search further to complete four documents. `[A,A,B,C]` gives B rank 2.
+  Any document in `expected_document_ids` is a valid OR alternative;
+  hit=1 if there is any and reciprocal rank=1/first rank. Never search for paths inside
+  the prose nor confuse used citations with retrieval candidates.
+- If retrieval fails, the raw values per case are `null` and coverage is reported.
+  `*_failure_penalized` aggregates contribute zero for that failure, with the denominator of
+  ALL the answerable attempted. If only generation fails, the retrieved hit/MRR
+  is still measurable. In a complete run, attempted equals
+  selected. An interrupted report declares selected/completed/unattempted and its
+  partial summary is not comparable with a complete evaluation.
+- **Citation validity:** valid/total of RETURNED citations and the number of answered with
+  all their citations valid. The complete SearchHit (ID, document, path,
+  section, lines, text and score) is compared against the admitted context of that call;
+  duplicates earn no credit. An existing but excluded citation, or altered
+  metadata/text, is invalid. Zero citations gives a `null` ratio, not 100%.
+  Production already rejects foreign IDs: this metric describes an enforced
+  structural property, **not entailment/completeness/truthfulness**, and does not count
+  invalid intermediate attempts as accepted citations. Validation errors
+  are still recorded as errors, not as proof of zero hallucinations.
+- **Abstention:** valid predicted insufficiencies / all negatives attempted.
+  Errors are not predictions nor correct abstentions. False abstentions on
+  positives and a separate `expected_status_accuracy` are also reported; matching
+  on status does not verify factual content.
+- **Latency:** monotonic clock around the attempted pipeline, also on
+  error; `Answer.elapsed_ms` is kept separate. N/mean/p50/p95 separately for
+  all, successes and errors. p50=median; p95=nearest rank `ceil(.95*n)`. Empty
+  denominators are `null`, never NaN. The fixtures identify synthetic latency.
 
-No hay nuevo umbral de score, calibración, búsqueda de prompts ni ajustes de
-chunking en el runner. La medición original08.2 y la final08.4 usan k=4;
-desde08.3 el parámetro real y su metadata respetan Settings, como se explica arriba. Sigue vigente la condición del
-modelo/plantilla inspeccionada y las reservas del contexto 04.3. Las respuestas
-suficientes o citas existentes no prueban calidad: los dos FAIL semánticos reales
-04.4 siguen declarados y la revisión humana de afirmaciones corresponde a 08.4.
+There is no new score threshold, calibration, prompt search nor chunking
+adjustments in the runner. The original 08.2 measurement and the final 08.4 one use k=4;
+since 08.3 the real parameter and its metadata respect Settings, as explained above. The condition of the
+inspected model/template and the 04.3 context reserves remain in force. Sufficient
+answers or existing citations do not prove quality: the two real semantic FAILs of
+04.4 remain declared and the human review of claims corresponds to 08.4.
 
-## Reporte, procedencia y privacidad
+## Report, provenance and privacy
 
-Por defecto escribe un archivo nuevo `evals/reports/run-<uuid>.json`. Se puede
-indicar `--output /ruta/reporte-nuevo.json`. **Rechaza sobrescribir** cualquier
-archivo existente, y rechaza destinos dentro del corpus o índice. El directorio
-de salida debe ser de confianza; no es un sandbox frente a un dueño hostil que
-reemplace archivos concurrentemente.
+By default it writes a new file `evals/reports/run-<uuid>.json`. You can
+indicate `--output /path/new-report.json`. It **refuses to overwrite** any existing
+file, and refuses destinations inside the corpus or index. The output directory
+must be trusted; it is not a sandbox against a hostile owner who
+replaces files concurrently.
 
-Cada caso terminado se publica con tempfile+fsync+reemplazo atómico y modo 0600;
-la publicación inicial es exclusiva. Se conserva un checkpoint inicial y estados
-`running/completed/interrupted`, IDs seleccionados/no intentados y conteos.
-Interrupción detiene el recorrido sin fabricar respuestas restantes; no realiza
-una consulta post-metadata adicional. El resumen es recomputable con
-`docvernia.evaluation.summarize(report['rows'])`. No se promete recuperación ante
-fallo eléctrico del filesystem, ni determinismo de tiempos/salidas del modelo.
+Each finished case is published with tempfile+fsync+atomic replace and mode 0600;
+the initial publication is exclusive. An initial checkpoint and `running/completed/interrupted`
+states, selected/unattempted IDs and counts are kept.
+An interruption stops the traversal without fabricating the remaining answers; it does not make
+an additional post-metadata query. The summary is recomputable with
+`docvernia.evaluation.summarize(report['rows'])`. Recovery after an electrical
+filesystem failure is not promised, nor determinism of the model's times/outputs.
 
-El JSON incluye por pregunta status/oro documental y referencia PARA REVISIÓN,
-candidatos, contexto admitido/exclusiones/budget, respuesta o código de error,
-latencia y métricas. El oro está en el scoring/reporte, **no en el prompt**.
-Incluye versión de reporte/scoring, hashes dataset/schema/corpus, split/límite e
-IDs efectivamente seleccionados, revisión Git/dirty/diff y hashes de fuentes
-(incluso módulos aún sin seguimiento), Python/dependencias, opciones de generación,
-identidades de prompt/schema y parámetros efectivos. No se inventa una seed:
-la fábrica no fija ninguna y se registra `null`.
+The JSON includes per question the status/document gold and reference FOR REVIEW,
+candidates, admitted context/exclusions/budget, answer or error code,
+latency and metrics. The gold is in the scoring/report, **not in the prompt**.
+It includes report/scoring version, dataset/schema/corpus hashes, split/limit and
+IDs actually selected, Git revision/dirty/diff and source hashes
+(even modules not yet tracked), Python/dependencies, generation options,
+prompt/schema identities and effective parameters. A seed is not invented:
+the factory sets none and `null` is recorded.
 
-En modo real se observan metadatos ANTES/DESPUÉS: versión Ollama, digests actuales
-seleccionados, ACTIVE/manifest y su identidad de embedding persistida/dimensión,
-chunking y fingerprint fuente. Son observaciones, no atestación del instante
-exacto de inferencia. Cambios/incompletitud o fingerprint/generación diferentes
-producen `provenance_comparable: false` y razones; se retienen datos y errores,
-pero no usar sus métricas como evaluación comparable. Un error de metadata no se
-convierte en modelo/dimensión inventados.
+In real mode metadata is observed BEFORE/AFTER: Ollama version, current selected
+digests, ACTIVE/manifest and its persisted embedding identity/dimension,
+chunking and source fingerprint. These are observations, not an attestation of the
+exact instant of inference. Changes/incompleteness or a different fingerprint/generation
+produce `provenance_comparable: false` and reasons; data and errors are retained,
+but do not use their metrics as a comparable evaluation. A metadata error is not
+turned into an invented model/dimension.
 
-**El reporte puede contener preguntas y documentación privada íntegra**. La ruta
-por defecto está ignorada por Git y el archivo es 0600; no subirlo automáticamente.
-Conservarlo localmente si se quiere reproducir/revisar una corrida. Los errores
-se guardan por código seguro, no mensajes/trazas del proveedor. El exit code 0
-significa reporte escrito, **no objetivos de calidad aprobados**; 2 es error de
-configuración/datos/destino y 130 cancelación con checkpoint cuando ya comenzó.
+**The report may contain private questions and full private documentation**. The default
+path is ignored by Git and the file is 0600; do not upload it automatically.
+Keep it locally if you want to reproduce/review a run. Errors
+are stored by safe code, not provider messages/traces. Exit code 0
+means report written, **not quality targets approved**; 2 is a
+configuration/data/destination error and 130 a cancellation with a checkpoint once it has started.
 
-El corpus/demo pequeño público y las familias de preguntas ya vistas NO son un
-holdout ciego. No reetiquetar tras observar resultados, filtrar fallos ni presentar
-una repetición como primera evaluación reservada. La comprobación de 08.2 usa
-solo `dev-01`, no autoriza ejecutar evaluación final, tuning08.3 ni publicar
-métricas como calidad general.
+The small public corpus/demo and the question families already seen are NOT a blind
+holdout. Do not relabel after observing results, filter failures nor present
+a repetition as the first reserved evaluation. The 08.2 check uses
+only `dev-01`, does not authorize running the final evaluation, 08.3 tuning nor publishing
+metrics as general quality.
 
-## Observación de infraestructura 2026-11-14
+## Infrastructure observation 2026-11-14
 
-Comando real anterior, desde `/tmp` con el proyecto absoluto: solo `dev-01`,
-Ollama0.40.13/modelos existentes, answered/0errores, cuatro chunks recuperados y
-dos admitidos. Documento esperado en rango1, hit1/RR1; una cita devuelta idéntica
-al fragmento admitido (1/1 validez estructural). Latencia pipeline33482.651ms,
-budget estimado3878/4096. No hubo negativos, por tanto abstention_accuracy=null,
-**no 100%**. No ejecutar el resto para mejorar este resultado en08.2.
+Earlier real command, from `/tmp` with the absolute project: only `dev-01`,
+Ollama 0.40.13/existing models, answered/0 errors, four chunks retrieved and
+two admitted. Expected document at rank 1, hit 1/RR 1; one returned citation identical
+to the admitted fragment (1/1 structural validity). Pipeline latency 33482.651 ms,
+estimated budget 3878/4096. There were no negatives, so abstention_accuracy=null,
+**not 100%**. The rest was not run to improve this result in 08.2.
 
-El JSON completo queda local/ignorado en
-`evals/reports/08.2-real-development-smoke.json`; incluye hashes de las fuentes
-realmente ejecutadas. Después se reforzaron las guardas de cancelación (incluida
-la finalización) e identidad de modelos completos/no ambiguos; no cambian la
-pregunta, el answering path ni los parámetros, y tienen regresiones offline.
-El checkpoint sigue no comparable mientras falta la observación post.
-ACTIVE/dos manifests/nombres-digests de modelos se
-conservaron, ps vacío antes/después; no reindexado ni consulta reservada. Esto no
-es evaluación de calidad ni resuelve los FAIL04.4.
+The full JSON stays local/ignored at
+`evals/reports/08.2-real-development-smoke.json`; it includes hashes of the sources
+actually executed. Afterwards the cancellation guards (including
+finalization) and the identity of complete/unambiguous models were reinforced; they do not change
+the question, the answering path nor the parameters, and have offline regressions.
+The checkpoint stays non-comparable while the post observation is missing.
+ACTIVE/two manifests/model names-digests were
+kept, empty ps before/after; no reindexing nor reserved query. This is not
+a quality evaluation nor does it resolve the 04.4 FAILs.
 
-Confirmación final tras esas guardas, **mismo dev-01**, sin seleccionar una pregunta
-más favorable ni modificar generación: 17:51:00–17:51:33UTC, 0errores/answered,
-4candidatos/2admitidos, rango1/hit1/RR1/cita válida1/1, budget3878, latencia
-31269.989ms; negativos0/abstenciónnull. Reporte ignorado
-`evals/reports/08.2-real-development-smoke-final.json`, metadata estable y
-`provenance_comparable: true`. Se conservan ambas corridas y sus hashes/revisiones,
-no se escoge la mejor ni se usan como comparación de rendimiento. Índice/modelos
-sin cambios y ps vacío antes/después, ninguna pregunta evaluation ejecutada.
+Final confirmation after those guards, **same dev-01**, without selecting a more favorable
+question nor modifying generation: 17:51:00–17:51:33 UTC, 0 errors/answered,
+4 candidates/2 admitted, rank 1/hit 1/RR 1/valid citation 1/1, budget 3878, latency
+31269.989 ms; negatives 0/abstention null. Ignored report
+`evals/reports/08.2-real-development-smoke-final.json`, stable metadata and
+`provenance_comparable: true`. Both runs and their hashes/revisions are kept,
+the best is not picked nor are they used as a performance comparison. Index/models
+unchanged and empty ps before/after, no evaluation question run.

@@ -1,4 +1,4 @@
-"""Persistencia real Chroma local con vectores sintéticos; sin red ni modelos."""
+"""Real local Chroma persistence with synthetic vectors; no network or models."""
 
 import json
 import math

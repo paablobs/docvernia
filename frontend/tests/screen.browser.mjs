@@ -119,7 +119,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
 
     await t.test('connected root checks only status and remains editable when API is unavailable', async () => {
       await navigate(false)
-      await until('document.body.innerText.includes("No se pudo consultar la API local")')
+      await until('document.body.innerText.includes("Could not query the local API")')
       assert.match(await evaluate('document.body.innerText'), /Docvernia/)
       assert.equal(await evaluate('document.querySelectorAll("button").length'), 2)
       assert.equal(await evaluate('document.querySelector("form button").disabled'), true)
@@ -133,11 +133,11 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
     await t.test('all dependency states visible; unknown, absent and empty are distinct', async () => {
       await navigate()
       for (const [ollama, index, text, modelText] of [
-        ['unknown', 'unknown', 'Sin comprobar', 'Sin comprobar'],
-        ['checking', 'checking', 'Comprobando', 'Comprobando'],
-        ['unavailable', 'missing', 'Índice ausente', 'No disponible'],
-        ['missing-model', 'empty', 'Índice vacío', 'Falta un modelo'],
-        ['error', 'error', 'Error de índice', 'Error de estado'],
+        ['unknown', 'unknown', 'Not checked', 'Not checked'],
+        ['checking', 'checking', 'Checking', 'Checking'],
+        ['unavailable', 'missing', 'Index missing', 'Unavailable'],
+        ['missing-model', 'empty', 'Index empty', 'Model missing'],
+        ['error', 'error', 'Index error', 'Status error'],
       ]) {
         await evaluate(`window.screenFixture.configure({ollama:${JSON.stringify(ollama)},index:${JSON.stringify(index)},availability:{ready:true}})`)
         await until(`document.body.innerText.includes(${JSON.stringify(text)})`)
@@ -163,14 +163,14 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       await enter()
       await until('document.querySelector("form").getAttribute("aria-busy") === "true"')
       assert.equal(await evaluate('document.querySelector("button").disabled && document.querySelector("textarea").disabled'), true)
-      assert.match(await evaluate('document.querySelector("[role=status]").textContent'), /Consulta en curso/)
+      assert.match(await evaluate('document.querySelector("[role=status]").textContent'), /Query in progress/)
       await evaluate('document.querySelector("form").dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))')
       assert.deepEqual(await evaluate('window.screenFixture.questions'), [original])
       await evaluate('window.screenFixture.resolve()')
       await until('!document.querySelector("button").disabled')
       assert.equal(await evaluate('document.querySelector("textarea").value'), original)
       assert.equal(await evaluate('document.activeElement.tagName'), 'BUTTON')
-      assert.equal(await evaluate('document.body.innerText.includes("respuesta generada")'), false)
+      assert.equal(await evaluate('document.body.innerText.includes("generated answer")'), false)
     })
 
     await t.test('same-tick duplicate events, rejected request privacy, preserved query and retry', async () => {
@@ -180,7 +180,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       await evaluate('for(let i=0;i<2;i++) document.querySelector("form").dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))')
       await until('window.screenFixture.questions.length === 1')
       await evaluate('window.screenFixture.reject()')
-      await until('document.querySelector("[role=alert]").textContent.includes("puedes reintentarlo")')
+      await until('document.querySelector("[role=alert]").textContent.includes("you can retry")')
       assert.equal(await evaluate('document.querySelector("textarea").value'), 'Pregunta conservada')
       assert.equal(await evaluate('document.body.innerText.includes("SECRET_PROVIDER")'), false)
       assert.equal(await evaluate('document.querySelectorAll("img").length'), 0)
@@ -235,8 +235,8 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       await tab()
       await key(' ', 'Space', 32)
       await until('document.querySelector("textarea").disabled')
-      await evaluate('window.screenFixture.configure({ollama:"unavailable",index:"empty",availability:{ready:false,reason:"Servicio no disponible"}})')
-      await until('document.body.innerText.includes("Servicio no disponible")')
+      await evaluate('window.screenFixture.configure({ollama:"unavailable",index:"empty",availability:{ready:false,reason:"Service unavailable"}})')
+      await until('document.body.innerText.includes("Service unavailable")')
       assert.equal(await evaluate('document.querySelector("textarea").disabled && document.querySelector("button").disabled'), true)
       await evaluate('window.screenFixture.resolve()')
       await until('!document.querySelector("textarea").disabled')
@@ -249,11 +249,11 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       await navigate()
       await evaluate('document.querySelector("textarea").focus()')
       await send('Input.insertText', { text: 'Pregunta' })
-      await evaluate('window.screenFixture.configure({ollama:"available",index:"available",availability:{ready:false,reason:"Conexión bloqueada"}})')
-      await until('document.body.innerText.includes("Conexión bloqueada")')
+      await evaluate('window.screenFixture.configure({ollama:"available",index:"available",availability:{ready:false,reason:"Connection blocked"}})')
+      await until('document.body.innerText.includes("Connection blocked")')
       assert.equal(await evaluate('document.querySelector("button").disabled'), true)
       await evaluate('window.screenFixture.configure({ollama:"available",index:"available",availability:{ready:true}},false)')
-      await until('document.body.innerText.includes("Interfaz sin conexión")')
+      await until('document.body.innerText.includes("Interface not connected")')
       assert.equal(await evaluate('document.querySelector("button").disabled'), true)
       assert.deepEqual(await evaluate('window.screenFixture.questions'), [])
     })
@@ -283,8 +283,8 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       assert.equal(await evaluate('document.querySelector(".answer-markdown strong").textContent'), 'Respuesta')
       assert.equal(await evaluate('document.querySelectorAll(".sources summary").length'), 2)
       assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".sources summary"),s=>s.textContent.trim())'), [
-        '[1] guía/instalación.md · Requisitos · Líneas 3–5',
-        '[2] guía/instalación.md · Requisitos · Líneas 20–22',
+        '[1] guía/instalación.md · Requisitos · Lines 3–5',
+        '[2] guía/instalación.md · Requisitos · Lines 20–22',
       ])
       await evaluate('document.querySelectorAll(".sources summary")[1].focus()')
       await enter()
@@ -332,7 +332,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       const value = { ...answer(), status: 'insufficient_evidence', sources: [],
         answer: 'No encontré información suficiente en la documentación indexada' }
       await submitAnswer(value)
-      assert.equal(await evaluate('document.querySelector("#answer-heading").textContent'), 'Información insuficiente')
+      assert.equal(await evaluate('document.querySelector("#answer-heading").textContent'), 'Insufficient information')
       assert.equal(await evaluate('document.querySelectorAll(".sources summary").length'), 0)
       await evaluate('document.querySelector("textarea").focus()')
       await send('Input.insertText', { text: ' nueva' })
@@ -345,7 +345,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       await evaluate('document.querySelector("form").requestSubmit()')
       await until('document.querySelector("textarea").disabled && !document.querySelector(".answer-panel")')
       await evaluate('window.screenFixture.reject()')
-      await until('document.querySelector("[role=alert]").textContent.includes("reintentarlo")')
+      await until('document.querySelector("[role=alert]").textContent.includes("you can retry")')
       assert.equal(await evaluate('document.querySelector("textarea").value'), original)
       assert.equal(await evaluate('document.querySelector(".answer-panel") === null'), true)
       await evaluate('document.querySelector("form").requestSubmit()')
@@ -361,7 +361,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       value.sources[1].chunk_id = value.sources[0].chunk_id
       await submitAnswer(value)
       assert.equal(await evaluate('document.querySelector(".answer-panel") === null'), true)
-      assert.match(await evaluate('document.querySelector("[role=alert]").textContent'), /puedes reintentarlo/)
+      assert.match(await evaluate('document.querySelector("[role=alert]").textContent'), /you can retry/)
       assert.equal(await evaluate('document.body.innerText.includes("SECRET_BAD_RESPONSE")'), false)
       assert.equal(await evaluate('document.querySelector("textarea").value'), ' ¿Requisitos? 🦉 ')
       assert.equal(await evaluate('document.querySelector("button").disabled'), false)

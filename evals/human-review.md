@@ -1,76 +1,76 @@
-# 08.4 — Confirmación de revisión comunicada por el usuario
+# 08.4 — Review confirmation communicated by the user
 
-**08.4 cerrada por confirmación global del usuario, recibida el 2026-11-15 UTC.**
-El usuario comunicó: **«Revisado 08.4 todo ok»**. Se registra esa declaración
-como revisión y aceptación global del informe para cerrar la tarea; no como una
-verificación independiente realizada por el asistente. No se inicia09.1.
+**08.4 closed by a global confirmation from the user, received on 2026-11-15 UTC.**
+The user communicated: **«Revisado 08.4 todo ok»** (Spanish for "08.4 reviewed, all OK").
+That statement is recorded as a global review and acceptance of the report to close the
+task; not as an independent verification performed by the assistant. 09.1 is not started.
 
-No se aportaron identidad legal, fecha/hora exacta de realización de la revisión,
-ni veredictos o comentarios individuales por fila. El asistente no los inventa.
-La fecha anterior es la de recepción de la confirmación, no una fecha de revisión
-reconstruida. No se atribuye al usuario la autoría de la pre-revisión del agente.
+No legal identity, exact date/time of when the review was carried out, nor individual
+per-row verdicts or comments were provided. The assistant does not invent them.
+The date above is that of receiving the confirmation, not a reconstructed review date.
+The authorship of the agent's pre-review is not attributed to the user.
 
-## Identificación del material
+## Identification of the material
 
-- Corrida única2026-11-15: [final-evaluation.json](final-evaluation.json).
-- SHA256 del reporte conservado y asociado a esta tarea:
+- Single run 2026-11-15: [final-evaluation.json](final-evaluation.json).
+- SHA256 of the report kept and associated with this task:
   `ccc9b1411092cf73572ef40859ce1ad521f98d6476128158eb2b5ca57c1c024e`.
-  El usuario no dictó un hash en su confirmación; no se presenta como firma suya.
-- Diez filas `rows[0]`…`rows[9]`, IDs eval-01…eval-10; oro en
+  The user did not dictate a hash in their confirmation; it is not presented as their signature.
+- Ten rows `rows[0]`…`rows[9]`, IDs eval-01…eval-10; gold in
   [questions.jsonl](questions.jsonl), `split=evaluation`.
-- Fuentes originales ficticias: [examples/docs](../examples/docs/).
-- [Resultados y pre-revisión del asistente](final-results.md): conserva
-  contradicciones, omisiones, citas parciales y el error operativo originales.
+- Original fictitious sources: [examples/docs](../examples/docs/).
+- [Results and the assistant's pre-review](final-results.md): keeps the original
+  contradictions, omissions, partial citations and the operational error.
 
-## Registro de alcance
+## Scope record
 
-- Persona revisora declarada: usuario de esta conversación; sin identificador
-  adicional aportado. No se infiere identidad desde la configuración de Git.
-- Fuente: mensaje explícito del usuario «Revisado 08.4 todo ok».
-- Confirmación recibida: 2026-11-15 UTC.
-- Alcance comunicado: global para08.4; aceptación del informe y cierre de tarea.
-- Detalle por caso: no comunicado. No se sustituye por observaciones del asistente.
-- Verificación independiente de identidad, lectura o momento de revisión: no
-  realizada; esta hoja registra la declaración, no es un sistema de autenticación.
+- Declared reviewer: the user of this conversation; no additional identifier
+  provided. Identity is not inferred from the Git configuration.
+- Source: explicit user message «Revisado 08.4 todo ok».
+- Confirmation received: 2026-11-15 UTC.
+- Scope communicated: global for 08.4; acceptance of the report and closure of the task.
+- Per-case detail: not communicated. It is not replaced by the assistant's observations.
+- Independent verification of identity, reading or time of review: not
+  performed; this sheet records the statement, it is not an authentication system.
 
-## Desglose por fila — no aportado en la confirmación global
+## Per-row breakdown — not provided in the global confirmation
 
-Esta tabla conserva los diez casos identificables, sin fabricar juicios humanos.
-«No desglosado» no significa que el contenido factual sea correcto ni que las
-citas soporten todas las afirmaciones. Las observaciones previas del asistente
-siguen separadas en `final-results.md`.
+This table keeps the ten identifiable cases, without fabricating human judgments.
+"Not broken down" does not mean the factual content is correct nor that the
+citations support all the claims. The assistant's earlier observations
+remain separate in `final-results.md`.
 
-| Caso / fila | Hechos, veredicto humano | Completitud humana | Citas, veredicto humano | Justificación / pasajes humanos |
+| Case / row | Facts, human verdict | Human completeness | Citations, human verdict | Human justification / passages |
 | --- | --- | --- | --- | --- |
-| eval-01 / 0 | No desglosado | No desglosado | No desglosado | No aportados |
-| eval-02 / 1 | No desglosado | No desglosado | No desglosado | No aportados |
-| eval-03 / 2 | No desglosado | No desglosado | No desglosado | No aportados |
-| eval-04 / 3 | No desglosado | No desglosado | No desglosado | No aportados |
-| eval-05 / 4 | No desglosado | No desglosado | No desglosado | No aportados |
-| eval-06 / 5 | No desglosado | No desglosado | No desglosado | No aportados |
-| eval-07 / 6 | No desglosado | No desglosado | No desglosado | No aportados |
-| eval-08 / 7 | No desglosado | No desglosado | No desglosado | No aportados |
-| eval-09 / 8 | No desglosado | No desglosado | No desglosado | No aportados |
-| eval-10 / 9 | No desglosado | No desglosado | No desglosado | No aportados |
+| eval-01 / 0 | Not broken down | Not broken down | Not broken down | Not provided |
+| eval-02 / 1 | Not broken down | Not broken down | Not broken down | Not provided |
+| eval-03 / 2 | Not broken down | Not broken down | Not broken down | Not provided |
+| eval-04 / 3 | Not broken down | Not broken down | Not broken down | Not provided |
+| eval-05 / 4 | Not broken down | Not broken down | Not broken down | Not provided |
+| eval-06 / 5 | Not broken down | Not broken down | Not broken down | Not provided |
+| eval-07 / 6 | Not broken down | Not broken down | Not broken down | Not provided |
+| eval-08 / 7 | Not broken down | Not broken down | Not broken down | Not provided |
+| eval-09 / 8 | Not broken down | Not broken down | Not broken down | Not provided |
+| eval-10 / 9 | Not broken down | Not broken down | Not broken down | Not provided |
 
-## Decisión registrada y límites preservados
+## Recorded decision and preserved limits
 
-La confirmación global permite cerrar08.4 con su evidencia y limitaciones; no
-convierte resultados fallidos en PASS ni autoriza otra tarea o publicación.
-Se conservan abstención2/3 frente a >=80 %, falsa abstención eval-04, error
-`LLM_INVALID_RESPONSE` eval-05, contradicción sobre cuerpos completos en logs,
-SLA99.99 % inventado y los problemas de completitud/soporte registrados.
-No se modificaron respuestas, etiquetas, referencias, métricas o parámetros,
-ni se repitieron preguntas para obtener un resultado favorable.
+The global confirmation allows closing 08.4 with its evidence and limitations; it does not
+turn failed results into PASS nor authorize another task or publication.
+Abstention 2/3 versus >=80%, false abstention eval-04, `LLM_INVALID_RESPONSE` error
+eval-05, the contradiction about full bodies in logs, the invented 99.99% SLA and the
+recorded completeness/support problems are preserved.
+No answers, labels, references, metrics or parameters were modified,
+nor were questions repeated to obtain a favorable result.
 
-`verify_final.py` sigue devolviendo `human_review: NOT_VERIFIED`: verifica
-aritmética/procedencia/contextos offline, no autentica esta declaración ni a una
-persona. El cierre documental y la verificación técnica son evidencias distintas.
-No se promete fidelidad general, ausencia de alucinaciones, resistencia a
-inyección, calidad de producción ni cumplimiento del objetivo de abstención.
+`verify_final.py` still returns `human_review: NOT_VERIFIED`: it verifies
+arithmetic/provenance/contexts offline, it does not authenticate this statement nor a
+person. The documentation closure and the technical verification are distinct evidence.
+General fidelity, absence of hallucinations, injection resistance,
+production quality nor meeting the abstention target are promised.
 
-Si se amplía la revisión, contrastar pregunta/referencia/respuesta o error y
-cada fragmento efectivamente citado con el Markdown original, separando hechos,
-omisiones y soporte íntegro de citas. No rellenar automáticamente desde el oro
-ni interpretar un ID válido como entailment. No repetir ni ajustar con estos
-reservados. Próximo ID09.1, solo bajo autorización separada.
+If the review is extended, compare the question/reference/answer or error and
+each fragment actually cited against the original Markdown, separating facts,
+omissions and full citation support. Do not fill in automatically from the gold
+nor interpret a valid ID as entailment. Do not repeat or tune with these
+reserved cases. Next ID 09.1, only under separate authorization.

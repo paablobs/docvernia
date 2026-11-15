@@ -1,4 +1,4 @@
-"""Permite ejecutar la CLI con python -m docvernia."""
+"""Allows running the CLI with python -m docvernia."""
 
 from docvernia.cli import main
 
