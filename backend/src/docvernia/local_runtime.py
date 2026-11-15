@@ -18,7 +18,7 @@ class PrivateFormatter(logging.Formatter):
             logging.ERROR: "ERROR",
             logging.CRITICAL: "CRITICAL",
         }.get(record.levelno, "LOG")
-        return f"{level}: API_RUNTIME_EVENT (detalle omitido por privacidad)"
+        return f"{level}: API_RUNTIME_EVENT (detail omitted for privacy)"
 
 
 class DiscardAccess(logging.Filter):
@@ -28,7 +28,7 @@ class DiscardAccess(logging.Filter):
 
 
 def privacy_log_config() -> dict[str, Any]:
-    """Root/SDKs posteriores usan salida fija; descartar handlers previos del proceso."""
+    """Later root/SDKs use a fixed output; discard the process's previous handlers."""
     return {
         "version": 1,
         "disable_existing_loggers": True,

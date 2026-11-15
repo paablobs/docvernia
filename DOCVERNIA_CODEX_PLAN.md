@@ -252,8 +252,8 @@ The final command names are fixed in 00.3 and documented. Implement an installab
 # From the root, after installing the backend dependencies
 uv run --project backend docvernia doctor
 uv run --project backend docvernia index
-uv run --project backend docvernia search "¿Cómo configuro el proyecto?"
-uv run --project backend docvernia ask "¿Cómo configuro el proyecto?"
+uv run --project backend docvernia search "How do I configure the project?"
+uv run --project backend docvernia ask "How do I configure the project?"
 uv run --project backend docvernia api
 # In another terminal
 npm --prefix frontend run dev

@@ -131,7 +131,7 @@ def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result: dict[str, object] = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError("Clave duplicada")
+            raise ValueError("Duplicate key")
         result[key] = value
     return result
 

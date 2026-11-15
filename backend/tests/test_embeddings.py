@@ -183,7 +183,7 @@ def test_expected_dimension_does_not_reduce_output(http: HTTP, expected: int) ->
     with EmbeddingService(create_embed_model(Settings()), expected_dimension=expected) as service:
         assert service.dimension is None
         with pytest.raises(EmbeddingError, match="EMBED_DIMENSION_MISMATCH"):
-            service.embed_query("texto")
+            service.embed_query("text")
         assert service.dimension is None
         assert "dimensions" not in json.loads(http.requests[0].content)
 
@@ -192,19 +192,19 @@ def test_dimension_set_only_after_entire_operation(http: HTTP) -> None:
     http.responses = [{"embeddings": [[1, 2]]}, {"embeddings": [[1, 2, 3]]}]
     with EmbeddingService(create_embed_model(Settings())) as service:
         with pytest.raises(EmbeddingError, match="EMBED_DIMENSION_MISMATCH"):
-            service.embed_texts(["uno", "dos"])
+            service.embed_texts(["one", "two"])
         assert service.dimension is None
-        assert service.embed_query("recuperar").dimension == 3
+        assert service.embed_query("recover").dimension == 3
         http.responses = [{"embeddings": [[1, 2]]}]
         with pytest.raises(EmbeddingError, match="EMBED_DIMENSION_MISMATCH"):
-            service.embed_texts(["cambio posterior"])
+            service.embed_texts(["later change"])
         assert service.dimension == 3
 
 
 def test_expected_dimension_success_still_measured(http: HTTP) -> None:
     with EmbeddingService(create_embed_model(Settings()), expected_dimension=3) as service:
         assert service.dimension is None
-        assert service.embed_query("texto").dimension == service.dimension == 3
+        assert service.embed_query("text").dimension == service.dimension == 3
 
 
 @pytest.mark.parametrize(
@@ -260,7 +260,7 @@ def test_nonfinite_overflow_and_invalid_json(http: HTTP, raw: bytes) -> None:
     http.responses = [httpx.Response(200, content=raw)]
     with EmbeddingService(create_embed_model(Settings())) as service:
         with pytest.raises(EmbeddingError, match="EMBED_INVALID_RESPONSE"):
-            service.embed_query("texto")
+            service.embed_query("text")
         assert service.dimension is None
 
 
@@ -315,7 +315,7 @@ def test_later_http_failure_does_not_publish_dimension(http: HTTP) -> None:
     http.responses = [{"embeddings": [[1, 2]]}, httpx.ReadTimeout("private")]
     with EmbeddingService(create_embed_model(Settings())) as service:
         with pytest.raises(EmbeddingError, match="EMBED_TIMEOUT"):
-            service.embed_texts(["primero", "segundo", "no se envía"])
+            service.embed_texts(["first", "second", "not sent"])
         assert service.dimension is None and len(http.requests) == 2
 
 
@@ -324,7 +324,7 @@ def test_closed_and_idempotent_cleanup(http: HTTP) -> None:
     service.close()
     service.close()
     with pytest.raises(EmbeddingError, match="EMBED_CLOSED"):
-        service.embed_query("texto")
+        service.embed_query("text")
     with pytest.raises(EmbeddingError, match="EMBED_CLOSED"):
         service.__enter__()
     assert not http.requests and http.clients[0].is_closed
@@ -335,7 +335,7 @@ def test_busy_guard_and_no_state_change(http: HTTP) -> None:
     assert service._lock.acquire(blocking=False)
     try:
         with pytest.raises(EmbeddingError, match="EMBED_BUSY"):
-            service.embed_query("texto")
+            service.embed_query("text")
         with pytest.raises(EmbeddingError, match="EMBED_BUSY"):
             service.close()
         assert not http.requests and service.dimension is None

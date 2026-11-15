@@ -407,7 +407,7 @@ def test_long_interior_whitespace_heading_has_no_quadratic_cleanup(tmp_path: Pat
 import socket
 
 def blocked(*args, **kwargs):
-    raise AssertionError("Red bloqueada")
+    raise AssertionError("Network blocked")
 
 socket.socket.connect = blocked
 socket.socket.connect_ex = blocked

@@ -31,7 +31,7 @@ class IndexReport:
 
 
 class IndexingError(Exception):
-    """Resumen seguro; files/chunks cuentan writes terminados, no progreso futuro."""
+    """Safe summary; files/chunks count finished writes, not future progress."""
 
     def __init__(self, code: str, files: int, chunks: int, skipped: int) -> None:
         self.code = code

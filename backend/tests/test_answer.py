@@ -129,7 +129,7 @@ def valid_response(sent, content=None):
             else json.dumps(
                 {
                     "status": "answered",
-                    "answer": "Respuesta citada 漢字.",
+                    "answer": "Cited answer 漢字.",
                     "citations": [fragments[0]["chunk_id"]],
                 }
             ),
@@ -146,9 +146,9 @@ def assert_unlocked(settings):
 def test_answer_exact_sources_parameters_budget_cleanup_and_no_rebuild(indexed, llm_http):
     settings, _, _, _, embeddings = indexed
     before = (settings.index_dir / "ACTIVE").read_bytes()
-    result = AnswerService(settings).ask("consulta", 4)
+    result = AnswerService(settings).ask("query", 4)
     assert result.status == "answered" and len(result.sources) == 1
-    assert result.answer == "Respuesta citada 漢字."
+    assert result.answer == "Cited answer 漢字."
     assert result.models_used.llm == "qwen3:4b"
     assert result.models_used.embedding == "embeddinggemma:latest"
     assert result.elapsed_ms >= 0 and embeddings[0].closed
@@ -166,7 +166,7 @@ def test_answer_exact_sources_parameters_budget_cleanup_and_no_rebuild(indexed, 
     records = json.loads(sent["messages"][1]["content"])["fragments"]
     assert result.sources[0].chunk_id == records[0]["chunk_id"]
     assert result.sources[0].text == records[0]["text"]
-    assert len(records) > len(result.sources)  # fuentes utilizadas != candidatos
+    assert len(records) > len(result.sources)  # sources used != candidates
     assert GENERATION_INSTRUCTIONS in sent["messages"][0]["content"]
     assert RETRY_INSTRUCTION not in sent["messages"][0]["content"]
     assert sum(len(m["content"].encode()) for m in sent["messages"]) + 256 + 512 <= 4096
@@ -215,7 +215,7 @@ def test_invalid_json_status_citations_retries_once_then_safe_error(indexed, llm
 
 def test_invalid_first_then_valid_same_ids_question_and_bounded_correction(indexed, llm_http):
     llm_http["reply"] = lambda sent, n: valid_response(sent, "bad" if n == 1 else None)
-    result = AnswerService(indexed[0]).ask("consulta")
+    result = AnswerService(indexed[0]).ask("query")
     assert result.status == "answered" and len(llm_http["chats"]) == 2
     first, retry = llm_http["chats"]
     assert first["messages"][1] == retry["messages"][1]
@@ -349,7 +349,7 @@ def test_empty_admissible_context_skips_llm_and_no_score_policy(indexed, llm_htt
 
 def test_insufficient_reply_has_no_sources(indexed, llm_http):
     content = json.dumps(
-        {"status": "insufficient_evidence", "answer": "No consta.", "citations": []}
+        {"status": "insufficient_evidence", "answer": "Not stated.", "citations": []}
     )
     llm_http["reply"] = lambda sent, n: valid_response(sent, content)
     result = AnswerService(indexed[0]).ask("q")

@@ -1508,3 +1508,26 @@ Overrides the "freeze" decision recorded in section 42.
 - Critic findings fixed: verifier no longer lets the replaying code change unnoticed (hash pins),
   replay prompt asserted, new test `test_negative_reference_must_be_a_canonical_abstention_message`,
   two leftover Spanish messages in `context.py` and one comment in `answer.py` translated.
+
+## 44. Spanish leftovers sweep (2026-11-15 UTC)
+
+No plan ID: user request ("full review of the project and repository in search for leftovers in
+Spanish", then "commit, push and open a pr"). Branch `chore/spanish-leftovers` from `master`
+(`f279a55`, PR #3 merged).
+
+- Method: every comment, docstring and string of `.py/.ts/.tsx/.mjs/.html/.css` and the prose of
+  all tracked `.md` was checked against an English dictionary (aspell) and the unknown words were
+  reviewed by hand; earlier heuristic passes had missed some.
+- Fixed: 12 backend runtime messages (`storage.py`, `manifest.py`, `generations.py`,
+  `local_runtime.py`), one docstring (`indexing.py`), test comments/docstrings/failure messages and
+  plain Spanish mock data in backend and frontend tests, two sample commands in the plan.
+  None of the seven modules pinned in `evals/verify_final.py` was touched.
+- Left in Spanish on purpose: demo corpus, `evals/questions.jsonl`, frozen evidence JSON, test
+  fixtures, `scripts/verify_clean.py`, accented unicode test data, quoted Spanish queries/answers
+  with English glosses, `LEGACY_INSUFFICIENT_MESSAGES`, and the historical body of this log.
+- Not changed (remote setting): GitHub repo description is still Spanish.
+- Verification (no Ollama/GPU/models): `UV_OFFLINE=true ./scripts/check.sh` exit 0, 1170 pytest
+  PASS, 70 Node PASS, build; `evals/verify_final.py` PASS (report SHA `ccc9b14…`);
+  `scripts/test_verify_clean.py` 17 OK. Browser tests edited, only `node --check`ed (no Chromium).
+- Commit by subject `chore: translate remaining Spanish leftovers`; hash via `git log -1 --oneline`.
+

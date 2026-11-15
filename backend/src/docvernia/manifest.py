@@ -83,7 +83,7 @@ class ChunkingSpec(_Frozen):
 
     def require_supported(self) -> None:
         if self.algorithm != CHUNKING_VERSION or self.estimator != TOKEN_ESTIMATOR:
-            raise StorageError("INDEX_INCOMPATIBLE", "Chunking no soportado; reindexar.")
+            raise StorageError("INDEX_INCOMPATIBLE", "Unsupported chunking; reindex.")
 
 
 class IndexSpec(_Frozen):
