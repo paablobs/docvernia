@@ -16,7 +16,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("api", help="Iniciar el esqueleto HTTP en 127.0.0.1:8000")
+    commands.add_parser("api", help="Iniciar la API HTTP local en 127.0.0.1:8000")
     commands.add_parser("mcp", help="Servidor MCP stdio; stdout reservado al protocolo")
     commands.add_parser("doctor", help="Comprobar Ollama y modelos sin cargarlos ni descargarlos")
     commands.add_parser(
@@ -132,8 +132,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "api":
         import uvicorn
 
+        from docvernia.config import load_settings
         from docvernia.local_runtime import privacy_log_config
 
+        # uvicorn construye la app (y carga la configuración) dentro de su propio
+        # arranque: una configuración inválida acabaría en un traceback de pydantic
+        # que reimprime los valores rechazados (p. ej. credenciales en OLLAMA_BASE_URL)
+        # y en código 1. Validar antes, igual que el resto de subcomandos.
+        try:
+            load_settings()
+        except (ValueError, OSError):
+            print("CONFIG_INVALID: revisa .env y las variables de configuración.", file=sys.stderr)
+            return 2
         print("Docvernia API: http://127.0.0.1:8000 (loopback; logs privados)", file=sys.stderr)
         uvicorn.run(
             "docvernia.api:create_app",

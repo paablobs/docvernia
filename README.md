@@ -14,10 +14,10 @@ congelada encontró respuestas falsas y abstenciones incorrectas; véase
 Cierre funcional/documental de un prototipo, no aprobación de calidad general.
 [Publicación manual por el usuario](docs/publishing.md); este cierre no hace push.
 
-**Presentación:** [guion de demo60–90s y evidencia real](docs/demo.md).
+**Presentación:** [guion de demo 60–90 s y evidencia real](docs/demo.md).
 **Licencia:** [MIT para código propio](LICENSE), con
 [licencias y atribuciones de terceros/modelos por separado](THIRD_PARTY_NOTICES.md).
-No se distribuyen pesos. Captura UI no disponible en la demo09.3; no se ha inventado.
+No se distribuyen pesos. Captura UI no disponible en la demo 09.3; no se ha inventado.
 
 ## RAG y MCP no son lo mismo
 
@@ -449,7 +449,7 @@ navegador/host asistente operativo ni un vídeo. No reemplaza la evaluación con
   una tarea autorizada por vez, intención y cierre guardados, verificación y commit
   local explícito. No push ni creación de remotos sin petición del usuario.
 
-La [verificación de instalación limpia09.4](docs/clean-install.md), con
+La [verificación de instalación limpia 09.4](docs/clean-install.md), con
 [evidencia JSON real](docs/clean-install-evidence.json), instala ambos locks en
 una copia nueva, ejecuta doctor/index/ask, reinicia la API, recupera el mismo
 índice mediante búsqueda HTTP y MCP y pasa los checks. Usa únicamente archivos
@@ -458,5 +458,5 @@ existentes y permite cachés de paquetes: no es un sistema operativo virgen.
 Esa prueba de instalación por sí sola no certifica calidad general, GPU, host
 interactivo ni CI remota. El [balance final de v1](docs/v1-status.md) reúne los
 criterios y límites sin resolver los fallos conocidos ni repetir la evaluación.
-No queda próximo ID en el plan al cerrar09.5: se espera nueva autorización.
+No queda próximo ID en el plan al cerrar 09.5: se espera nueva autorización.
 Evidencia de hitos anteriores permanece en PROGRESS y Git.

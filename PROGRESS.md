@@ -1404,3 +1404,32 @@ uv run --locked --offline --project backend python evals/verify_final.py
 - Sin bloqueos del cierre documental. Todos los criterios del plan cerrados;
   esto no resuelve problemas conocidos ni habilita uso crítico/producción.
   **No existe próximo ID**: detenerse y esperar nueva petición del usuario.
+
+## 41. Revisión de código y PR solicitados por el usuario (2026-11-15 UTC)
+
+Sin ID en el plan: petición directa del usuario («revisar el repo, code-review y abrir un PR
+desde una rama nueva»). No se añade ni marca ninguna casilla de `DOCVERNIA_CODEX_PLAN.md`;
+«Próxima tarea: ninguna» sigue vigente. Push y PR autorizados por esa petición explícita.
+
+- Rama `fix/api-config-validation-and-docs` desde `master` (== `origin/master`, `6cf51d5`).
+- Hallazgo corregido: `docvernia api` con configuración inválida terminaba con traceback de
+  pydantic, código 1 y el valor rechazado reimpreso en stderr (p. ej. credenciales de
+  `OLLAMA_BASE_URL`); el resto de subcomandos ya devolvían `CONFIG_INVALID`/2. Ahora `api`
+  valida antes de arrancar uvicorn. Dos tests nuevos en `backend/tests/test_skeleton.py`
+  (fallan sin el cambio, pasan con él).
+- Docs/ayuda: espacios que faltaban en cuatro líneas de README y texto de `--help` obsoleto
+  («esqueleto»). No se tocaron locks, corpus, evidencias ni JSON congelados.
+- Línea base antes de editar: `UV_OFFLINE=true ./scripts/check.sh` → exit 0, 1165 pytest PASS.
+- Archivos propios: `backend/src/docvernia/cli.py`, `backend/tests/test_skeleton.py`,
+  `README.md`, `PROGRESS.md`. `test_api_command_binds_loopback` ahora parchea `load_settings`
+  (ya no depende del `.env`/entorno real).
+- Verificación (2026-11-15, sin Ollama/GPU/modelos): `UV_OFFLINE=true ./scripts/check.sh`
+  → exit 0, Ruff/formato PASS, **1167 pytest PASS** (+2 nuevos), ESLint, 70 Node PASS, build.
+  `uv run --locked --offline --project backend python evals/verify_final.py` → PASS 10 filas,
+  SHA original. `python3.12 scripts/test_verify_clean.py` → 17 tests OK. Los dos tests nuevos
+  FALLAN sin el cambio de `cli.py` (comprobado con stash) y PASAN con él. CI remota: no observada.
+- Commit local por asunto `fix(cli): validate config before starting the API; fix README spacing`;
+  hash con `git log -1 --oneline`. El «Último commit» de la cabecera no se toca: no hay ID de plan.
+- Observaciones sin cambiar (detalle en el cuerpo del PR): `answer.py` mapea fallos no-LLM
+  inesperados a `LLM_INVALID_RESPONSE`; `corpus.py` excluye directorios `index/`/`indexes/`;
+  el workflow corre dos veces por rama de PR; `check.sh` no cubre `scripts/`/`evals/`.
