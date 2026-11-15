@@ -10,6 +10,11 @@ una cita válida no demuestra que la afirmación esté respaldada. La evaluació
 congelada encontró respuestas falsas y abstenciones incorrectas; véase
 [Resultados y límites](#resultados-y-limites).
 
+**Presentación:** [guion de demo60–90s y evidencia real](docs/demo.md).
+**Licencia:** [MIT para código propio](LICENSE), con
+[licencias y atribuciones de terceros/modelos por separado](THIRD_PARTY_NOTICES.md).
+No se distribuyen pesos. Captura UI no disponible en la demo09.3; no se ha inventado.
+
 ## RAG y MCP no son lo mismo
 
 - **RAG:** recupera fragmentos, construye un contexto acotado y pide a `qwen3:4b`
@@ -415,6 +420,20 @@ Referencias oficiales consultadas el 2026-11-15:
 [CUDA en WSL / advertencia de drivers](https://docs.nvidia.com/cuda/wsl-user-guide/index.html),
 [GPU en WSL](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gpu-compute).
 Estas referencias son contexto, no autorización para sus recetas de instalación.
+
+## Licencias y demo
+
+El código/documentación propios y el corpus ficticio de este repositorio se
+ofrecen bajo [MIT](LICENSE). Las dependencias mantienen sus copyrights y licencias;
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) incluye inventario directo,
+textos originales y límites para empaquetado/transitivas. `qwen3:4b` usa Apache-2.0;
+`embeddinggemma` está sujeto a Gemma Terms of Use y su política, **no a MIT**.
+No se redistribuyen pesos ni se certifica cumplimiento de futuros servicios alojados.
+
+El [guion de demo](docs/demo.md) incluye consulta respaldada, fuente, abstención
+y lectura MCP, con [registro JSON de ejecución real](docs/demo/evidence.json).
+La captura UI no pudo obtenerse: el registro es de HTTP y SDK stdio, no de un
+navegador/host asistente operativo ni un vídeo. No reemplaza la evaluación congelada.
 
 ## Mapa del proyecto y continuidad
 
