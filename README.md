@@ -10,6 +10,10 @@ una cita válida no demuestra que la afirmación esté respaldada. La evaluació
 congelada encontró respuestas falsas y abstenciones incorrectas; véase
 [Resultados y límites](#resultados-y-limites).
 
+**Entrega v1:** [balance, pruebas y problemas pendientes](docs/v1-status.md).
+Cierre funcional/documental de un prototipo, no aprobación de calidad general.
+[Publicación manual por el usuario](docs/publishing.md); este cierre no hace push.
+
 **Presentación:** [guion de demo60–90s y evidencia real](docs/demo.md).
 **Licencia:** [MIT para código propio](LICENSE), con
 [licencias y atribuciones de terceros/modelos por separado](THIRD_PARTY_NOTICES.md).
@@ -451,5 +455,8 @@ una copia nueva, ejecuta doctor/index/ask, reinicia la API, recupera el mismo
 índice mediante búsqueda HTTP y MCP y pasa los checks. Usa únicamente archivos
 versionados más un arnés identificado por SHA; requiere toolchain y Ollama/modelos
 existentes y permite cachés de paquetes: no es un sistema operativo virgen.
-No declara cerrada toda la v1 ni calidad general, GPU, host interactivo o CI remota
-certificados. Evidencia de hitos anteriores permanece en PROGRESS y Git.
+Esa prueba de instalación por sí sola no certifica calidad general, GPU, host
+interactivo ni CI remota. El [balance final de v1](docs/v1-status.md) reúne los
+criterios y límites sin resolver los fallos conocidos ni repetir la evaluación.
+No queda próximo ID en el plan al cerrar09.5: se espera nueva autorización.
+Evidencia de hitos anteriores permanece en PROGRESS y Git.

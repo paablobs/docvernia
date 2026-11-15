@@ -1,12 +1,22 @@
 # Progreso de Docvernia
 
-- Última tarea completada: 09.4 — Verificación desde instalación limpia
+- Última tarea completada: 09.5 — Cerrar v1
 - Tarea en curso: ninguna
-- Próxima tarea: 09.5 — Cerrar v1; no iniciada, esperar autorización
-- Estado: 09.4 cerrada con instalación nueva/ask/reinicio/MCP/checks reales y evidencia pública; sin bloqueos del criterio, sin push
-- Último commit: cierre09.4 por asunto `test: verify clean installation with real Ollama and MCP`; consultar git log para hash definitivo. Base/origin e9329da, publicación solo por petición separada.
+- Próxima tarea: ninguna — plan v1 terminado; esperar nueva autorización
+- Estado: v1 cerrada como prototipo local funcional/documentado; 34 criterios revisados, fallos y límites conservados, sin bloqueos del cierre documental
+- Último commit: cierre09.5 por asunto `docs: close v1 with evidence, limitations and publication guide`; consultar git log para hash definitivo. Base/origin207ee3e publicado por petición anterior; este cierre solo local, sin push/tag/release.
 
 ## Estado para retomar
+
+**Cierre09.5,2026-11-15UTC.** Solo siguiente pendiente tras instrucciones completas y Git207ee3e limpio-sincronizado, sin interrupción; inicio/avance guardados antes del cierre. Balance docs/v1-status.md contrasta definiciónv1/evidencia real/pruebas nuevas/fallos/limitaciones y problemas pendientes, docs/publishing.md contiene rutas manuales origin existente/repo vacío nuevo, README/plan coherentes. Nuevos checks20:30:20–20:32:14UTC PASS:1165pytest103.02s/337warningsChroma existentes/70Node0skips/Ruff52/ESLint/typecheckVitebuild/17helpers1.213s/Ruff2scripts/verificador offline08.4SHAoriginalhumanNOT_VERIFIED;122archivos protegidos byteidénticos/3evidencias JSON intactas/62links22bash10escenariosGitSIMULADO. Critic e147d370/verifier cb8cda19 PASS documentales completos leídos, principal verifica cierre administrativo/Git. Solo09.5checkbox/34criterios cerrados, cinco rutas propias/commit local por asunto de cabecera con identidad existente, no push/remotos/config global/tag/release. No se repitieron instalación/indexado/ask/evaluación real/reservada ni se cambiaron producto/deps/modelos/drivers/corpus/índices/reportes. Falsedades/abstención2de3FAIL80%/inyección/latencias se conservan; CI remota/GPU/host interactivo/UI nueva/secretos-historial/legal exhaustivos no certificados. No bloqueos de este criterio, tampoco calidad general o producción aprobadas. **No hay próximo ID** ni trabajo nuevo autorizado; siguiente acción esperar petición y reconciliar Git/plan/progreso antes de actuar. Detalle sección40.
+
+### Historial09.5 — Intención y verificación previas al cierre
+
+**Inicio09.5,2026-11-15UTC.** AGENTS35/plan320/PROGRESS1304 leídos íntegros antes de editar, Gitstatus/diffs staged-unstaged/untracked limpios y HEAD/origin207ee3e sincronizados tras push anterior pedido separadamente. No tarea interrumpida; única pendiente09.5. Intención ANTES de implementación: revisar TODO/definiciónv1 contra evidencia existente, documentar comportamiento real/pruebas/limitaciones y problemas pendientes (sin inventar tareas ni repetir entregas); preparar instrucciones de publicación para usuario, distinguiendo origin ya existente de crear repo vacío nuevo, nunca ejecutarlas aquí. Guardar resumen final y enlaces README, mantener protocolo/plan única fuente TODO. Verificar documentos/comandos sintácticamente, integridad de código/locks/corpus/reportes y checks modelo-free apropiados; conservar 08.4/fallos/denominadores/alcance histórico09.4 y separar resultados nuevos. Sin reinstalación/index/ask/evaluación real/reservadas/retuning/UI/host/GPU ni producto/deps/modelos/drivers/Ollamaglobals/config Git/remotos/push/tag/release. Principal único escritor/ejecutor; revisión readonly acotada si aporta valor, commit local explícito con identidad existente. Siguiente acción: leer README/evidencias actuales y fuentes oficiales GitHub para guía, redactar cierre documental y verificar antes de marcar SOLO09.5.
+
+**Avance09.5,2026-11-15T20:32UTC.** Guardados docs/v1-status.md (matriz definiciónv1/evidencia real/denominadores/fallos/problemas conocidos/sin próximos IDs) y docs/publishing.md (manual Aorigin existente/Brepo nuevo vacío, credenciales fueraURLs/sinforce/noejecución). README enlaza cierre sin calidad ficticia. Principal verificó guardas:122rutas protegidas byteidénticas a207ee3e, tres evidencias JSON SHAintactas,34IDs únicos/solo09.5pendiente,62enlaces/anchors22bashsyntax10escenariosGitSIMULADO (sincreación/fetch/pushreal). Nuevoschecks20:30:20–20:32:14UTC PASS: Ruff52/1165pytest103.02s337warningsChroma existentes visibles/ESLint70Node0skips/typecheckVitebuild178/17helpers1.213s/Ruff2scripts/verify_finaloffline10filasSHAoriginalhumanNOT_VERIFIED. No nueva inferencia, instalaciones, reportes reales ni llamadas remotasGit. Fullcritic e147d370-fa0a-48c7-8c0c-c9d37c68c1f5 leído PASS estático sin defectos accionables/noejecución propia; no certifica runtime/humano/legal/remoto. Falta reconciliación independiente de criterios/evidencias si aporta valor, guardas finales, marcar SOLO09.5/cerrarPROGRESS y commit local explícito. No09.4redo/push/tag/release.
+
+### Historial09.4 (cerrada; publicación posterior autorizada reconciliada arriba)
 
 **Cierre09.4,2026-11-15UTC.** Misma corrida recuperada tras cancelación terminada PASS, sin repetirask: entorno nuevo desde archivos versionados/overlay SHA explícito, locks/doctor/index87chunks/únicoaskHTTP200/otroPIDAPI+búsqueda/MCPstdio real/checks. Guía/README/evidencia pública guardados sin rutas personales ni archivos privados necesarios; prerrequisitos toolchain/Ollama/modelos y cachés permitidos explícitos, no OS virgen. Primer intento FAILED detenido antesask para corregir arnés conservado, ninguna respuesta descartada. Nuevos1165backend/70Node/lint/typecheck/build +17helpers y guardas offline/frozen08.4 PASS,337warningsChroma existentes visibles. Criticb606bdd1/verifiera3c716fb PASS completos leídos con límites, principal verifica cierre y solo09.4 checkbox; detalle sección39. Siete rutas propias/commit local por asunto de cabecera, sin push. No producto/deps/locks/modelos/drivers/globals/corpus/reporte08.4/índice principal reconstruidos; metadata original conserva tresSHA, no auditoría de todo fichero operativo Chroma. Sin bloqueo de09.4; no certifica calidad general/UI/GPU/host interactivo/CI remota ni cierra v1. Siguiente09.5 no iniciada y requiere autorización.
 
@@ -1116,6 +1126,8 @@ Seis rutas documentales/commit local de cierre por asunto de cabecera, sin push.
 
 - 2026-11-15 — 09.4 iniciada con lectura completa/Git e9329da limpio reconciliados e intención guardada; arnés portable/17tests/guía/evidencia pública. Primer intentoFAILED detenido antesask por hallazgos del arnés corregidos; segundo entorno nuevo continuó MISMA corrida tras cancelación y pasó locks/doctor/index87chunks/ask/reinicio/búsquedaHTTP+SDKMCP/checks.1165backend/70Node/Ruff/ESLint/TS/build/guardas offline/frozen08.4 PASS,337warningsChroma existentes visibles; critic/verifier finales PASS read-only. **09.4 completada** con prerrequisitos y alcance explícitos, siete rutas propias/commit local sin push; siguiente09.5 no iniciada.
 
+- 2026-11-15 — 09.5 iniciada con instrucciones completas/Git207ee3e limpio-sincronizado e intención guardada. Balance de definiciónv1/evidencia real/pruebas/límites/problemas conocidos y publicación manual diferenciando origin existente de repo nuevo vacío; sin ejecutar publicación. Nuevos1165backend/70Node/17helpers/linttypecheckbuild/verificador08.4 y guardas122archivos3SHA62links22bash10simulaciones PASS;337warningsChroma existentes visibles, critic/verifier read-only PASS completos leídos. **09.5 completada**, solo su checkbox y cinco rutas propias para commit local por asunto de cabecera, no push. Plan v1 terminado; no hay siguiente ID ni autorización de nuevas tareas, sin bloqueos documentales ni garantía de calidad general.
+
 ## 36. Tarea09.1 — Automatizar checks (2026-11-15 UTC)
 
 **CERRADA.** Solo .github/workflows/checks.yml, docs/ci.md, plan y progreso; cuatro rutas propias. Base154f1e1 con cierre08.4 local, origin1c0808f/ahead1 al inicio, sin interrupción ni cambios ajenos. Inicio guardado antes de implementar; principal único escritor/ejecutor del commit local, no push ni configuración Git modificada. No09.2README/arquitectura,09.3demo/licencia,09.4instalaciónRAGlimpia ni09.5.
@@ -1302,3 +1314,93 @@ modelos/drivers/Ollama/globales/corpus/frozen08.4 ni reconstrucción del índice
 UI/GPU/host interactivo/CI remota ni corrección de fallos semánticos históricos; no v1 cerrada.
 Sin bloqueos de este criterio. Plan únicamente09.4 marcada; siguiente **09.5**, no iniciada y
 requiere autorización. Siete rutas propias guardadas para commit local explícito; no push.
+
+## 40. Tarea09.5 — Cerrar v1 (2026-11-15 UTC)
+
+**CERRADA como entrega funcional/documental de prototipo local.** No aprobación de
+calidad factual, producción, benchmark ciego o seguridad universal. Única pendiente
+al inicio, sin tarea interrumpida ni cambios ajenos. AGENTS35/plan320/PROGRESS1304
+leídos íntegros antes de editar; Git207ee3e limpio-sincronizado tras publicación
+explícita anterior reconciliada. Intención guardada antes de implementación.
+
+### Entrega y decisiones
+
+- Se revisaron los34IDs TODO y la definición de v1 contra evidencias ya observadas,
+  sin repetir tareas completas. Plan conserva la lista única: solo09.5checkbox
+  cambió, cabecera distingue contexto histórico de estado entregado y apunta al balance.
+- `docs/v1-status.md`: comportamiento real RAG/MCP/UI/CLI, matriz de criterios
+  y evidencia, demo09.3 e instalación09.4 fechadas, evaluación08.4/denominadores,
+  verificación09.5 separada, registro de problemas conocidos/no verificados.
+  No nueva lista de tareas/IDs ni arreglos/tuning encubiertos.
+- `docs/publishing.md`: instrucciones exclusivamente manuales, origen actual ya
+  existente/master frente a crear repo GitHub vacío solo si no hay origin.
+  Revisar archivos/historia/derechos/visibilidad/credenciales, no tokensURLs,
+  no `git add .`, force, cambio remoto o rebase/merge automático; comprobar SHA
+  tras push eventual. Este cierre NO ejecutó esas instrucciones.
+- README enlaza balance/publicación; cierre de instalación09.4 no se confunde
+  con certificación general. Documentos históricos y sus próximosIDs quedan
+  como registros fechados, no estado actual. MIT/Gemma/terceros sin modificaciones.
+- Fuentes GitHub oficiales consultadas solo lectura: agregar código local,
+  administrar remotos y secret scanning. Primera URL antigua devolvió404;
+  búsqueda encontró ruta actual de migrations usada en la guía, sin utilizar
+  sus ejemplos automáticos de creación/push/add global.
+
+### Verificación NUEVA09.5 ejecutada por principal
+
+2026-11-15T20:30:20–20:32:14UTC, sin Ollama/GPU/modelos/índice real:
+
+```bash
+UV_OFFLINE=true ./scripts/check.sh
+python3.12 scripts/test_verify_clean.py
+uv run --locked --offline --project backend ruff check scripts/verify_clean.py scripts/test_verify_clean.py
+uv run --locked --offline --project backend ruff format --check scripts/verify_clean.py scripts/test_verify_clean.py
+uv run --locked --offline --project backend python evals/verify_final.py
+```
+
+- PASS Ruff52/formato, **1165pytest en103.02s**, **337warningsChroma legacy config
+  existentes visibles**, ESLint, **70Node PASS/0skips**, TypeScript/Vite8.3.5build178.
+- **17helpers PASS1.213s**, Ruff/formato2scripts. No cambios en tests para producir
+  éxito; no ejecutar arnés `--run`, demo, instalación o evaluación real de nuevo.
+- Verificador08.4 offline **PASS10filas**/SHAoriginal, summary intacto y
+  `human_review: NOT_VERIFIED`: no autentica personas ni revoca confirmación global
+  previa. No nueva corrida ni selección/corrección de respuestas.
+- Guarda temporal fuera del repositorio comprueba **122archivos protegidos
+  byteidénticos a207ee3e**, locks/core/corpus/dataset/código/evidencias sin cambios;
+  **3JSON publicados SHAintactos**, incluyendo08.4
+  `ccc9b1411092cf73572ef40859ce1ad521f98d6476128158eb2b5ca57c1c024e`.
+- **34IDs únicos**, solo09.5checkbox permitido, coherencia header/cierre sin
+  siguienteID; **62enlaces/anchors**, **22bloquesBash bash-n**; docs nuevas sin
+  rutas personales/temporales. Claims de métricas/demo/tiempos comparados con
+  JSONs inmutables. Árbol versionado sin ubicaciones privadas/runtime conocidas,
+  NO auditoría exhaustiva de secretos/historial ni garantía jurídica.
+- **10escenarios Git SIMULADO**, sin creación/configuración/fetch/push real:
+  origin existente no se sobreescribe, HTTPS válido con origin ausente permitido,
+  URLtoken/http/vacía/shell rechazada, árbol sucio/HEADdetached no hacen push,
+  fallo fetch detiene antes de consultar referencias potencialmente viejas.
+- Logs completos leídos: /tmp/docvernia-09.5-checks.log y -verify.log; guardas
+  finales --closed, diffcheck y revisión del stage exacto/bytes antes del commit.
+  Temporales no son prerrequisitos personales para usar/reproducir los comandos.
+
+### Revisión y cierre
+
+- Trustedsettings/perfilesuser critic/verifier/skill leídos, sin overridesconflictos;
+  delegación nativa fresh/userScope/read-only, principal único escritor/ejecutor.
+- Critic`e147d370-fa0a-48c7-8c0c-c9d37c68c1f5` **PASS sin defectos accionables**,
+  informe completo leído. Verifier`cb8cda19-3f43-408d-a91d-820d07b29b5b`
+  **PASS criterio documental/definiciónv1 acotada**, informe completo leído;
+  admincheckbox/progreso/commit eran pendientes al leer, principal los verifica.
+  No ejecutaron shell/tests/red/inferencia ni certificaron runtime/humano/legal/
+  remoto. Ningún run fallido/pendiente ni sustitución de proveedor/modelo.
+- Fallos semánticos originales retenidos: hit7/7/MRR6/7/citas8/8 NOentailment,
+  abstención2/3<80%, falsaabstención1/error1/status7/10NOaccuracy, falsedades sobre
+  payloads y SLA99.99;04.4canary/inyección/0RPS tampoco corregidos. CIremota,
+  GPU efectiva/hostinteractivo/capturaUI nueva no certificados; informe de
+  auditoría npm anterior no equivale a auditoría de seguridad actual.
+- **Cinco rutas propias**: README.md, DOCVERNIA_CODEX_PLAN.md, PROGRESS.md,
+  docs/v1-status.md, docs/publishing.md. Stage explícito con identidad existente,
+  commit local por asunto `docs: close v1 with evidence, limitations and publication guide`.
+  Sin producto/deps/locks/modelos/drivers/Ollamaglobals/configGit/remotos/push/tag/
+  release/deploy/corpus/índices ni reportes originales modificados.
+- Sin bloqueos del cierre documental. Todos los criterios del plan cerrados;
+  esto no resuelve problemas conocidos ni habilita uso crítico/producción.
+  **No existe próximo ID**: detenerse y esperar nueva petición del usuario.

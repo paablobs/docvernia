@@ -1,6 +1,8 @@
 # Docvernia — Plan ejecutable para Codex · v1
 
-Fecha: 1 de noviembre de 2026. Estado: planificación; implementación pendiente.
+Fecha original: 1 de noviembre de 2026. Estado al 15 de noviembre de 2026: **v1 cerrada como prototipo local funcional/documentado**, no certificación de calidad general ni producción.
+
+Los 34 criterios del TODO están cerrados con su evidencia y límites; el [balance final](docs/v1-status.md) conserva problemas pendientes y fallos reales. [PROGRESS.md](PROGRESS.md) registra continuidad y verificaciones; [publicación manual](docs/publishing.md), sin push en09.5. No hay próximo ID: cualquier trabajo nuevo requiere autorización.
 
 ## 1. Objetivo
 
@@ -9,6 +11,8 @@ Construir un asistente local para consultar documentación Markdown de un reposi
 El proyecto demuestra ingesta, chunking, embeddings, recuperación vectorial, generación fundamentada, integración MCP y evaluación reproducible. No se entrena un modelo. No requiere servicios pagos ni cuentas adicionales para su ejecución local.
 
 ## 2. Contexto confirmado y alcance
+
+Contexto confirmado **al inicio del plan**: las referencias a carpeta inexistente y GPU describen ese momento, no el estado actual ni mediciones nuevas. El cierre y alcance observado se documentan arriba y en el balance final.
 
 - Windows 11, Ubuntu sobre WSL 2, 32 GB de RAM del equipo y hasta 24 GB disponibles en WSL.
 - NVIDIA RTX 3070 de 8 GB de VRAM. Ollama ya instalado; qwen3:4b verificado con 100 % GPU y contexto de 4096.
@@ -235,7 +239,8 @@ Cada casilla es una unidad de ejecución. Dependencia por defecto: la tarea ante
   - Verificado2026-11-15: docs/demo.md y registro real HTTP/SDKstdioMCP; consulta respaldada/fuente exacta/abstención, corpus ficticio incluido e intacto. Captura UI no disponible por timeout CDP previo a /ask; no inventada ni sustituida por fixtures. LICENSE MIT propio y avisos/textos28dependencias directas + modelos separados, Gemma no MIT/sin pesos; no auditoría legal/transitiva global. PASS74enlaces19bash1Python/licencias-textos-SHA/procedencia/112archivos protegidos-reporte08.4 intactos,1165backend/70Node/Ruff/ESLint/typecheck/build/verificador offline; critic/verifier read-only PASS con límites. Detalle/depuración/cierre PROGRESS sección38; sin cambios de producto/locks/modelos/globals/push ni instalación limpia09.4. Siguiente09.4 no iniciada.
 - [x] **09.4 — Verificación desde instalación limpia.** Crear entorno nuevo, instalar con lockfiles, doctor, indexar, preguntar, reiniciar, consultar vía MCP y ejecutar checks. Cierre: sin depender de archivos privados o rutas personales del desarrollador.
   - Verificado 2026-11-15: arnés portable scripts/verify_clean.py y guía/evidencia pública docs/clean-install.md + docs/clean-install-evidence.json. Copia nueva desde e9329da más overlay SHA explícito, HOME/venv/npm/índice nuevos, sin .env/archivos privados; toolchain/Ollama/modelos existentes y cachés permitidos, no OS virgen. Misma corrida recuperada tras cancelación19:08:28–19:48:53UTC PASS: locks/doctor/10docs87chunks768medida/0errores, únicoaskHTTP200/answered89973ms/fuente exacta, otroPIDAPI/mismo documento+búsqueda real, SDKstdioMCP3tools10docs/get/search. Inputs/locks/ACTIVE/digests estables; intento inicialfailed conservado y detenido durante index antesask para corregir arnés, no respuesta descartada. PASS1165pytest/337warningsChroma existentes/70Node0skip/Ruff/ESLint/typecheck/build,17tests arnés/guardas offline/verificador08.4 intacto, critic/verifier read-only PASS con límites. Detalle PROGRESS sección39. Sin cambios de producto/deps/modelos/drivers/globals/índice principal ni reservadas/push; no certifica calidad/GPU/UI/host interactivo/CI remota. Siguiente09.5 no iniciada.
-- [ ] **09.5 — Cerrar v1.** Revisar TODO, actualizar progreso y documentar problemas pendientes. Preparar instrucciones para que el usuario cree el repo GitHub y haga push; no ejecutar publicación sin pedido. Cierre: resumen final de comportamiento, pruebas reales y límites.
+- [x] **09.5 — Cerrar v1.** Revisar TODO, actualizar progreso y documentar problemas pendientes. Preparar instrucciones para que el usuario cree el repo GitHub y haga push; no ejecutar publicación sin pedido. Cierre: resumen final de comportamiento, pruebas reales y límites.
+  - Verificado 2026-11-15: docs/v1-status.md contrasta definiciónv1 con evidencia fechada/pruebas reales/fallos y problemas pendientes; docs/publishing.md distingue origin existente de repo nuevo vacío, publicación manual sin ejecutar; README/plan/progreso coherentes. Nuevos checks sin modelos PASS1165pytest/337warningsChroma existentes/70Node0skip/Ruff52/ESLint/typecheck/build/17helpers/Ruff2scripts/verificador offline08.4 SHAoriginal/humanNOT_VERIFIED; guardas122archivos protegidos byteidénticos/3evidencias JSON intactas/34IDs únicos/62links22bash10casosGitSIMULADO. Critic/verifier read-only PASS documental con límites, cierre administrativo y commit propios verificados por principal. Detalle PROGRESS sección40. Sin nueva inferencia/evaluación/indexado/instalación/globals/modelos/configuraciónGit/remotos/push/tag/release, sin alterar métricas ni resolver alucinaciones/abstención/CI/GPU/host/UI pendientes. No hay siguiente ID ni tarea nueva autorizada.
 
 ## 6. Flujo de uso esperado
 
