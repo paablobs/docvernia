@@ -1,7 +1,7 @@
-"""Construcción explícita de adaptadores locales; no ejecuta inferencia ni pull.
+"""Explicit construction of local adapters; it runs no inference or pull.
 
-No modificar llama_index.core.Settings: los futuros servicios deben recibir estos
-objetos explícitamente, nunca dejar que LlamaIndex elija un proveedor por defecto.
+Do not modify llama_index.core.Settings: future services must receive these
+objects explicitly, never letting LlamaIndex pick a default provider.
 """
 
 import json
@@ -23,10 +23,10 @@ def _strip_credentials(request: httpx.Request) -> None:
 
 
 class _NoExternalCredentials(httpx.Auth):
-    """Ollama SDK hereda OLLAMA_API_KEY; eliminarla antes de cualquier envío.
+    """The Ollama SDK inherits OLLAMA_API_KEY; remove it before anything is sent.
 
-    HTTPX adapta auth_flow a sync y async. No se modifica os.environ ni el SDK;
-    trust_env=False también evita proxies, netrc y configuración TLS ambiental.
+    HTTPX adapts auth_flow to sync and async. os.environ and the SDK are not modified;
+    trust_env=False also avoids proxies, netrc and ambient TLS configuration.
     """
 
     def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request]:
@@ -35,11 +35,11 @@ class _NoExternalCredentials(httpx.Auth):
 
 
 class _EmbeddingHTTPPolicy(httpx.Auth):
-    """Política sync/async: sin credenciales y respuesta cruda validada antes del SDK.
+    """Sync/async policy: no credentials and the raw response validated before the SDK.
 
-    Auth es el punto público compartido por ambos clientes de esta integración.
-    requires_response_body evita hooks sync incompatibles con el cliente async.
-    No cambiar la política del LLM ni registrar cuerpos/headers.
+    Auth is the public point shared by both clients of this integration.
+    requires_response_body avoids sync hooks that are incompatible with the async client.
+    Do not change the LLM policy nor log bodies/headers.
     """
 
     requires_request_body = True
@@ -53,18 +53,18 @@ class _EmbeddingHTTPPolicy(httpx.Auth):
                 body = response.json()
                 sent = json.loads(request.content)
             except ValueError:
-                raise EmbeddingError("EMBED_INVALID_RESPONSE", "JSON no válido.") from None
+                raise EmbeddingError("EMBED_INVALID_RESPONSE", "Invalid JSON.") from None
             if not isinstance(body, dict):
-                raise EmbeddingError("EMBED_INVALID_RESPONSE", "Respuesta no válida.")
+                raise EmbeddingError("EMBED_INVALID_RESPONSE", "Invalid response.")
             count = len(sent["input"]) if isinstance(sent["input"], list) else 1
             _validated_vectors(body.get("embeddings"), count)
 
 
 class LocalOllamaEmbedding(OllamaEmbedding):
-    """Extensión mínima del adaptador fijado: no truncar ni perder cardinalidad.
+    """Minimal extension of the pinned adapter: do not truncate nor lose cardinality.
 
-    Solo aquí se accede a clientes privados de la integración, no del SDK HTTPX.
-    Ollama Client.close/AsyncClient.close son métodos públicos en el SDK fijado.
+    Only here are the integration's private clients accessed, not the HTTPX SDK's.
+    Ollama Client.close/AsyncClient.close are public methods in the pinned SDK.
     """
 
     def get_general_text_embeddings(self, texts: list[str]) -> list[list[float]]:
@@ -94,11 +94,11 @@ class LocalOllamaEmbedding(OllamaEmbedding):
         return (await self.aget_general_text_embeddings([prompt]))[0]
 
     def close(self) -> None:
-        """Cerrar sync; el servicio sync nunca abre conexiones en el cliente async."""
+        """Close sync; the sync service never opens connections in the async client."""
         self._client.close()
 
     async def aclose(self) -> None:
-        """Quien use métodos async debe esperar esta limpieza, en su mismo event loop."""
+        """Whoever uses async methods must await this cleanup, in the same event loop."""
         try:
             self.close()
         finally:
@@ -106,7 +106,7 @@ class LocalOllamaEmbedding(OllamaEmbedding):
 
 
 class LLMResponseError(ValueError):
-    """Respuesta cruda inválida, antes de coerciones del SDK; nunca incluye payload."""
+    """Invalid raw response, before SDK coercions; never includes the payload."""
 
 
 class _LLMHTTPPolicy(_NoExternalCredentials):
@@ -119,8 +119,8 @@ class _LLMHTTPPolicy(_NoExternalCredentials):
     def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response, None]:
         _strip_credentials(request)
         if request.url.path == "/api/chat":
-            # SDK 0.6.3 no expone estos campos del servidor 0.40.13. Reconstruir
-            # con API pública HTTPX, sin tocar _client/_request ni headers privados.
+            # SDK 0.6.3 does not expose these server 0.40.13 fields. Rebuild
+            # with the public HTTPX API, without touching _client/_request nor private headers.
             body = json.loads(request.read())
             body.update(truncate=False, shift=False)
             headers = request.headers.copy()
@@ -135,7 +135,7 @@ class _LLMHTTPPolicy(_NoExternalCredentials):
             )
         response = yield request
         if request.url.path == "/api/tags" and response.is_success:
-            # El SDK también omite remote_host/remote_model de los tags.
+            # The SDK also omits remote_host/remote_model from the tags.
             try:
                 tags = response.json()
                 models = tags["models"]
@@ -150,7 +150,7 @@ class _LLMHTTPPolicy(_NoExternalCredentials):
             except (ValueError, KeyError, TypeError, AttributeError):
                 raise LLMResponseError("LLM_PROFILE") from None
         if request.url.path == "/api/show" and response.is_success:
-            # ShowResponse del SDK omite system/messages: comprobar crudo antes.
+            # The SDK ShowResponse omits system/messages: check the raw response first.
             try:
                 shown = response.json()
             except ValueError:
@@ -195,10 +195,10 @@ class LocalOllama(Ollama):
 
 
 def create_llm(settings: Settings) -> LocalOllama:
-    """Construir sin red, contexto auto-detectado, fallback ni estado global.
+    """Build without network, auto-detected context, fallback or global state.
 
-    num_predict limita la salida de Ollama; metadata.num_output del adaptador
-    instalado es un default del SDK, no usarlo como presupuesto en la futura 04.x.
+    num_predict limits Ollama's output; the installed adapter's metadata.num_output
+    is an SDK default, do not use it as a budget in the future 04.x.
     """
     kwargs = {
         "host": str(settings.ollama_base_url),
@@ -227,7 +227,7 @@ def create_llm(settings: Settings) -> LocalOllama:
 
 
 def create_embed_model(settings: Settings) -> LocalOllamaEmbedding:
-    """Construir sin red/dimensión fija; llamadas posteriores usan truncate=False."""
+    """Build without network/fixed dimension; later calls use truncate=False."""
     return LocalOllamaEmbedding(
         model_name=settings.embed_model,
         base_url=str(settings.ollama_base_url),

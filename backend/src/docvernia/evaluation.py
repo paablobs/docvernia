@@ -41,6 +41,11 @@ class Evidence(BaseModel):
     quote: str = Field(min_length=1)
 
 
+# Canonical abstention text(s) of earlier product versions. The frozen 08.4 dataset records the
+# Spanish text the evaluated product returned; it stays valid input and is not rewritten.
+LEGACY_INSUFFICIENT_MESSAGES = ("No encontré información suficiente en la documentación indexada",)
+
+
 class Case(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
     schema_version: Literal[1]
@@ -92,7 +97,7 @@ class Case(BaseModel):
             ids
             or self.evidence
             or not self.abstention_reason
-            or self.reference_answer != INSUFFICIENT_MESSAGE
+            or self.reference_answer not in (INSUFFICIENT_MESSAGE, *LEGACY_INSUFFICIENT_MESSAGES)
             or "unsupported" not in self.tags
         ):
             raise ValueError("Invalid negative")
@@ -627,7 +632,7 @@ def main(argv=None) -> int:
         print("EVAL_CANCELLED", file=sys.stderr)
         return 130
     except (EvaluationError, ValueError, OSError):
-        print("EVAL_FAILED: configuración/datos/reporte inválidos", file=sys.stderr)
+        print("EVAL_FAILED: invalid configuration/data/report", file=sys.stderr)
         return 2
 
 

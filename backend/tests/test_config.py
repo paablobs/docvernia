@@ -178,12 +178,12 @@ def test_symlink_overlap_is_detected(tmp_path: Path) -> None:
 @pytest.mark.parametrize("root", ["relative", "", "./project"])
 def test_relative_root_rejected(root: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DOCVERNIA_ROOT", root)
-    with pytest.raises(ValueError, match="ruta absoluta"):
+    with pytest.raises(ValueError, match="absolute path"):
         load_settings()
 
 
 def test_missing_root_rejected(tmp_path: Path) -> None:
-    with pytest.raises(ValueError, match="directorio existente"):
+    with pytest.raises(ValueError, match="existing directory"):
         load_settings(tmp_path / "absent")
 
 

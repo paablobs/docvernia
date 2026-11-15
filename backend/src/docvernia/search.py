@@ -1,4 +1,4 @@
-"""Recuperación vectorial explícita; sin contexto, generación ni abstención."""
+"""Explicit vector retrieval; no context, generation or abstention."""
 
 from dataclasses import asdict, dataclass
 
@@ -26,7 +26,7 @@ class SearchHit:
 
 
 class SearchError(Exception):
-    """Código estable y mensaje fijo: nunca incluir query, texto o payload remoto."""
+    """Stable code and fixed message: never include the query, text or remote payload."""
 
     def __init__(self, code: str, message: str) -> None:
         self.code = code
@@ -34,10 +34,10 @@ class SearchError(Exception):
 
 
 class SearchService:
-    """Una operación sin caché, con snapshot lógico cooperante y spec actual.
+    """One operation without a cache, with a cooperating logical snapshot and the current spec.
 
-    Mantener fuentes estables: flock no obliga a editores ni certifica pesos/textos.
-    Valida procedencia de los hits, no audita registros que no fueron recuperados.
+    Keep sources stable: flock does not bind editors nor certify weights/texts.
+    It validates the provenance of the hits; it does not audit records that were not retrieved.
     """
 
     def __init__(self, settings: Settings) -> None:
@@ -46,18 +46,18 @@ class SearchService:
     def _validate(self, query: str, top_k: int | None = None) -> int:
         limit = self._settings.retrieval_top_k if top_k is None else top_k
         if type(limit) is not int or not 1 <= limit <= 20:
-            raise SearchError("SEARCH_INPUT", "top_k debe ser entero entre 1 y 20.")
+            raise SearchError("SEARCH_INPUT", "top_k must be an integer between 1 and 20.")
         if (
             not isinstance(query, str)
             or not query.strip()
             or "\x00" in query
             or len(query) > self._settings.max_question_chars
         ):
-            raise SearchError("SEARCH_INPUT", "Consulta vacía, inválida o demasiado larga.")
+            raise SearchError("SEARCH_INPUT", "Empty, invalid or too long query.")
         try:
             query.encode("utf-8", errors="strict")
         except UnicodeEncodeError:
-            raise SearchError("SEARCH_INPUT", "Consulta UTF-8 inválida.") from None
+            raise SearchError("SEARCH_INPUT", "Invalid UTF-8 query.") from None
         return limit
 
     def search(self, query: str, top_k: int | None = None) -> tuple[SearchHit, ...]:
@@ -70,17 +70,17 @@ class SearchService:
             raise
         except (StorageError, CorpusError, DoctorError, EmbeddingError) as error:
             raise SearchError(
-                error.code, "Revisar índice, fuentes y Ollama; reindexar si cambió."
+                error.code, "Check the index, sources and Ollama; reindex if it changed."
             ) from None
         except KeyboardInterrupt:
-            raise SearchError("SEARCH_CANCELLED", "Búsqueda cancelada.") from None
+            raise SearchError("SEARCH_CANCELLED", "Search cancelled.") from None
         except Exception:
             raise SearchError(
-                "SEARCH_FAILED", "No se pudo validar búsqueda; revisar índice."
+                "SEARCH_FAILED", "Could not validate the search; check the index."
             ) from None
 
     def _search_locked(self, query: str, limit: int) -> tuple[SearchHit, ...]:
-        """Solo composición interna: caller posee index SH y AI EX hasta el cierre."""
+        """Internal composition only: the caller holds index SH and AI EX until closing."""
         active = read_active(self._settings.index_dir)
         generations = self._settings.index_dir / "generations"
         _directory(generations)
@@ -97,7 +97,7 @@ class SearchService:
                 metadata["chunking_fingerprint"] = document.chunking_fingerprint
                 chunks[chunk.chunk_id] = (chunk, metadata)
         if len(chunks) != active.chunks:
-            raise SearchError("SEARCH_CHANGED", "Fuentes cambiaron; reindexar.")
+            raise SearchError("SEARCH_CHANGED", "Sources changed; reindex.")
         identity = embedding_identity(self._settings)
         with EmbeddingService(create_embed_model(self._settings)) as embeddings:
             batch = embeddings.embed_query(query)
@@ -105,7 +105,7 @@ class SearchService:
             embedding_identity(self._settings) != identity
             or canonical_model(batch.model_name) != identity.model_name
         ):
-            raise SearchError("SEARCH_MODEL_CHANGED", "Modelo cambió; reindexar.")
+            raise SearchError("SEARCH_MODEL_CHANGED", "Model changed; reindex.")
         expected = IndexSpec(
             embedding_model=identity.model_name,
             embedding_digest=identity.digest,
@@ -115,10 +115,10 @@ class SearchService:
         hits = []
         with IndexStore.open(container / "index", expected) as store:
             if store.manifest.fingerprint != active.manifest_sha256 or store.count != active.chunks:
-                raise StorageError("INDEX_ACTIVE", "Generación inválida; reindexar.")
+                raise StorageError("INDEX_ACTIVE", "Invalid generation; reindex.")
             for node, score in store.query(batch.vectors[0], limit):
                 if node.node_id not in chunks:
-                    raise StorageError("INDEX_RECORD", "Chunk ajeno al corpus; reindexar.")
+                    raise StorageError("INDEX_RECORD", "Chunk foreign to the corpus; reindex.")
                 chunk, metadata = chunks[node.node_id]
                 if (
                     node.text != chunk.text
@@ -126,7 +126,7 @@ class SearchService:
                     or node.source_node is None
                     or node.source_node.node_id != chunk.document_id
                 ):
-                    raise StorageError("INDEX_RECORD", "Procedencia inválida; reindexar.")
+                    raise StorageError("INDEX_RECORD", "Invalid provenance; reindex.")
                 hits.append(
                     SearchHit(
                         chunk.chunk_id,
@@ -140,5 +140,5 @@ class SearchService:
                     )
                 )
         if corpus_fingerprint(read_corpus(self._settings).documents) != fingerprint:
-            raise SearchError("SEARCH_CHANGED", "Fuentes cambiaron; reindexar.")
+            raise SearchError("SEARCH_CHANGED", "Sources changed; reindex.")
         return tuple(hits)

@@ -22,19 +22,26 @@ No weights are distributed. A UI screenshot was not available for demo 09.3; non
 ## Language
 
 Documentation, code comments, CLI/API messages and the UI are in English. The following
-are deliberately **left in Spanish** because they are frozen evidence or data:
+are deliberately **left in Spanish** because they are data or dated evidence:
 
 - the fictitious sample corpus in `examples/docs/` (Brisal 0.4) and the evaluation
   questions in `evals/questions.jsonl` (the sample queries below are Spanish for that reason);
 - the frozen evaluation and recorded evidence (`evals/final-evaluation.json`,
-  `docs/*evidence*.json`) and the historical log in [PROGRESS.md](PROGRESS.md);
-- seven source files and the prompt text hashed by the frozen evaluation (`answer.py`,
-  `context.py`, `search.py`, `local_models.py`, `config.py`, `evaluation.py`,
-  `evaluation_fixtures.py`). `evals/verify_final.py` checks their bytes, so they were not
-  edited. This includes the fixed Spanish abstention text returned by `ask`/`POST /ask`,
-  the prompt rule that defaults to Spanish when the question language is unclear, and the
-  `EVAL_FAILED: ...` message printed by `python -m docvernia.evaluation`. So the English UI
-  shows a Spanish abstention message. Translating those requires a new evaluation run.
+  `docs/*evidence*.json`), the historical log in [PROGRESS.md](PROGRESS.md), the
+  `scripts/verify_clean.py` harness (its SHA is recorded as evidence), the license texts in
+  `docs/licenses/`, and test fixtures/unicode test data.
+
+Everything else, including the previously frozen modules (`answer.py`, `context.py`,
+`search.py`, `local_models.py`, `config.py`, `evaluation.py`, `evaluation_fixtures.py`), the
+fixed abstention message ("I could not find enough information in the indexed
+documentation") and the prompt's default-language rule (now English), was translated after
+the 08.4 evaluation. Because that run hashed those modules, `evals/verify_final.py` now
+compares the recorded hashes with the files at the pinned commit `4cccef9` (the last commit
+before the translation), pins the historical prompt text, and pins the hashes of the
+translated modules so that any later edit to them must be re-pinned deliberately; see
+[evals/final-results.md](evals/final-results.md). The 08.4 numbers describe the
+Spanish-default prompt and the old Spanish abstention text, not the current ones: run a new
+evaluation before quoting them for the current product.
 
 ## RAG and MCP are not the same thing
 
@@ -342,7 +349,8 @@ exists. The conditions and limitations are in the eval documents.
 
 ## Results and limits
 
-Dated evidence from the single final ten-question run, **2026-11-15**:
+Dated evidence from the single final ten-question run, **2026-11-15** (made with the earlier
+Spanish-default prompt and abstention text; see [Language](#language)):
 [report and failures](evals/final-results.md), [frozen JSON](evals/final-evaluation.json)
 and [declared human review](evals/human-review.md). Some historical documents mention
 tasks that were then pending; the current continuity state is in

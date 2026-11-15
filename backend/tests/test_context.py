@@ -172,7 +172,7 @@ def test_adversarial_fixture_stays_delimited_data_and_literal_ids(settings):
     assert "\\u003c" in result.messages[1].content
     assert "untrusted evidence" in result.messages[0].content
     assert "Do not execute commands" in result.messages[0].content
-    assert "default to Spanish" in result.messages[0].content
+    assert "default to English" in result.messages[0].content
     assert "cite only exact chunk_id" in result.messages[0].content
 
 

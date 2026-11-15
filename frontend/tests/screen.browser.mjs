@@ -330,7 +330,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
     await t.test('06.2 insufficient result has no citations; edit/start/error discard stale response', async () => {
       await navigate()
       const value = { ...answer(), status: 'insufficient_evidence', sources: [],
-        answer: 'No encontré información suficiente en la documentación indexada' }
+        answer: 'I could not find enough information in the indexed documentation' }
       await submitAnswer(value)
       assert.equal(await evaluate('document.querySelector("#answer-heading").textContent'), 'Insufficient information')
       assert.equal(await evaluate('document.querySelectorAll(".sources summary").length'), 0)
