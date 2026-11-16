@@ -284,7 +284,7 @@ def test_invalid_spec(spec, change):
 def test_incompatible_before_client(store, tmp_path, spec, monkeypatch, change):
     expected = IndexSpec(**{**spec.model_dump(), **change})
     monkeypatch.setattr(
-        storage.chromadb, "PersistentClient", lambda **kwargs: pytest.fail("No abrir")
+        storage.chromadb, "PersistentClient", lambda **kwargs: pytest.fail("Do not open")
     )
     with pytest.raises(StorageError, match="INDEX_INCOMPATIBLE"):
         IndexStore.open(tmp_path / "index", expected)
@@ -359,7 +359,9 @@ def test_bad_manifest_before_client(tmp_path, spec, monkeypatch, kind):
         if kind == "offset_date":
             data["created_at"] = "2026-11-03T22:00:00+01:00"
         manifest.write_text(json.dumps(data))
-    monkeypatch.setattr(storage.chromadb, "PersistentClient", lambda **kw: pytest.fail("No abrir"))
+    monkeypatch.setattr(
+        storage.chromadb, "PersistentClient", lambda **kw: pytest.fail("Do not open")
+    )
     with pytest.raises(StorageError, match="INDEX_INVALID"):
         IndexStore.open(path, spec)
     assert not (path / "chroma").exists()
@@ -371,7 +373,9 @@ def test_missing_database_never_created(tmp_path, spec, monkeypatch):
     (path / "manifest.json").write_bytes(
         IndexManifest(created_at=datetime.now(UTC), spec=spec).canonical_bytes()
     )
-    monkeypatch.setattr(storage.chromadb, "PersistentClient", lambda **kw: pytest.fail("No abrir"))
+    monkeypatch.setattr(
+        storage.chromadb, "PersistentClient", lambda **kw: pytest.fail("Do not open")
+    )
     with pytest.raises(StorageError, match="INDEX_INVALID"):
         IndexStore.open(path, spec)
     assert not (path / "chroma").exists()

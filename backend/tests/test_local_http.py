@@ -239,8 +239,7 @@ def test_formatter_never_evaluates_raw_message_arguments_or_trace():
     record.exc_text = "SECRET_053"
     record.stack_info = "SECRET_053"
     assert (
-        PrivateFormatter().format(record)
-        == "ERROR: API_RUNTIME_EVENT (detalle omitido por privacidad)"
+        PrivateFormatter().format(record) == "ERROR: API_RUNTIME_EVENT (detail omitted for privacy)"
     )
 
 

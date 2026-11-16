@@ -91,7 +91,7 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result: dict[str, object] = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError("Clave JSON duplicada")
+            raise ValueError("Duplicate JSON key")
         result[key] = value
     return result
 
@@ -253,14 +253,14 @@ class IndexStore:
             if chunk_document(source, spec.chunking.config) != document:
                 raise ValueError("Invalid provenance or chunking")
             if canonical_model(batch.model_name) != spec.embedding_model:
-                raise ValueError("Modelo incompatible")
+                raise ValueError("Incompatible model")
             if type(batch.dimension) is not int or batch.dimension != spec.dimension:
                 raise ValueError("Incompatible dimension")
             # Same float32 rounding/validation when writing and when querying.
             vectors = _float32_vectors(batch.vectors, len(document.chunks), spec.dimension)
             ids = [chunk.chunk_id for chunk in document.chunks]
             if len(set(ids)) != len(ids):
-                raise ValueError("IDs repetidos")
+                raise ValueError("Repeated IDs")
             nodes = []
             for chunk, vector in zip(document.chunks, vectors, strict=True):
                 metadata = asdict(chunk)
@@ -367,7 +367,7 @@ class IndexStore:
         try:
             result = self._collection.get(ids=list(ids), include=["documents", "metadatas"])
             if len(result["ids"]) != len(ids) or len(set(result["ids"])) != len(ids):
-                raise ValueError("Cardinalidad o IDs repetidos")
+                raise ValueError("Repeated cardinality or IDs")
             found = {}
             for node_id, text, metadata in zip(
                 result["ids"], result["documents"], result["metadatas"], strict=True
@@ -405,13 +405,13 @@ class IndexStore:
                     or node.source_node.node_id != chunk.document_id
                     or any(metadata.get(key) != value for key, value in node.metadata.items())
                 ):
-                    raise ValueError("Metadatos inconsistentes")
+                    raise ValueError("Inconsistent metadata")
                 found[node_id] = node
             if set(found) != set(ids):
-                raise ValueError("IDs ausentes")
+                raise ValueError("Missing IDs")
             return tuple(found[value] for value in ids)
         except Exception:
-            raise StorageError("INDEX_RECORD", "Registro ausente o corrupto; reindexar.") from None
+            raise StorageError("INDEX_RECORD", "Missing or corrupt record; reindex.") from None
 
     def close(self) -> None:
         if not self._closed:

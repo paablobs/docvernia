@@ -7,10 +7,10 @@ const status = { ollama: { state: 'reachable', version: '0.40.13', code: null },
   models: { llm: { name: 'qwen3:4b', downloaded: 'present', locality: 'local', residency: 'unknown', code: null },
     embedding: { name: 'embeddinggemma:latest', downloaded: 'present', locality: 'local', residency: 'unknown', code: null } },
   index: { state: 'catalog_validated', documents: 10, semantic_compatibility: 'not_checked', code: null } }
-const result = { status: 'answered', answer: '**Respuesta de prueba** con `código`.', elapsed_ms: 50,
+const result = { status: 'answered', answer: '**Test answer** with `code`.', elapsed_ms: 50,
   models_used: { llm: 'qwen3:4b', embedding: 'embeddinggemma:latest' }, sources: [{
     chunk_id: `chk_${'a'.repeat(64)}`, document_id: `doc_${'b'.repeat(64)}`, path: 'guía.md', heading: 'Sección',
-    start_line: 2, end_line: 4, text: 'Texto original\r\n🦉', score: 0.7,
+    start_line: 2, end_line: 4, text: 'Original text\r\n🦉', score: 0.7,
   }] }
 
 const injection = `(() => {
@@ -77,7 +77,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
     })
 
     await t.test('busy/missing/empty/remote/invalid status block safely; manual refresh restores without losing question', async () => {
-      await navigate(); await input('Pregunta preservada')
+      await navigate(); await input('Preserved question')
       for (const [modify, expected] of [
         ['f.status.index.state="busy"; f.status.index.documents=null', 'Index busy'],
         ['f.status.index.state="missing"; f.status.index.documents=null', 'Index missing'],
@@ -90,7 +90,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
         await clickRefresh()
         await until(`document.querySelector('.refresh-status').getAttribute('aria-disabled') === 'false' && document.body.innerText.includes(${JSON.stringify(expected)})`)
         assert.equal(await evaluate('document.querySelector("form button").disabled'), true)
-        assert.equal(await evaluate('document.querySelector("textarea").value'), 'Pregunta preservada')
+        assert.equal(await evaluate('document.querySelector("textarea").value'), 'Preserved question')
         assert.equal(await evaluate('document.body.innerText.includes("SECRET")'), false)
       }
       await evaluate(`window.apiMock.status=${JSON.stringify(status)}`); await clickRefresh()
@@ -99,7 +99,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
     })
 
     await t.test('transport, HTTP409/422/503 and malformed answers are recoverable, no retries or secret payloads', async () => {
-      await navigate(); await input('Error recuperable')
+      await navigate(); await input('Recoverable error')
       for (const code of [409, 422, 503, 200]) {
         await evaluate(`window.apiMock.askCode=${code}; window.apiMock.answer={message:'SECRET_PROVIDER',details:{query:'SECRET_QUERY'}}`)
         const before = await evaluate('window.apiMock.calls.length')
@@ -107,7 +107,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
         await submit()
         await until('document.querySelector(".request-error").textContent.includes("you can retry") && !document.querySelector("textarea").disabled')
         assert.equal(await evaluate('window.apiMock.calls.length'), before + 1)
-        assert.equal(await evaluate('document.querySelector("textarea").value'), 'Error recuperable')
+        assert.equal(await evaluate('document.querySelector("textarea").value'), 'Recoverable error')
         assert.equal(await evaluate('document.body.innerText.includes("SECRET")'), false)
         assert.equal(await evaluate('document.querySelector(".answer-panel") === null'), true)
         assert.equal(await evaluate('[document.querySelector("textarea"), document.querySelector("form button")].includes(document.activeElement)'), true, await evaluate('document.activeElement.outerHTML'))
@@ -117,25 +117,25 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
       await until('!document.querySelector("textarea").disabled')
       await evaluate(`window.apiMock.offline=false; window.apiMock.askCode=200; window.apiMock.answer=${JSON.stringify(result)}`)
       await submit(); await until('Boolean(document.querySelector(".answer-panel"))')
-      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Error recuperable')
+      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Recoverable error')
     })
 
     await t.test('deferred HTTP failure restores lost submit focus after real pending disable', async () => {
-      await navigate(); await input('Fallo diferido')
+      await navigate(); await input('Deferred failure')
       await evaluate('window.apiMock.holdAsk=true; document.querySelector("form button").focus()')
       await key('Enter', 'Enter', 13)
       await until('document.querySelector("textarea").disabled && document.querySelector("form button").disabled')
       assert.equal(await evaluate('document.activeElement === document.body'), true)
       await evaluate('window.apiMock.pendingAsk.shift()({message:"SECRET"},409)')
       await until('document.querySelector(".request-error").textContent.includes("you can retry") && document.activeElement === document.querySelector("form button")')
-      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Fallo diferido')
+      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Deferred failure')
       assert.equal(await evaluate('document.body.innerText.includes("SECRET")'), false)
       assert.equal(await evaluate('window.apiMock.calls.filter(c=>c.method==="POST").length'), 1)
     })
 
     await t.test('both completion orders keep refresh focus, one GET/POST and preserved pending query', async () => {
       for (const order of ['GET-first', 'POST-first']) {
-        await navigate(); await input('Solicitud pendiente')
+        await navigate(); await input('Pending request')
         const initialGets = await evaluate('window.apiMock.calls.filter(c=>c.method==="GET").length')
         await evaluate('window.apiMock.holdAsk=true; document.querySelector("form button").focus()')
         await key('Enter', 'Enter', 13)
@@ -149,7 +149,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
         assert.equal(await evaluate('window.apiMock.pendingStatus.length'), 1)
         assert.equal(await evaluate('document.activeElement.className'), 'refresh-status')
         assert.equal(await evaluate('document.querySelector(".refresh-status").getAttribute("aria-disabled")'), 'true')
-        assert.equal(await evaluate('document.querySelector("textarea").value'), 'Solicitud pendiente')
+        assert.equal(await evaluate('document.querySelector("textarea").value'), 'Pending request')
         assert.equal(await evaluate('document.querySelector("textarea").disabled'), true)
         if (order === 'GET-first') {
           await evaluate(`window.apiMock.pendingStatus.shift()(${JSON.stringify(status)})`)
@@ -162,7 +162,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
         await until('document.querySelector(".refresh-status").getAttribute("aria-disabled") === "false"')
         await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
         assert.equal(await evaluate('document.activeElement.className'), 'refresh-status', order)
-        assert.equal(await evaluate('document.querySelector("textarea").value'), 'Solicitud pendiente')
+        assert.equal(await evaluate('document.querySelector("textarea").value'), 'Pending request')
         assert.equal(await evaluate('window.apiMock.calls.filter(c=>c.method==="POST").length'), 1)
         assert.equal(await evaluate('window.apiMock.calls.filter(c=>c.method==="GET").length'), initialGets+1)
       }
@@ -182,11 +182,11 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
     })
 
     await t.test('API unavailable during refresh preserves answer and input; subsequent refresh recovers', async () => {
-      await navigate(); await input('Mantener respuesta'); await submit()
+      await navigate(); await input('Keep answer'); await submit()
       await until('Boolean(document.querySelector(".answer-panel"))')
       await evaluate('window.apiMock.offline=true'); await clickRefresh()
       await until('document.body.innerText.includes("Could not query the local API")')
-      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Mantener respuesta')
+      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Keep answer')
       assert.equal(await evaluate('Boolean(document.querySelector(".answer-panel"))'), true)
       await evaluate('window.apiMock.offline=false'); await clickRefresh()
       await until('!document.querySelector("form button").disabled')
@@ -195,12 +195,12 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
     await t.test('desktop/mobile 320/390/768/1440 long-text reflow, keyboard source and numerical contrast', async () => {
       await navigate()
       const long = structuredClone(result)
-      long.answer = '# Encabezado largo\n\n' + 'TextoSinEspacios'.repeat(2000) + '\n\n```text\n' + 'código'.repeat(5000) + '\n```'
-      long.sources[0].path = 'guía/' + 'ruta'.repeat(500) + '.md'
+      long.answer = '# Long heading\n\n' + 'TextWithoutSpaces'.repeat(2000) + '\n\n```text\n' + 'código'.repeat(5000) + '\n```'
+      long.sources[0].path = 'guía/' + 'path'.repeat(500) + '.md'
       long.sources[0].heading = 'Sección'.repeat(500)
       long.sources[0].text = 'línea'.repeat(10000) + '\n🦉'
       await evaluate(`window.apiMock.answer=${JSON.stringify(long)}`)
-      await input('Textos largos'); await submit(); await until('Boolean(document.querySelector(".answer-panel"))')
+      await input('Long texts'); await submit(); await until('Boolean(document.querySelector(".answer-panel"))')
       await evaluate('document.querySelector("summary").focus()'); await key('Enter', 'Enter', 13)
       assert.equal(await evaluate('document.querySelector("details").open'), true)
       assert.equal(await evaluate('document.querySelector(".source-snippet").textContent'), long.sources[0].text)

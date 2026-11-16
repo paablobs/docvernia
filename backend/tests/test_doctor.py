@@ -1,4 +1,4 @@
-"""Doctor usa exclusivamente metadatos falsos; red real bloqueada por conftest."""
+"""Doctor uses only fake metadata; the real network is blocked by conftest."""
 
 import json
 from collections.abc import Callable

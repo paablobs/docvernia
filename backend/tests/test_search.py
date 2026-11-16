@@ -47,7 +47,7 @@ def indexed(tmp_path, monkeypatch):
     (settings.docs_dir / "a.md").write_bytes(
         ("\ufeff# Título ñ 漢字\r\n" + "original αβ\r\n" * 70).encode()
     )
-    (settings.docs_dir / "b.md").write_text("# Otro\nDocumento distinto con final sin salto")
+    (settings.docs_dir / "b.md").write_text("# Other\nDifferent document with no trailing newline")
     corpus = read_corpus(settings)
     spec = IndexSpec(
         embedding_model=settings.embed_model,
@@ -185,7 +185,7 @@ def test_full_current_spec_incompatibility(indexed, monkeypatch, change):
         monkeypatch.setattr(search, "create_embed_model", factory)
     elif change == "corpus":
         (settings.docs_dir / "a.md").write_text(
-            (settings.docs_dir / "a.md").read_text().replace("original", "alterado")
+            (settings.docs_dir / "a.md").read_text().replace("original", "altered")
         )
     else:
         from docvernia.manifest import ChunkingSpec

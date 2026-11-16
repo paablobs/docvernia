@@ -97,22 +97,22 @@ for (const code of [201, 202, 400, 403, 404, 409, 422, 500, 503]) test(`HTTP ${c
   let cancelled = false
   const body = new ReadableStream({ cancel() { cancelled = true } })
   const mock = t.mock.method(globalThis, 'fetch', async () => new Response(body, { status: code }))
-  await assert.rejects(ask('Pregunta'), (e) => e.message === 'Local API request failed')
+  await assert.rejects(ask('Question'), (e) => e.message === 'Local API request failed')
   assert.equal(mock.mock.callCount(), 1); assert.equal(cancelled, true)
 })
 
 test('transport errors, aborts and malformed replies never trigger retries or leak response body', async (t) => {
   const mock = t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('SECRET_NETWORK') })
-  await assert.rejects(ask('Pregunta'))
+  await assert.rejects(ask('Question'))
   assert.equal(mock.mock.callCount(), 1)
   mock.mock.mockImplementation(async () => json({ ...answer(), status: 'SECRET_INVALID' }))
-  await assert.rejects(ask('Pregunta'), /Invalid answer/)
+  await assert.rejects(ask('Question'), /Invalid answer/)
   mock.mock.mockImplementation(async () => new Response('SECRET_HTML', { headers: { 'Content-Type': 'text/html' } }))
-  await assert.rejects(ask('Pregunta'), /Invalid API response/)
+  await assert.rejects(ask('Question'), /Invalid API response/)
   mock.mock.mockImplementation(async () => new Response('{', { headers: { 'Content-Type': 'application/json' } }))
-  await assert.rejects(ask('Pregunta'), SyntaxError)
+  await assert.rejects(ask('Question'), SyntaxError)
   mock.mock.mockImplementation(async () => new Response(new Uint8Array([0xff]), { headers: { 'Content-Type': 'application/json' } }))
-  await assert.rejects(ask('Pregunta'), TypeError)
+  await assert.rejects(ask('Question'), TypeError)
 })
 
 for (const kind of ['status', 'answer']) test(`streamed ${kind} byte cap cannot be bypassed by absent/lying Content-Length`, async (t) => {
@@ -122,7 +122,7 @@ for (const kind of ['status', 'answer']) test(`streamed ${kind} byte cap cannot 
     start(controller) { controller.enqueue(new Uint8Array(limit)); controller.enqueue(new Uint8Array([32])); },
     cancel() { cancelled = true },
   }), { headers: { 'Content-Type': 'application/json', 'Content-Length': '1' } }))
-  await assert.rejects(kind === 'status' ? loadStatus(new AbortController().signal) : ask('Pregunta'), /exceeds UI limit/)
+  await assert.rejects(kind === 'status' ? loadStatus(new AbortController().signal) : ask('Question'), /exceeds UI limit/)
   assert.equal(cancelled, true)
 })
 
@@ -132,7 +132,7 @@ test('exact byte cap accepted and UTF8 decoded strictly across split character b
   const mock = t.mock.method(globalThis, 'fetch', async () => new Response(new ReadableStream({
     start(controller) { for (const byte of raw) controller.enqueue(new Uint8Array([byte])); controller.close() },
   }), { headers: { 'Content-Type': 'application/json' } }))
-  assert.equal((await ask('Pregunta')).answer, '🦉')
+  assert.equal((await ask('Question')).answer, '🦉')
   const padded = JSON.stringify(status()).padEnd(STATUS_LIMIT_BYTES, ' ')
   mock.mock.mockImplementation(async () => new Response(padded, { headers: { 'Content-Type': 'application/json' } }))
   assert.equal((await loadStatus(new AbortController().signal)).availability.ready, true)
@@ -155,7 +155,7 @@ test('redirected or wrong-destination replies fail before reading', async (t) =>
     const response = json(answer())
     for (const [key, value] of Object.entries(flags)) Object.defineProperty(response, key, { value })
     const mock = t.mock.method(globalThis, 'fetch', async () => response)
-    await assert.rejects(ask('Pregunta'), /Local API request failed/)
+    await assert.rejects(ask('Question'), /Local API request failed/)
     mock.mock.restore()
   }
 })

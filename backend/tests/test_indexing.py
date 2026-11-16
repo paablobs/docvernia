@@ -86,7 +86,7 @@ def test_rebuild_twice_and_reopen_without_duplicates(setup):
         assert report.files == 2 and report.skipped == 1 and report.errors == 0
         assert report.chunks == len(all_chunks) and report.dimension == 3
         assert models[-1].closed
-        assert models[-1].inputs == [c.text for c in all_chunks]  # Reusar primer batch, sin probe.
+        assert models[-1].inputs == [c.text for c in all_chunks]  # Reuse the first batch, no probe.
         with open_active(settings.index_dir, expected(settings)) as store:
             assert store.count == len(all_chunks)
             nodes = store.get_nodes([c.chunk_id for c in all_chunks])
@@ -116,7 +116,7 @@ def test_precommit_failure_preserves_old_and_discards_only_owned_staging(setup, 
         original = IndexStore.add
 
         def fail_write(self, document, batch):
-            original(self, document, batch)  # Escritura real parcial, nunca activar.
+            original(self, document, batch)  # Real partial write, never activate.
             raise StorageError("INDEX_WRITE", "private internal detail")
 
         monkeypatch.setattr(IndexStore, "add", fail_write)
@@ -413,7 +413,7 @@ def test_interprocess_lock_contention_and_release(setup, holder):
                         pytest.fail("Reader opened during writer")
             else:
                 with open_active(settings.index_dir, expected(settings)) as store:
-                    assert store.count > 0  # SH/SH permitido.
+                    assert store.count > 0  # SH/SH allowed.
         finally:
             process.stdin.write("release\n")
             process.stdin.flush()

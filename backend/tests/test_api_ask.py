@@ -1,4 +1,4 @@
-"""05.2: adaptador HTTP + AnswerService/SDK reales, transportes falsos/sin sockets."""
+"""05.2: HTTP adapter + real AnswerService/SDK, fake transports/no sockets."""
 
 import json
 import subprocess
@@ -25,11 +25,11 @@ def test_ask_real_service_exact_sources_models_timing_controls_and_cleanup(index
     settings, _, _, _, embeddings = indexed
     before = (settings.index_dir / "ACTIVE").read_bytes()
     with TestClient(create_app(settings)) as client:
-        response = client.post("/ask", json={"query": "  consulta 漢字\r\n", "top_k": 4})
+        response = client.post("/ask", json={"query": "  query 漢字\r\n", "top_k": 4})
     assert response.status_code == 200
     result = response.json()
     assert set(result) == {"status", "answer", "sources", "elapsed_ms", "models_used"}
-    assert result["status"] == "answered" and result["answer"] == "Respuesta citada 漢字."
+    assert result["status"] == "answered" and result["answer"] == "Cited answer 漢字."
     assert result["models_used"] == {"llm": "qwen3:4b", "embedding": "embeddinggemma:latest"}
     assert type(result["elapsed_ms"]) is int and result["elapsed_ms"] >= 0
     records = json.loads(llm_http["chats"][0]["messages"][1]["content"])["fragments"]
@@ -42,7 +42,7 @@ def test_ask_real_service_exact_sources_models_timing_controls_and_cleanup(index
         "num_predict": 512,
     }
     assert llm_http["closed"] == llm_http["clients"] and embeddings[0].closed
-    assert embeddings[0].inputs == ["  consulta 漢字\r\n"]
+    assert embeddings[0].inputs == ["  query 漢字\r\n"]
     assert (settings.index_dir / "ACTIVE").read_bytes() == before
     assert_unlocked(settings)
 

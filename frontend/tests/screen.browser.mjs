@@ -176,12 +176,12 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
     await t.test('same-tick duplicate events, rejected request privacy, preserved query and retry', async () => {
       await navigate()
       await evaluate('document.querySelector("textarea").focus()')
-      await send('Input.insertText', { text: 'Pregunta conservada' })
+      await send('Input.insertText', { text: 'Preserved question' })
       await evaluate('for(let i=0;i<2;i++) document.querySelector("form").dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))')
       await until('window.screenFixture.questions.length === 1')
       await evaluate('window.screenFixture.reject()')
       await until('document.querySelector("[role=alert]").textContent.includes("you can retry")')
-      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Pregunta conservada')
+      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Preserved question')
       assert.equal(await evaluate('document.body.innerText.includes("SECRET_PROVIDER")'), false)
       assert.equal(await evaluate('document.querySelectorAll("img").length'), 0)
       assert.equal(await evaluate('document.querySelector("button").disabled'), false)
@@ -197,7 +197,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
     await t.test('navigating away while pending does not steal keyboard focus', async () => {
       await navigate()
       await evaluate('document.querySelector("textarea").focus()')
-      await send('Input.insertText', { text: 'Consulta' })
+      await send('Input.insertText', { text: 'Query' })
       await tab()
       await enter()
       await until('document.querySelector("textarea").disabled')
@@ -231,7 +231,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
     await t.test('dependency changes do not release an in-flight request or clear its question', async () => {
       await navigate()
       await evaluate('document.querySelector("textarea").focus()')
-      await send('Input.insertText', { text: 'Pregunta durante cambio' })
+      await send('Input.insertText', { text: 'Question during change' })
       await tab()
       await key(' ', 'Space', 32)
       await until('document.querySelector("textarea").disabled')
@@ -241,14 +241,14 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       await evaluate('window.screenFixture.resolve()')
       await until('!document.querySelector("textarea").disabled')
       assert.equal(await evaluate('document.querySelector("button").disabled'), true)
-      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Pregunta durante cambio')
+      assert.equal(await evaluate('document.querySelector("textarea").value'), 'Question during change')
       assert.equal(await evaluate('window.screenFixture.questions.length'), 1)
     })
 
     await t.test('operational gate and missing handler never allow requests despite present models/catalog', async () => {
       await navigate()
       await evaluate('document.querySelector("textarea").focus()')
-      await send('Input.insertText', { text: 'Pregunta' })
+      await send('Input.insertText', { text: 'Question' })
       await evaluate('window.screenFixture.configure({ollama:"available",index:"available",availability:{ready:false,reason:"Connection blocked"}})')
       await until('document.body.innerText.includes("Connection blocked")')
       assert.equal(await evaluate('document.querySelector("button").disabled'), true)
@@ -258,18 +258,18 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       assert.deepEqual(await evaluate('window.screenFixture.questions'), [])
     })
 
-    const source = (hex, start, text = 'Fragmento original\\r\\n🦉') => ({
+    const source = (hex, start, text = 'Original fragment\\r\\n🦉') => ({
       chunk_id: `chk_${hex.repeat(64)}`, document_id: `doc_${'d'.repeat(64)}`,
-      path: 'guía/instalación.md', heading: 'Requisitos', start_line: start, end_line: start + 2,
+      path: 'guía/instalación.md', heading: 'Requirements', start_line: start, end_line: start + 2,
       text, score: 0.7,
     })
-    const answer = (markdown = '**Respuesta** con `código`.') => ({
-      status: 'answered', answer: markdown, sources: [source('a', 3), source('b', 20, 'Segundo fragmento diferente')],
+    const answer = (markdown = '**Answer** with `code`.') => ({
+      status: 'answered', answer: markdown, sources: [source('a', 3), source('b', 20, 'Second different fragment')],
       elapsed_ms: 42, models_used: { llm: 'qwen3:4b', embedding: 'embeddinggemma:latest' },
     })
     async function submitAnswer(value) {
       await evaluate('document.querySelector("textarea").focus()')
-      await send('Input.insertText', { text: ' ¿Requisitos? 🦉 ' })
+      await send('Input.insertText', { text: ' Requirements? 🦉 ' })
       await evaluate('document.querySelector("form").requestSubmit()')
       await until('document.querySelector("textarea").disabled')
       await evaluate(`window.screenFixture.resolve(${JSON.stringify(value)})`)
@@ -280,11 +280,11 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       await navigate()
       const value = answer()
       await submitAnswer(value)
-      assert.equal(await evaluate('document.querySelector(".answer-markdown strong").textContent'), 'Respuesta')
+      assert.equal(await evaluate('document.querySelector(".answer-markdown strong").textContent'), 'Answer')
       assert.equal(await evaluate('document.querySelectorAll(".sources summary").length'), 2)
       assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".sources summary"),s=>s.textContent.trim())'), [
-        '[1] guía/instalación.md · Requisitos · Lines 3–5',
-        '[2] guía/instalación.md · Requisitos · Lines 20–22',
+        '[1] guía/instalación.md · Requirements · Lines 3–5',
+        '[2] guía/instalación.md · Requirements · Lines 20–22',
       ])
       await evaluate('document.querySelectorAll(".sources summary")[1].focus()')
       await enter()
@@ -297,22 +297,22 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       assert.equal(await evaluate('document.querySelectorAll(".sources details")[0].open'), true)
       assert.equal(await evaluate('document.querySelectorAll(".source-snippet")[0].textContent'), value.sources[0].text)
       assert.equal(await evaluate('document.querySelector(".sources").querySelectorAll("a").length'), 0)
-      assert.equal(await evaluate('document.querySelector("textarea").value'), ' ¿Requisitos? 🦉 ')
+      assert.equal(await evaluate('document.querySelector("textarea").value'), ' Requirements? 🦉 ')
     })
 
     await t.test('06.2 malicious Markdown, metadata, links and images never execute or auto-fetch', async () => {
       await navigate()
-      const value = answer('# Título\n\n**Énfasis** y `rm -rf fake`\n\n- Uno\n- Dos\n\n' +
-        '[Externo](https://example.com/docs) [JS](javascript:alert(1)) [Archivo](file:///etc/passwd) ' +
-        '[Relativo](/status) [Falso fragmento](#source-999) [Datos](data:text/html,evil) ' +
-        '[Entidad](javascript&colon;alert(1)) [Credencial](https://user:pass@example.com) ' +
-        '[Sin esquema](//evil.example)\n\n' +
-        '![Rastreador](https://evil.example/tracker.png)\n\n' +
+      const value = answer('# Título\n\n**Énfasis** and `rm -rf fake`\n\n- One\n- Two\n\n' +
+        '[External](https://example.com/docs) [JS](javascript:alert(1)) [File](file:///etc/passwd) ' +
+        '[Relative](/status) [Fake fragment](#source-999) [Data](data:text/html,evil) ' +
+        '[Entity](javascript&colon;alert(1)) [Credential](https://user:pass@example.com) ' +
+        '[No scheme](//evil.example)\n\n' +
+        '![Tracker](https://evil.example/tracker.png)\n\n' +
         '<script>window.PWNED_062=true</script>\n\n<img src=x onerror="window.PWNED_062=true">\n\n' +
-        'ID no permitido chk_' + 'f'.repeat(64) + ' y [999].')
+        'Disallowed ID chk_' + 'f'.repeat(64) + ' and [999].')
       value.sources[0].heading = '<img src=x onerror=alert(1)>'
       value.sources[0].path = '<svg onload=alert(1)>.md'
-      value.sources[0].text = '<script>window.PWNED_062=true</script>\r\n[mal](javascript:alert(1))'
+      value.sources[0].text = '<script>window.PWNED_062=true</script>\r\n[bad](javascript:alert(1))'
       await submitAnswer(value)
       assert.equal(await evaluate('window.PWNED_062 === undefined'), true)
       assert.equal(await evaluate('document.querySelectorAll(".answer-panel img,.answer-panel script,.answer-panel iframe,.answer-panel svg").length'), 0)
@@ -335,7 +335,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       assert.equal(await evaluate('document.querySelector("#answer-heading").textContent'), 'Insufficient information')
       assert.equal(await evaluate('document.querySelectorAll(".sources summary").length'), 0)
       await evaluate('document.querySelector("textarea").focus()')
-      await send('Input.insertText', { text: ' nueva' })
+      await send('Input.insertText', { text: ' new' })
       await until('!document.querySelector(".answer-panel")')
       const original = await evaluate('document.querySelector("textarea").value')
       await evaluate('document.querySelector("form").requestSubmit()')
@@ -363,7 +363,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       assert.equal(await evaluate('document.querySelector(".answer-panel") === null'), true)
       assert.match(await evaluate('document.querySelector("[role=alert]").textContent'), /you can retry/)
       assert.equal(await evaluate('document.body.innerText.includes("SECRET_BAD_RESPONSE")'), false)
-      assert.equal(await evaluate('document.querySelector("textarea").value'), ' ¿Requisitos? 🦉 ')
+      assert.equal(await evaluate('document.querySelector("textarea").value'), ' Requirements? 🦉 ')
       assert.equal(await evaluate('document.querySelector("button").disabled'), false)
     })
 

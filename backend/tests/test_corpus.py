@@ -20,7 +20,7 @@ def settings(tmp_path: Path) -> Settings:
     return Settings(DOCVERNIA_ROOT=tmp_path, docs_dir="docs")
 
 
-def write(settings: Settings, path: str, content: str | bytes = "# Documento\n") -> Path:
+def write(settings: Settings, path: str, content: str | bytes = "# Document\n") -> Path:
     target = settings.docs_dir / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(content.encode("utf-8") if isinstance(content, str) else content)
@@ -42,7 +42,7 @@ def expect_error(settings: Settings, code: str) -> CorpusError:
 def test_original_text_and_deterministic_relative_paths(settings: Settings) -> None:
     original = "\ufeff# Título\r\nEspañol / English 😀\r\n```bash\r\necho sin ejecutar\r\n```\r\n"
     write(settings, "z.MD", original)
-    write(settings, "a/ñ.md", "# Otro\n")
+    write(settings, "a/ñ.md", "# Other\n")
     write(settings, "a.md", "# Raíz\n")
     write(settings, ".hidden.md", "público")
     result = read_corpus(settings)
@@ -53,7 +53,7 @@ def test_original_text_and_deterministic_relative_paths(settings: Settings) -> N
     assert result.files_seen == 4 and not result.skipped
     assert read_corpus(settings) == result
     with pytest.raises(FrozenInstanceError):
-        result.documents[0].text = "modificado"
+        result.documents[0].text = "modified"
     assert not settings.index_dir.exists()
 
 

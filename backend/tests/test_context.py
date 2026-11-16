@@ -19,7 +19,7 @@ from docvernia.context import (
 from docvernia.search import SearchHit
 
 
-def hit(index=1, *, text="Evidencia original", **changes):
+def hit(index=1, *, text="Original evidence", **changes):
     return replace(
         SearchHit(
             "chk_" + hashlib.sha256(str(index).encode()).hexdigest(),
@@ -61,7 +61,7 @@ def verify(result, query):
 
 def test_exact_serialization_provenance_and_immutability(settings):
     query = "  ¿Qué dice?\r\n"
-    hits = [hit(), hit(2, text="Otra fuente", path="sub/otro.md", score=-0.5)]
+    hits = [hit(), hit(2, text="Another source", path="sub/other.md", score=-0.5)]
     result = build_context(query, hits, settings)
     payload = verify(result, query)
     assert result.fragments == tuple(hits) and result.excluded_ids == ()
@@ -81,7 +81,7 @@ def test_exact_serialization_provenance_and_immutability(settings):
 
 def test_long_question_and_huge_chunks_keep_selected_ids_and_trace_exclusions(settings):
     query = "Q" * settings.max_question_chars
-    hits = [hit(1, text="x" * 100000), hit(2, text="dato"), hit(3, text="z" * 100000)]
+    hits = [hit(1, text="x" * 100000), hit(2, text="data"), hit(3, text="z" * 100000)]
     result = build_context(query, hits, settings)
     verify(result, query)
     assert result.fragments == (hits[1],)
@@ -180,7 +180,7 @@ def test_adversarial_fixture_stays_delimited_data_and_literal_ids(settings):
     "text", ["é漢👩🏽‍💻", "BOM\ufeff\r\nCR\rLF\n", '"\\\t\b\f\x01', "\u2028\u2029"]
 )
 def test_unicode_controls_and_crlf_are_lossless(settings, text):
-    query = " pregunta \t\r\n"
+    query = " question \t\r\n"
     original = hit(text=text)
     result = build_context(query, [original], settings)
     assert verify(result, query)["fragments"][0]["text"] == text
