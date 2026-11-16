@@ -40,11 +40,11 @@ def expect_error(settings: Settings, code: str) -> CorpusError:
 
 
 def test_original_text_and_deterministic_relative_paths(settings: Settings) -> None:
-    original = "\ufeff# Título\r\nEspañol / English 😀\r\n```bash\r\necho sin ejecutar\r\n```\r\n"
+    original = "\ufeff# Title\r\nEnglish / résumé 😀\r\n```bash\r\necho not executed\r\n```\r\n"
     write(settings, "z.MD", original)
     write(settings, "a/ñ.md", "# Other\n")
-    write(settings, "a.md", "# Raíz\n")
-    write(settings, ".hidden.md", "público")
+    write(settings, "a.md", "# Root\n")
+    write(settings, ".hidden.md", "public")
     result = read_corpus(settings)
     assert [item.path for item in result.documents] == [".hidden.md", "a.md", "a/ñ.md", "z.MD"]
     assert result.documents[-1].text == original
@@ -218,7 +218,7 @@ def test_operator_resolved_external_root_is_allowed(
 ) -> None:
     outside = settings.root_dir / "external"
     outside.mkdir()
-    (outside / "public.md").write_text("público", encoding="utf-8")
+    (outside / "public.md").write_text("public", encoding="utf-8")
     alias = settings.root_dir / "alias"
     alias.symlink_to(outside)
     selected = Settings(DOCVERNIA_ROOT=settings.root_dir, docs_dir=alias)

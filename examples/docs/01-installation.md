@@ -1,16 +1,16 @@
-# Brisal 0.4 — instalación ficticia
+# Brisal 0.4 — fictional installation
 
-Este procedimiento describe el contrato inventado de [Brisal](00-overview.md).
-El código y el ejecutable no se distribuyen con Docvernia; no hay nada que
-instalar para leer o indexar estos Markdown.
+This procedure describes the invented contract of [Brisal](00-overview.md).
+The code and the executable are not distributed with Docvernia; there is nothing
+to install in order to read or index these Markdown files.
 
-## Entorno supuesto
+## Assumed environment
 
-Brisal 0.4 requiere Python 3.12 y SQLite 3.35 o posterior. Se asume Ubuntu 24.04
-o Ubuntu bajo WSL 2, un checkout ficticio `brisal/` con `pyproject.toml` y espacio
-local escribible. No requiere Node, Ollama, GPU ni claves de proveedores.
+Brisal 0.4 requires Python 3.12 and SQLite 3.35 or later. It assumes Ubuntu 24.04
+or Ubuntu under WSL 2, a fictional `brisal/` checkout with `pyproject.toml` and
+writable local space. It does not require Node, Ollama, a GPU or provider keys.
 
-Desde ese supuesto checkout, la instalación de desarrollo sería:
+From that assumed checkout, the development installation would be:
 
 ```bash
 python3.12 -m venv .venv
@@ -20,29 +20,30 @@ brisal --version
 # brisal 0.4
 ```
 
-No se ofrece URL de descarga: Brisal es una ficción documental. Estos comandos
-no deben ejecutarse en el checkout de Docvernia.
+No download URL is offered: Brisal is a documentary fiction. These commands
+must not be run in the Docvernia checkout.
 
-## Primer arranque descrito
+## Described first startup
 
-Crear `brisal.toml` con el [ejemplo de configuración](02-configuration.md) y usar:
+Create `brisal.toml` with the [configuration example](02-configuration.md) and use:
 
 ```bash
 brisal serve --config ./brisal.toml
 # listening at http://127.0.0.1:7310
 ```
 
-En este contrato, `--config` es obligatorio y el TOML debe existir. Las rutas
-relativas de datos/logs se resuelven respecto del directorio del TOML, no del cwd.
-Al arrancar, Brisal crea los directorios padre del archivo SQLite y del log si no
-existen. Un directorio no escribible impide iniciar; no cambia de ruta en silencio.
+In this contract, `--config` is mandatory and the TOML must exist. Relative
+data/log paths are resolved against the TOML's directory, not the cwd.
+On startup, Brisal creates the parent directories of the SQLite file and of the log
+if they do not exist. A non-writable directory prevents startup; it does not change
+path silently.
 
-La comprobación de disponibilidad ficticia es `GET /health`:
+The fictional availability check is `GET /health`:
 
 ```json
 {"status": "ok", "version": "0.4"}
 ```
 
-Detener con Ctrl+C cierra la conexión SQLite. Para copiar datos hay que parar el
-proceso primero: ver [operación](07-operations.md). Un puerto ocupado se trata
-como `BIND_FAILED`, según [errores](05-errors.md).
+Stopping with Ctrl+C closes the SQLite connection. To copy data you must stop the
+process first: see [operations](07-operations.md). A busy port is treated
+as `BIND_FAILED`, per [errors](05-errors.md).

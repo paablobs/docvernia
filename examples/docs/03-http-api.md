@@ -29,7 +29,7 @@ Neither field accepts null. See [limits](06-limits.md) for byte and count quotas
 ```bash
 curl -i http://127.0.0.1:7310/v1/notices \
   -H 'Content-Type: application/json' \
-  -d '{"title":"Revisar riego","body":"Ejemplo sintético"}'
+  -d '{"title":"Check irrigation","body":"Synthetic example"}'
 ```
 
 Illustrative 201 response (ID and timestamp are examples, not fixed values):
@@ -37,8 +37,8 @@ Illustrative 201 response (ID and timestamp are examples, not fixed values):
 ```json
 {
   "id": 18,
-  "title": "Revisar riego",
-  "body": "Ejemplo sintético",
+  "title": "Check irrigation",
+  "body": "Synthetic example",
   "state": "open",
   "created_at": "2026-01-15T09:35:00Z"
 }
@@ -55,7 +55,7 @@ Results are ordered by increasing ID, filtered to `id > after`. Invalid or
 unknown query parameters return 422 `VALIDATION_ERROR`.
 
 ```json
-{"items": [{"id": 18, "title": "Revisar riego", "body": "Ejemplo sintético", "state": "open", "created_at": "2026-01-15T09:35:00Z"}], "next_after": 18}
+{"items": [{"id": 18, "title": "Check irrigation", "body": "Synthetic example", "state": "open", "created_at": "2026-01-15T09:35:00Z"}], "next_after": 18}
 ```
 
 `next_after` is the last returned ID, or null if items is empty. It is **not** a

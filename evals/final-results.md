@@ -5,8 +5,10 @@
 started.** The scope and the details not provided are recorded in [the review sheet](human-review.md).
 This page and the pre-review were written by the assistant: they are not a human
 signature nor an approval of general quality. Metrics and failures intact.
-The questions, reference answers and model outputs quoted below are in Spanish (the
-corpus language) and are shown as recorded, with English glosses where useful.
+This page describes the 08.4 run on the **Spanish** corpus and dataset, now kept under
+[`frozen/`](frozen/). The questions, reference answers and model outputs quoted below are in
+Spanish and are shown as recorded, with English glosses where useful. The English re-run of
+the (new) English dataset is in [english-results.md](english-results.md).
 
 ## Single run and reproduction
 

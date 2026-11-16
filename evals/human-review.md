@@ -17,8 +17,8 @@ The authorship of the agent's pre-review is not attributed to the user.
   `ccc9b1411092cf73572ef40859ce1ad521f98d6476128158eb2b5ca57c1c024e`.
   The user did not dictate a hash in their confirmation; it is not presented as their signature.
 - Ten rows `rows[0]`…`rows[9]`, IDs eval-01…eval-10; gold in
-  [questions.jsonl](questions.jsonl), `split=evaluation`.
-- Original fictitious sources: [examples/docs](../examples/docs/).
+  [frozen/questions.jsonl](frozen/questions.jsonl), `split=evaluation`.
+- Original fictitious sources (Spanish): [frozen/corpus-es](frozen/corpus-es/).
 - [Results and the assistant's pre-review](final-results.md): keeps the original
   contradictions, omissions, partial citations and the operational error.
 

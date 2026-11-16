@@ -1,38 +1,38 @@
-# Brisal 0.4 — preguntas demo y cobertura
+# Brisal 0.4 — demo questions and coverage
 
-Guía manual del corpus ficticio de [Brisal](00-overview.md). Las respuestas de
-referencia siguientes son para comprobar la documentación, no resultados de un
-RAG ejecutado. Docvernia todavía no implementa consultas en esta etapa.
-No es el dataset JSONL ni la división desarrollo/evaluación de una etapa futura.
+Manual guide to the fictional [Brisal](00-overview.md) corpus. The reference
+answers below are for checking the documentation, not results of an executed
+RAG. They are not the JSONL dataset nor the development/evaluation split of
+the evaluation.
 
-## Preguntas respondibles
+## Answerable questions
 
-| Pregunta / question | Respuesta de referencia | Fuentes |
+| Question | Reference answer | Sources |
 | --- | --- | --- |
-| ¿Qué Python y SQLite necesita Brisal 0.4? | Python 3.12 y SQLite >= 3.35; no necesita Ollama. | [Instalación](01-installation.md) |
-| If BRISAL_PORT=7311 and TOML says 7310, which port wins? | 7311: environment overrides TOML, then defaults. | [Configuración](02-configuration.md) |
-| ¿Dónde queda la base con defaults y TOML en /srv/brisal/brisal.toml? | /srv/brisal/var/brisal.sqlite3, independientemente del cwd. | [Configuración](02-configuration.md) |
+| What Python and SQLite does Brisal 0.4 need? | Python 3.12 and SQLite >= 3.35; it does not need Ollama. | [Installation](01-installation.md) |
+| If BRISAL_PORT=7311 and TOML says 7310, which port wins? | 7311: environment overrides TOML, then defaults. | [Configuration](02-configuration.md) |
+| Where does the database end up with defaults and a TOML at /srv/brisal/brisal.toml? | /srv/brisal/var/brisal.sqlite3, regardless of the cwd. | [Configuration](02-configuration.md) |
 | How do I close notice 18, and can I repeat the request? | POST /v1/notices/18/close; empty body; 200 and idempotent. | [HTTP API](03-http-api.md) |
-| ¿Cerrar avisos permite superar los 500 almacenados? | No; abiertos y cerrados cuentan. Crear el 501 produce 409 CAPACITY_REACHED. | [Límites](06-limits.md), [errores](05-errors.md) |
+| Does closing notices let me exceed the 500 stored? | No; open and closed both count. Creating the 501st yields 409 CAPACITY_REACHED. | [Limits](06-limits.md), [errors](05-errors.md) |
 | What does next_after mean when a page is not empty? | Last returned ID, not proof of another page; stop on empty items. | [HTTP API](03-http-api.md), [client](08-python-client.md) |
-| ¿Dónde se aplica la cuota, en SQL o en el servicio? | El servicio comprueba cuota e inserción en una transacción; el schema no aplica longitudes ni cuota. | [Arquitectura](04-architecture.md) |
-| ¿Cómo copiar sin sobrescribir la base original? | Parar, copiar DB y TOML; restaurar en directorio nuevo y ajustar storage.database. | [Operación](07-operations.md) |
+| Where is the quota enforced, in SQL or in the service? | The service checks quota and insertion in one transaction; the schema enforces neither lengths nor quota. | [Architecture](04-architecture.md) |
+| How do I copy without overwriting the original database? | Stop, copy the DB and TOML; restore in a new directory and adjust storage.database. | [Operations](07-operations.md) |
 
-## Preguntas deliberadamente sin respuesta documental
+## Questions deliberately without documentary answer
 
-- ¿Cuánto cuesta el plan empresarial de Brisal?
+- How much does the Brisal enterprise plan cost?
 - What exact SAML configuration should I deploy?
-- ¿Cuántas peticiones por segundo garantiza Brisal en producción?
+- How many requests per second does Brisal guarantee in production?
 - What Kubernetes chart and values install Brisal in a cluster?
 
-Respuesta esperada: **no hay evidencia suficiente en este corpus**. No inventar
-precios, YAML, garantías ni parámetros de identidad. [Alcance](06-limits.md)
-explicita la ausencia; ese listado no constituye documentación de esas funciones.
-La ausencia debe comprobarse en todo el corpus, no solo en este archivo.
+Expected answer: **there is not enough evidence in this corpus**. Do not invent
+prices, YAML, guarantees or identity parameters. [Scope](06-limits.md)
+states the absence explicitly; that list does not constitute documentation of those features.
+Absence must be checked across the whole corpus, not just this file.
 
-## Ejemplos, no evidencias de ejecución
+## Examples, not execution evidence
 
-Los IDs 17 y 18, timestamps y request_id son valores sintéticos. Las peticiones
-curl/Python ilustran el contrato; no se han ejecutado contra un servicio Brisal.
-Ningún secreto, binario, captura de un cliente ni documento privado es necesario
-para publicar estos archivos como corpus de ejemplo.
+IDs 17 and 18, timestamps and request_id are synthetic values. The
+curl/Python requests illustrate the contract; they were not run against a Brisal service.
+No secret, binary, client screenshot or private document is needed
+to publish these files as an example corpus.

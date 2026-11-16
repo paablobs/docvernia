@@ -10,8 +10,8 @@ const { outputText, diagnostics } = ts.transpileModule(source, {
 assert.deepEqual(diagnostics, [])
 const { validateAnswer, safeLink } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 const citation = { chunk_id: `chk_${'a'.repeat(64)}`, document_id: `doc_${'b'.repeat(64)}`,
-  path: 'sub/á.md', heading: 'Instalación', start_line: 2, end_line: 4, text: 'Texto\r\n🦉', score: 0.2 }
-const make = () => ({ status: 'answered', answer: '**Sí**', sources: [{ ...citation }], elapsed_ms: 25,
+  path: 'sub/á.md', heading: 'Installation', start_line: 2, end_line: 4, text: 'Text\r\n🦉', score: 0.2 }
+const make = () => ({ status: 'answered', answer: '**Yes**', sources: [{ ...citation }], elapsed_ms: 25,
   models_used: { llm: 'qwen3:4b', embedding: 'embeddinggemma:latest' } })
 
 test('lossless typed projection, repeated document/path chunks remain distinct, no object aliases', () => {

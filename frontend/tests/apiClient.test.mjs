@@ -73,7 +73,7 @@ test('fixed URLs, exact raw query only, credentials/redirect/referrer/cache poli
   t.mock.method(globalThis, 'fetch', async (url, init) => { calls.push({ url, init }); return json(url.endsWith('/status') ? status() : answer()) })
   const controller = new AbortController()
   await loadStatus(controller.signal)
-  const query = '  ¿Python? 🦉\n '
+  const query = '  Python? 🦉\n '
   assert.deepEqual(await ask(query), answer())
   assert.deepEqual(calls.map((c) => c.url), [API_ORIGIN + '/status', API_ORIGIN + '/ask'])
   for (const { init } of calls) {

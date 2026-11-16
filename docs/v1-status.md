@@ -28,12 +28,13 @@ reflect that moment, not the current state.
 | Criterion | Real evidence and scope |
 | --- | --- |
 | Documented installation from locks | [README](../README.md) and [fresh copy 09.4](clean-install.md): new `.venv`/`node_modules`, isolated HOME/configs. Requires toolchain, existing Ollama/models; allows caches. Not a pristine OS. |
-| Markdown, chunks and persistent index | [Architecture](architecture.md) and [record 09.4](clean-install-evidence.json): 10 fictitious documents, 87 chunks, measured dimension 768, 0 errors, new generation. |
-| Answer with sources and abstention | [Demo 09.3](demo/evidence.json): two real POSTs, a Python/SQLite answer with an exact source and an undocumented price with insufficiency/zero sources. Known public cases, not a blind benchmark. |
+| Markdown, chunks and persistent index | [Architecture](architecture.md) and [record 09.4](clean-install-evidence.json): 10 fictitious documents, 84 chunks (English corpus, re-run 2026-11-16; the Spanish run had 87), measured dimension 768, 0 errors, new generation. |
+| Answer with sources and abstention | [Demo](demo/evidence.json) (English re-run of 09.3; the original is [frozen](../evals/frozen/demo-evidence-es.json)): two real POSTs, a Python/SQLite answer with an exact source and an undocumented price with insufficiency/zero sources. Known public cases, not a blind benchmark. |
 | Reopening without reindexing | [09.4](clean-install-evidence.json): close the API, another PID, same full document and real search; stable ACTIVE and a single generation. |
 | Connected UI, states and sources | [Progress 06.3](../PROGRESS.md): historical browser tests and visual review; current Node tests. The optional 09.3 capture failed before `/ask`; there is no new video/capture certifying the demo. |
 | MCP with a real client | [Guide](mcp-connection.md), demo and 09.4: official stdio SDK, three tools, ten documents, original text and semantic search. Does not certify the interactive VS Code/Copilot host. |
 | Reproducible evaluation and review | [08.4](../evals/final-results.md): ten frozen cases, complete metrics/failures; [global user confirmation](../evals/human-review.md), without inventing per-row human verdicts. |
+| Re-run on the English corpus | [English results](../evals/english-results.md): 2026-11-15, one run per split after translation; hit@4 7/7 and abstention 3/3 in both splits, 2 false abstentions in development; 1 false abstention and 2 `LLM_INVALID_RESPONSE` errors in evaluation. Not comparable with 08.4. |
 | Checks without GPU/models and local integration | [CI](ci.md), harness tests and 09.4: lint/tests/typecheck/build; real integration separate. No remote Actions run was observed. |
 | Sensitive data out of Git | Review of the versioned tree in 09.5: no `.env`, weights, indexes, environments, logs or private reports. The chosen evidence contains the public fictitious corpus; this is not an exhaustive audit of secrets/history. |
 | Continuity and explicit problems | Plan and PROGRESS reconciled with Git; limitations below and manual publication in [its guide](publishing.md). The closure commit is local; no push/tag/release in 09.5. |
@@ -42,12 +43,15 @@ reflect that moment, not the current state.
 
 ### Fresh installation 09.4
 
-Corrected run **2026-11-15T19:08:28.098296–19:48:53.282171 UTC**, base
-`e9329da682047ed06b8a0223c751516f0e76912e` plus harness overlay identified by
-SHA256. [Public evidence](clean-install-evidence.json) and [protocol](clean-install.md).
+Run on the English corpus, **2026-11-16T00:00:52–00:35:46 UTC**, base
+`d1a6a882b827e534793a5ecaab1a45b52529719f` plus harness overlay identified by
+SHA256. [Public evidence](clean-install-evidence.json) and [protocol](clean-install.md). The
+original Spanish-corpus run (2026-11-15, base `e9329da`, 87 chunks, indexing 2133.720 s,
+`elapsed_ms=89973`, 1165 pytest) is kept in
+[the frozen record](../evals/frozen/clean-install-evidence-es.json).
 
-- Locks installed, `doctor`, indexing **2133.720 s** (about 35m33s), 87 chunks.
-- **One `/ask` POST**, HTTP 200, `answered`, `elapsed_ms=89973`; citation from the public
+- Locks installed, `doctor`, indexing **1818.979 s** (about 30m19s), 84 chunks.
+- **One `/ask` POST**, HTTP 200, `answered`, `elapsed_ms=78673`; citation from the public
   table `09-demo-questions.md`, lines 8–12, Python 3.12/SQLite>=3.35. The engine
   keeps up to two chats per validation; one POST does not demonstrate a single chat.
 - Another API recovered the same document and four hits; an independent MCP client listed
@@ -55,7 +59,7 @@ SHA256. [Public evidence](clean-install-evidence.json) and [protocol](clean-inst
 - Archived inputs, locks, ACTIVE and model digests stable. The main index
   was not rebuilt; its metadata was compared, not every byte of
   Chroma's operational files.
-- **1165 pytest PASS**, **70 Node PASS/0 skips**, Ruff/ESLint/typecheck/build;
+- **1171 pytest PASS**, **70 Node PASS/0 skips**, Ruff/ESLint/typecheck/build;
   **337 existing legacy Chroma config warnings**, visible. Another **17 harness unit
   tests** passed outside that copy.
 - First attempt stopped during indexing to fix the harness: `failed` report

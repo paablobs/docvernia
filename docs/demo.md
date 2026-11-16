@@ -5,18 +5,21 @@ files [about Brisal](../examples/docs/00-overview.md) are already included in th
 Brisal is not a program that needs to be installed. The chosen questions are
 public/known; this is not a blind evaluation nor does it replace
 [the results and failures of 08.4](../evals/final-results.md). The corpus, the questions
-and the model's answers are in Spanish; English glosses are added in parentheses.
+and the model's answers are in English. (The first version of this record, run on the Spanish
+corpus, is kept as [frozen/demo-evidence-es.json](../evals/frozen/demo-evidence-es.json).)
 
 ## Evidence obtained, with no staged results
 
 [Real record of this demo](demo/evidence.json), 2026-11-15
-18:11:31–18:12:42 UTC, on base code `e355e1d`:
+23:15:23–23:17:10 UTC, run on an **uncommitted working tree** on top of `f830f89` that held the
+English corpus (corpus fingerprint `e85f5975…`, index `gen_cae595a1…`, 10 documents / 84 chunks);
+that corpus was committed afterwards in `d1a6a88`, so the record names `f830f89` as its base commit:
 
 | Step run once | Observed result |
 | --- | --- |
-| `POST /ask`: ¿Qué Python y SQLite necesita Brisal 0.4? (What Python and SQLite does Brisal 0.4 need?) | HTTP 200, `answered`: «Brisal 0.4 necesita Python 3.12 y SQLite >= 3.35». 35.431 s wall clock; backend `elapsed_ms=33900`. |
-| Source actually cited | `09-demo-questions.md`, section «Preguntas respondibles», lines 8–12. Exact text and IDs in the record. It is not replaced by a more eye-catching source. |
-| `POST /ask`: ¿Cuánto cuesta el plan empresarial de Brisal? (How much does the Brisal enterprise plan cost?) | HTTP 200, `insufficient_evidence`, «No encontré información suficiente en la documentación indexada» (no sufficient information found in the indexed documentation), no sources. 32.990 s wall clock. |
+| `POST /ask`: What Python and SQLite does Brisal 0.4 need? | HTTP 200, `answered`: "Brisal 0.4 requires Python 3.12 and SQLite 3.35 or later." 60.351 s wall clock; backend `elapsed_ms=58085`. |
+| Source actually cited | `09-demo-questions.md`, section "Answerable questions", lines 8–12. Exact text and IDs in the record. It is not replaced by a more eye-catching source. |
+| `POST /ask`: How much does the Brisal enterprise plan cost? | HTTP 200, `insufficient_evidence`, "I could not find enough information in the indexed documentation", no sources. 41.744 s wall clock. |
 | Official MCP SDK over stdio | `list_tools`: the three tools; `list_documents`: ten documents; `get_document` with the returned ID of `01-installation.md`, text equal to the original Markdown. |
 
 Ollama 0.40.13, `qwen3:4b` and `embeddinggemma:latest` existing; digests and ACTIVE
@@ -27,7 +30,7 @@ include real communication; the HTTP wall-clock time is not equal to `elapsed_ms
 
 ### UI screenshots: not available in this environment
 
-The real UI was built and the preview responded GET 200. An existing Chromium connected
+During the original 09.3 run (Spanish corpus), the real UI was built and the preview responded GET 200. The UI capture was not retried for the English re-run. An existing Chromium connected
 over CDP and evaluated `1+1`, but `Page.navigate` timed out before loading the page.
 `/ask` was not run from the browser in those attempts. **No invented screenshots are
 included, nor from fixtures or a reconstructed UI**. The queries in
@@ -75,7 +78,7 @@ personal host configurations.
 | 77–85 | Show `list_documents` / `get_document` from MCP: "Another host can read the same corpus through tools; MCP is not RAG and does not generate this answer." For this demo the stdio SDK was used, not a certified assistant. |
 | 85–90 | "A valid citation does not guarantee truth. There are known failures and model terms separate from MIT." Show links to the evaluation and licenses. |
 
-The two observed POSTs added up to **68.421 s wall clock**, plus startup/MCP/narration.
+The two observed POSTs added up to **102.095 s wall clock**, plus startup/MCP/narration.
 Duration depends on the machine/load/model: if it exceeds 90 s, use a wait cut
 **explicitly labeled**, or present a replay of the record
 marked **"recorded run, not live"**. Do not silently speed up nor
@@ -91,11 +94,11 @@ It is not necessary to repeat them to read/verify the included record:
 ```bash
 curl --noproxy '*' --fail-with-body --silent --show-error \
   http://127.0.0.1:8000/ask -H 'Content-Type: application/json' \
-  --data '{"query":"¿Qué Python y SQLite necesita Brisal 0.4?"}'
+  --data '{"query":"What Python and SQLite does Brisal 0.4 need?"}'
 
 curl --noproxy '*' --fail-with-body --silent --show-error \
   http://127.0.0.1:8000/ask -H 'Content-Type: application/json' \
-  --data '{"query":"¿Cuánto cuesta el plan empresarial de Brisal?"}'
+  --data '{"query":"How much does the Brisal enterprise plan cost?"}'
 ```
 
 The price is not anywhere in the corpus; a one-off abstention does not erase the 2/3

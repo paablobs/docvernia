@@ -9,7 +9,7 @@ const status = { ollama: { state: 'reachable', version: '0.40.13', code: null },
   index: { state: 'catalog_validated', documents: 10, semantic_compatibility: 'not_checked', code: null } }
 const result = { status: 'answered', answer: '**Test answer** with `code`.', elapsed_ms: 50,
   models_used: { llm: 'qwen3:4b', embedding: 'embeddinggemma:latest' }, sources: [{
-    chunk_id: `chk_${'a'.repeat(64)}`, document_id: `doc_${'b'.repeat(64)}`, path: 'guía.md', heading: 'Sección',
+    chunk_id: `chk_${'a'.repeat(64)}`, document_id: `doc_${'b'.repeat(64)}`, path: 'guide.md', heading: 'Section',
     start_line: 2, end_line: 4, text: 'Original text\r\n🦉', score: 0.7,
   }] }
 
@@ -68,11 +68,11 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
       }
       assert.match(await evaluate('document.body.innerText'), /Vector compatibility/)
       assert.equal(await evaluate('document.querySelector("form button").disabled'), true)
-      await input(' ¿Python? 🦉\n ')
+      await input(' Python? 🦉\n ')
       await submit()
       await until('Boolean(document.querySelector(".answer-panel"))')
       const posts = (await evaluate('window.apiMock.calls')).filter((c) => c.method === 'POST')
-      assert.equal(posts.length, 1); assert.deepEqual(JSON.parse(posts[0].body), { query: ' ¿Python? 🦉\n ' })
+      assert.equal(posts.length, 1); assert.deepEqual(JSON.parse(posts[0].body), { query: ' Python? 🦉\n ' })
       assert.equal(await evaluate('document.querySelector(".source-snippet").textContent'), result.sources[0].text)
     })
 
@@ -195,10 +195,10 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
     await t.test('desktop/mobile 320/390/768/1440 long-text reflow, keyboard source and numerical contrast', async () => {
       await navigate()
       const long = structuredClone(result)
-      long.answer = '# Long heading\n\n' + 'TextWithoutSpaces'.repeat(2000) + '\n\n```text\n' + 'código'.repeat(5000) + '\n```'
-      long.sources[0].path = 'guía/' + 'path'.repeat(500) + '.md'
-      long.sources[0].heading = 'Sección'.repeat(500)
-      long.sources[0].text = 'línea'.repeat(10000) + '\n🦉'
+      long.answer = '# Long heading\n\n' + 'TextWithoutSpaces'.repeat(2000) + '\n\n```text\n' + 'code'.repeat(5000) + '\n```'
+      long.sources[0].path = 'guide/' + 'path'.repeat(500) + '.md'
+      long.sources[0].heading = 'Section'.repeat(500)
+      long.sources[0].text = 'line'.repeat(10000) + '\n🦉'
       await evaluate(`window.apiMock.answer=${JSON.stringify(long)}`)
       await input('Long texts'); await submit(); await until('Boolean(document.querySelector(".answer-panel"))')
       await evaluate('document.querySelector("summary").focus()'); await key('Enter', 'Enter', 13)

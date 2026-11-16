@@ -29,11 +29,11 @@ from docvernia.storage import IndexStore
 @pytest.fixture
 def source() -> SourceDocument:
     text = (
-        "\ufeff# Repetido\r\n"
+        "\ufeff# Repeated\r\n"
         + "Unicode: ñ, 漢字, 🙂.\r\n" * 30
-        + "# Repetido\r\n```py\r\nx = 1\r\n```\r\n"
+        + "# Repeated\r\n```py\r\nx = 1\r\n```\r\n"
     )
-    return SourceDocument("guías/nota.md", text, len(text.encode("utf-8")))
+    return SourceDocument("guides/note.md", text, len(text.encode("utf-8")))
 
 
 @pytest.fixture

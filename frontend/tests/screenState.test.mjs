@@ -29,7 +29,7 @@ test('question code-point limit matches Python rather than UTF-16 length', () =>
 
 test('reject NUL and malformed Unicode, accept valid pairs and original whitespace', () => {
   for (const value of ['a\0b', '\ud800', '\udfff', 'x\ud800y']) assert.ok(questionProblem(value))
-  for (const value of ['\ud83e\udd89', ' ¿Cómo?\n\n', 'e\u0301']) assert.equal(questionProblem(value), null)
+  for (const value of ['\ud83e\udd89', ' How?\n\n', 'e\u0301']) assert.equal(questionProblem(value), null)
 })
 
 test('callback alone cannot imply operational availability', () => {

@@ -1,9 +1,9 @@
-# Brisal 0.4 — configuración TOML
+# Brisal 0.4 — TOML configuration
 
-Configuración del proyecto ficticio [Brisal](00-overview.md), no de Docvernia.
-El único argumento de arranque es `brisal serve --config RUTA`.
+Configuration of the fictional [Brisal](00-overview.md) project, not of Docvernia.
+The only startup argument is `brisal serve --config PATH`.
 
-## Defaults y ejemplo
+## Defaults and example
 
 ```toml
 [server]
@@ -18,16 +18,16 @@ level = "INFO"
 file = "var/brisal.log"
 ```
 
-El TOML puede estar vacío: se aplican estos defaults. Se rechazan claves o
-secciones desconocidas con `CONFIG_INVALID`. `server.host` solo admite el literal
-`127.0.0.1`; `server.port` debe ser un entero entre 1024 y 65535. `logging.level`
-admite `DEBUG`, `INFO`, `WARNING` y `ERROR`. El archivo database y el archivo log
-no pueden ser la misma ruta normalizada.
+The TOML may be empty: these defaults apply. Unknown keys or sections are rejected
+with `CONFIG_INVALID`. `server.host` only accepts the literal `127.0.0.1`;
+`server.port` must be an integer between 1024 and 65535. `logging.level` accepts
+`DEBUG`, `INFO`, `WARNING` and `ERROR`. The database file and the log file cannot
+be the same normalized path.
 
-Las rutas `storage.database` y `logging.file` pueden ser absolutas. Si son
-relativas, se resuelven respecto del directorio que contiene el TOML. Por ejemplo,
-`/srv/brisal/brisal.toml` con defaults usa `/srv/brisal/var/brisal.sqlite3` aunque
-el proceso se invoque desde otro directorio.
+The `storage.database` and `logging.file` paths may be absolute. If they are
+relative, they are resolved against the directory containing the TOML. For example,
+`/srv/brisal/brisal.toml` with defaults uses `/srv/brisal/var/brisal.sqlite3` even
+if the process is invoked from another directory.
 
 ## Environment override
 
