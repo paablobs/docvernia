@@ -14,7 +14,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 BASE_URL = "http://127.0.0.1:7310"
 opener = build_opener(ProxyHandler({}))  # Do not use ambient proxies.
-payload = {"title": "Comprobar ventilación", "body": "Aviso ficticio de prueba"}
+payload = {"title": "Check ventilation", "body": "Fictional test notice"}
 request = Request(
     f"{BASE_URL}/v1/notices",
     data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),

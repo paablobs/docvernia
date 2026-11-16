@@ -91,8 +91,9 @@ def main():
     root = Path(__file__).resolve().parents[1]
     path = root / "evals/final-evaluation.json"
     report = _json(path.read_text(encoding="utf-8"))
-    settings = Settings(root_dir=root)
-    cases, dataset = load_cases(root / "evals/questions.jsonl", settings)
+    # The 08.4 run used the Spanish corpus and dataset, now kept frozen under evals/frozen/.
+    settings = Settings(root_dir=root, docs_dir=root / "evals/frozen/corpus-es")
+    cases, dataset = load_cases(root / "evals/frozen/questions.jsonl", settings)
     selected = [case for case in cases if case.split == "evaluation"]
     ids = [f"eval-{number:02}" for number in range(1, 11)]
     assert report["mode"] == "real" and report["split"] == "evaluation"

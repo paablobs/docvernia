@@ -1,28 +1,28 @@
-# Brisal 0.4 — operación y copias manuales
+# Brisal 0.4 — operations and manual backups
 
-Procedimiento de ejemplo para [Brisal ficticio](00-overview.md). No ejecutar estas
-instrucciones sobre datos reales de Docvernia. Los paths son sintéticos y no
-contienen credenciales.
+Example procedure for the [fictional Brisal](00-overview.md). Do not run these
+instructions on real Docvernia data. The paths are synthetic and contain
+no credentials.
 
-## Copia consistente
+## Consistent backup
 
-1. Detener Brisal con Ctrl+C y esperar la salida del proceso.
-2. Confirmar que ningún proceso usa el archivo SQLite de esa instancia.
-3. Copiar `storage.database` y el TOML a un directorio nuevo de backup.
-4. Reiniciar Brisal con el mismo `--config` si se desea seguir operando.
+1. Stop Brisal with Ctrl+C and wait for the process to exit.
+2. Confirm that no process uses that instance's SQLite file.
+3. Copy `storage.database` and the TOML to a new backup directory.
+4. Restart Brisal with the same `--config` if you want to keep operating.
 
-Ejemplo desde el directorio del TOML usando los defaults y un destino nuevo:
+Example from the TOML's directory using the defaults and a new destination:
 
 ```bash
-# Solo después de detener el servicio ficticio.
+# Only after stopping the fictional service.
 mkdir backup-demo
 cp -- var/brisal.sqlite3 backup-demo/brisal.sqlite3
 cp -- brisal.toml backup-demo/brisal.toml
 ```
 
-La copia no incluye logs; no hacen falta para restaurar avisos. No copiar una
-base en uso: este procedimiento no implementa hot backup. Como se usa
-journal_mode=DELETE y cierre limpio, no se esperan archivos WAL para esta copia.
+The copy does not include logs; they are not needed to restore notices. Do not copy a
+database in use: this procedure does not implement hot backup. Since
+journal_mode=DELETE and a clean shutdown are used, no WAL files are expected for this copy.
 
 ## Restore without overwriting the original
 
@@ -44,9 +44,9 @@ win. The default log path remains `var/brisal.log` under the restored TOML folde
 Check GET `/health`, then list notices to inspect restored content. Health alone
 does not prove that the expected database was copied.
 
-## Diagnóstico local
+## Local diagnostics
 
-Para un fallo HTTP, buscar el request_id en `logging.file`. Los logs incluyen
-método/ruta/estado, no payloads completos. Para fallos de arranque, leer stderr y
-la [tabla de errores](05-errors.md). No habilitar exposición pública para depurar.
-No hay calendario automático de copias, retención programada ni failover definido.
+For an HTTP failure, look for the request_id in `logging.file`. Logs include
+method/path/status, not full payloads. For startup failures, read stderr and
+the [error table](05-errors.md). Do not enable public exposure in order to debug.
+There is no automatic backup schedule, scheduled retention or defined failover.

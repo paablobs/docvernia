@@ -1,20 +1,20 @@
-# Brisal 0.4 — errores y acciones
+# Brisal 0.4 — errors and actions
 
-Contrato ficticio. Todo fallo HTTP usa esta estructura JSON, con mensaje legible
-y un request_id para correlacionar el log, nunca un traceback:
+Fictional contract. Every HTTP failure uses this JSON structure, with a readable
+message and a request_id to correlate with the log, never a traceback:
 
 ```json
 {
   "error": {
     "code": "NOT_FOUND",
-    "message": "No existe el aviso solicitado.",
+    "message": "The requested notice does not exist.",
     "request_id": "demo-req-001"
   }
 }
 ```
 
-`demo-req-001` es un identificador inventado, no una credencial. Los mensajes pueden
-estar en español o inglés; los clientes deben usar el código, no comparar textos.
+`demo-req-001` is a made-up identifier, not a credential. Messages may change
+wording; clients must use the code, not compare texts.
 
 ## HTTP failures
 
@@ -33,20 +33,20 @@ When multiple problems coexist, body-size checking precedes JSON parsing and
 field validation. Other error-precedence cases are unspecified. Do not infer
 a complete precedence ordering from this table.
 
-## Fallos de arranque
+## Startup failures
 
-Estos errores se escriben en stderr y terminan con código de salida 2; no hay
-respuesta HTTP porque el servidor no llegó a iniciar:
+These errors are written to stderr and end with exit code 2; there is no HTTP
+response because the server never started:
 
-- `CONFIG_INVALID`: TOML ausente/inválido, claves desconocidas, puerto o nivel
-  inválido. Revisar [configuración](02-configuration.md) y overrides de entorno.
-- `BIND_FAILED`: el puerto ya está ocupado. Detener el otro proceso o elegir
-  `BRISAL_PORT=7311`; no se prueba otro puerto automáticamente.
-- `STORAGE_UNAVAILABLE`: ruta de datos/log no escribible o disco sin espacio.
-  Corregir permisos/espacio; no borrar el archivo SQLite para ocultar el fallo.
-- `SCHEMA_UNSUPPORTED`: user_version distinto de 1. Recuperar una copia compatible;
-  este contrato no documenta migración de esquemas.
+- `CONFIG_INVALID`: missing/invalid TOML, unknown keys, invalid port or level.
+  Review [configuration](02-configuration.md) and environment overrides.
+- `BIND_FAILED`: the port is already in use. Stop the other process or choose
+  `BRISAL_PORT=7311`; no other port is tried automatically.
+- `STORAGE_UNAVAILABLE`: data/log path not writable or disk full.
+  Fix permissions/space; do not delete the SQLite file to hide the failure.
+- `SCHEMA_UNSUPPORTED`: user_version other than 1. Recover a compatible copy;
+  this contract does not document schema migration.
 
-No reintentar automáticamente POST de creación ante un fallo de red ambiguo:
-la escritura pudo haberse confirmado. Inspeccionar el listado antes de repetir.
-La operación close es idempotente según [HTTP API](03-http-api.md).
+Do not automatically retry a creation POST after an ambiguous network failure:
+the write may have been committed. Inspect the list before repeating.
+The close operation is idempotent per the [HTTP API](03-http-api.md).

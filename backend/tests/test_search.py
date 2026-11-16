@@ -45,7 +45,7 @@ def indexed(tmp_path, monkeypatch):
     settings = Settings(root_dir=tmp_path)
     settings.docs_dir.mkdir(parents=True)
     (settings.docs_dir / "a.md").write_bytes(
-        ("\ufeff# Título ñ 漢字\r\n" + "original αβ\r\n" * 70).encode()
+        ("\ufeff# Title ñ 漢字\r\n" + "original αβ\r\n" * 70).encode()
     )
     (settings.docs_dir / "b.md").write_text("# Other\nDifferent document with no trailing newline")
     corpus = read_corpus(settings)

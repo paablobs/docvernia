@@ -132,11 +132,10 @@ Then, use a **returned** `document_id`, not a path nor an invented ID:
 
 That text is a placeholder, **not a valid request**. `get_document` requires
 `doc_` followed by 64 lowercase hex characters. It must return the original text and metadata of the
-same document. Finally, with Ollama/local model available, invoke
-(the query is Spanish because the sample corpus is Spanish):
+same document. Finally, with Ollama/local model available, invoke:
 
 ```json
-{"query":"¿Qué versiones de Python y SQLite necesita Brisal 0.4?","top_k":4}
+{"query":"What Python and SQLite versions does Brisal 0.4 need?","top_k":4}
 ```
 
 `search_docs` returns `hits` with chunk/document IDs, path, section, lines, text

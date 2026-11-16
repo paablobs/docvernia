@@ -16,7 +16,7 @@ from docvernia.search import SearchHit
 
 ID = "doc_" + "a" * 64
 CHUNK = "chk_" + "b" * 64
-HIT = SearchHit(CHUNK, ID, "a.md", "Título", 1, 2, "# Título\nTexto", 0.8)
+HIT = SearchHit(CHUNK, ID, "a.md", "Title", 1, 2, "# Title\nText", 0.8)
 
 
 @pytest.fixture
@@ -32,11 +32,11 @@ def services(monkeypatch, tmp_path):
     monkeypatch.setattr("docvernia.search.SearchService.search", search)
     monkeypatch.setattr(
         "docvernia.catalog.DocumentCatalog.list_documents",
-        lambda self: (DocumentSummary(ID, "a.md", "Título"),),
+        lambda self: (DocumentSummary(ID, "a.md", "Title"),),
     )
     monkeypatch.setattr(
         "docvernia.catalog.DocumentCatalog.get_document",
-        lambda self, document_id: DocumentContent(document_id, "a.md", "Título", HIT.text),
+        lambda self, document_id: DocumentContent(document_id, "a.md", "Title", HIT.text),
     )
     return create_server(Settings(root_dir=tmp_path)), calls
 

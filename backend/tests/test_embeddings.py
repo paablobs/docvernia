@@ -70,7 +70,7 @@ def test_explicit_factory_no_probe_and_measured_dimension(http: HTTP) -> None:
     model = create_embed_model(Settings())
     with EmbeddingService(model) as service:
         assert service.dimension is None and not http.requests
-        result = service.embed_texts(["  Español 😀\r\n", "code: print('ok')"])
+        result = service.embed_texts(["  English 😀\r\n", "code: print('ok')"])
         assert result.model_name == "embeddinggemma"
         assert result.dimension == service.dimension == 3  # No hardcoded model dimension.
         assert result.vectors == ((1.0, 2.0, -3.0), (1.0, 2.0, -3.0))
@@ -79,7 +79,7 @@ def test_explicit_factory_no_probe_and_measured_dimension(http: HTTP) -> None:
         with pytest.raises(TypeError):
             result.vectors[0][0] = 9
         assert len(http.requests) == 2  # No probe, GET/show/pull/generation or retries.
-        for request, text in zip(http.requests, ["Español 😀", "code: print('ok')"], strict=True):
+        for request, text in zip(http.requests, ["English 😀", "code: print('ok')"], strict=True):
             assert request.method == "POST"
             assert str(request.url) == "http://127.0.0.1:11434/api/embed"
             payload = json.loads(request.content)
@@ -100,11 +100,11 @@ def test_genuine_query_and_text_instructions(http: HTTP) -> None:
     model = create_embed_model(Settings())
     model.query_instruction, model.text_instruction = "query:", "document:"
     with EmbeddingService(model) as service:
-        query = service.embed_query("  pregunta  ")
+        query = service.embed_query("  question  ")
         text = service.embed_texts(["  documento  "])
         assert query.dimension == text.dimension == 3
     assert [json.loads(r.content)["input"] for r in http.requests] == [
-        ["query: pregunta"],
+        ["query: question"],
         ["document: documento"],
     ]
 
@@ -122,7 +122,7 @@ def test_timeout_and_privacy_reach_actual_embed_request(http: HTTP, monkeypatch)
     settings = Settings(ollama_base_url="http://[::1]:11500", ollama_timeout_seconds=31)
     model = create_embed_model(settings)
     with EmbeddingService(model) as service:
-        service.embed_query("público")
+        service.embed_query("public")
     assert len(http.options) == 2
     assert all(
         o["timeout"] == 31 and not o["trust_env"] and not o["follow_redirects"]
@@ -144,7 +144,7 @@ def test_timeout_and_privacy_reach_actual_embed_request(http: HTTP, monkeypatch)
         [],
         [""],
         [" \r\n"],
-        ["válido", ""],
+        ["valid", ""],
         [None],
         [1],
         [True],

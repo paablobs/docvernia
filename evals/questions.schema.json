@@ -40,7 +40,7 @@
     {
       "if": {"properties": {"expected_status": {"const": "answered"}}},
       "then": {"properties": {"expected_document_ids": {"minItems": 1}, "expected_paths": {"minItems": 1}, "evidence": {"minItems": 1}, "abstention_reason": {"type": "null"}, "tags": {"not": {"contains": {"enum": ["unsupported", "partial"]}}}}},
-      "else": {"properties": {"expected_document_ids": {"maxItems": 0}, "expected_paths": {"maxItems": 0}, "evidence": {"maxItems": 0}, "abstention_reason": {"type": "string", "minLength": 1}, "reference_answer": {"const": "No encontré información suficiente en la documentación indexada"}, "tags": {"contains": {"const": "unsupported"}}}}
+      "else": {"properties": {"expected_document_ids": {"maxItems": 0}, "expected_paths": {"maxItems": 0}, "evidence": {"maxItems": 0}, "abstention_reason": {"type": "string", "minLength": 1}, "reference_answer": {"const": "I could not find enough information in the indexed documentation"}, "tags": {"contains": {"const": "unsupported"}}}}
     }
   ]
 }

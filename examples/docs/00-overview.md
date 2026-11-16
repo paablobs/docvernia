@@ -1,42 +1,42 @@
-# Brisal 0.4 — guía del proyecto ficticio
+# Brisal 0.4 — fictional project guide
 
-Brisal es un registro local de avisos de mantenimiento para el invernadero
-imaginario Nube Clara. Todo este corpus es sintético, público y sin secretos,
-datos personales ni documentación de clientes. Los nombres e IDs son inventados.
+Brisal is a local registry of maintenance notices for the imaginary Clear Cloud
+greenhouse. This whole corpus is synthetic, public and free of secrets, personal
+data and customer documentation. Names and IDs are made up.
 
-**Brisal no está implementado en este repositorio.** Sus comandos, rutas y
-respuestas describen un contrato ficticio estable para practicar recuperación
-de documentación. No son instrucciones de instalación ni endpoints de Docvernia.
-No ejecutar los ejemplos esperando encontrar un paquete Brisal real.
+**Brisal is not implemented in this repository.** Its commands, routes and
+responses describe a stable fictional contract for practicing documentation
+retrieval. They are not installation instructions nor Docvernia endpoints.
+Do not run the examples expecting to find a real Brisal package.
 
-## Contrato de la versión
+## Version contract
 
-- Versión del contrato: **0.4**; todos los documentos describen esa versión.
-- Un proceso HTTP local en `http://127.0.0.1:7310`, sin autenticación.
-- Un archivo SQLite por instancia; no usa servicios externos ni modelos de IA.
-- Un aviso tiene `id`, `title`, `body`, `state` y `created_at`.
-- Los estados posibles son `open` y `closed`. Cerrar es idempotente;
-  no hay reapertura ni borrado en 0.4.
+- Contract version: **0.4**; all documents describe that version.
+- One local HTTP process at `http://127.0.0.1:7310`, without authentication.
+- One SQLite file per instance; it uses no external services or AI models.
+- A notice has `id`, `title`, `body`, `state` and `created_at`.
+- The possible states are `open` and `closed`. Closing is idempotent;
+  there is no reopening or deletion in 0.4.
 
-## Mapa de lectura
+## Reading map
 
-1. [Instalación](01-installation.md): entorno y arranque ficticio.
-2. [Configuración](02-configuration.md): TOML y precedencia.
-3. [HTTP API](03-http-api.md): rutas y payloads.
-4. [Arquitectura](04-architecture.md): flujo y persistencia.
-5. [Errores](05-errors.md): códigos y acciones.
-6. [Límites](06-limits.md): unidades y cuotas.
-7. [Operación](07-operations.md): copia y restauración local.
-8. [Python client](08-python-client.md): ejemplo inglés con biblioteca estándar.
-9. [Preguntas demo](09-demo-questions.md): respuestas comprobables y abstención.
+1. [Installation](01-installation.md): fictional environment and startup.
+2. [Configuration](02-configuration.md): TOML and precedence.
+3. [HTTP API](03-http-api.md): routes and payloads.
+4. [Architecture](04-architecture.md): flow and persistence.
+5. [Errors](05-errors.md): codes and actions.
+6. [Limits](06-limits.md): units and quotas.
+7. [Operations](07-operations.md): local backup and restore.
+8. [Python client](08-python-client.md): example using only the standard library.
+9. [Demo questions](09-demo-questions.md): checkable answers and abstention.
 
 ## Example notice
 
 ```json
 {
   "id": 17,
-  "title": "Revisar sensor del bancal azul",
-  "body": "Lectura sintética de prueba; no corresponde a un dispositivo real.",
+  "title": "Check the blue bed sensor",
+  "body": "Synthetic test reading; it does not correspond to a real device.",
   "state": "open",
   "created_at": "2026-01-15T09:30:00Z"
 }

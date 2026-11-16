@@ -32,9 +32,9 @@ def indexed(tmp_path):
     settings.docs_dir.mkdir(parents=True)
     (settings.docs_dir / "ñested").mkdir()
     (settings.docs_dir / "a.md").write_bytes(
-        ("\ufeff# Título 漢字\r\n# Repetido\r\n" + "línea ñ\r\n" * 80).encode()
+        ("\ufeff# Title 漢字\r\n# Repeated\r\n" + "line ñ\r\n" * 80).encode()
     )
-    (settings.docs_dir / "ñested" / "b.MD").write_text("Sin heading ni salto final.\u2028字")
+    (settings.docs_dir / "ñested" / "b.MD").write_text("Without heading or final newline.\u2028字")
     (settings.docs_dir / "c.md").write_text("\n\n# Other\n```sh\nNO_EXECUTE\n```\n")
     (settings.docs_dir / "empty.md").write_text("\n")
     (settings.docs_dir / "ignore.txt").write_text("NO_INDEX")
@@ -71,7 +71,7 @@ def test_list_get_raw_text_title_id_order_and_immutability(indexed):
     service = DocumentCatalog(settings)
     summaries = service.list_documents()
     assert [row.path for row in summaries] == [source.path for source in corpus.documents]
-    assert [row.title for row in summaries] == ["Título 漢字", "Other", "b"]
+    assert [row.title for row in summaries] == ["Title 漢字", "Other", "b"]
     for summary, source in zip(summaries, corpus.documents, strict=True):
         chunked = chunk_document(source)
         assert summary.id == chunked.document_id

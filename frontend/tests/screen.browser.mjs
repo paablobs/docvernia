@@ -153,9 +153,9 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       await enter()
       assert.equal(await evaluate('document.activeElement.id'), 'question')
       assert.equal(await evaluate('getComputedStyle(document.activeElement).outlineStyle'), 'solid')
-      await send('Input.insertText', { text: ' ¿Cómo instalar? 🦉' })
+      await send('Input.insertText', { text: ' How to install? 🦉' })
       await enter()
-      await send('Input.insertText', { text: 'Segunda línea ' })
+      await send('Input.insertText', { text: 'Second line ' })
       const original = await evaluate('document.querySelector("textarea").value')
       assert.match(original, /\n/)
       await tab()
@@ -260,7 +260,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
 
     const source = (hex, start, text = 'Original fragment\\r\\n🦉') => ({
       chunk_id: `chk_${hex.repeat(64)}`, document_id: `doc_${'d'.repeat(64)}`,
-      path: 'guía/instalación.md', heading: 'Requirements', start_line: start, end_line: start + 2,
+      path: 'guide/installation.md', heading: 'Requirements', start_line: start, end_line: start + 2,
       text, score: 0.7,
     })
     const answer = (markdown = '**Answer** with `code`.') => ({
@@ -283,8 +283,8 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       assert.equal(await evaluate('document.querySelector(".answer-markdown strong").textContent'), 'Answer')
       assert.equal(await evaluate('document.querySelectorAll(".sources summary").length'), 2)
       assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".sources summary"),s=>s.textContent.trim())'), [
-        '[1] guía/instalación.md · Requirements · Lines 3–5',
-        '[2] guía/instalación.md · Requirements · Lines 20–22',
+        '[1] guide/installation.md · Requirements · Lines 3–5',
+        '[2] guide/installation.md · Requirements · Lines 20–22',
       ])
       await evaluate('document.querySelectorAll(".sources summary")[1].focus()')
       await enter()
@@ -302,7 +302,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
 
     await t.test('06.2 malicious Markdown, metadata, links and images never execute or auto-fetch', async () => {
       await navigate()
-      const value = answer('# Título\n\n**Énfasis** and `rm -rf fake`\n\n- One\n- Two\n\n' +
+      const value = answer('# Title\n\n**Emphasis** and `rm -rf fake`\n\n- One\n- Two\n\n' +
         '[External](https://example.com/docs) [JS](javascript:alert(1)) [File](file:///etc/passwd) ' +
         '[Relative](/status) [Fake fragment](#source-999) [Data](data:text/html,evil) ' +
         '[Entity](javascript&colon;alert(1)) [Credential](https://user:pass@example.com) ' +

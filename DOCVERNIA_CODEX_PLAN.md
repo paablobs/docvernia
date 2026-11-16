@@ -4,7 +4,7 @@ Original date: 1 November 2026. Status as of 15 November 2026: **v1 closed as a 
 
 The 34 TODO criteria are closed with their evidence and limits; the [final summary](docs/v1-status.md) keeps the pending problems and real failures. [PROGRESS.md](PROGRESS.md) records continuity and verifications; [manual publication](docs/publishing.md), no push in 09.5. There is no next ID: any new work requires authorization.
 
-> Language note: this plan was originally written in Spanish and translated to English afterwards. The historical task records below describe work as it was done then; the Spanish sample corpus, evaluation questions and frozen evidence they mention were not translated (see the README "Language" section).
+> Language note: this plan was originally written in Spanish and translated to English afterwards. The historical task records below describe work as it was done then; the Spanish sample corpus, evaluation questions and evidence they mention are kept frozen under `evals/frozen/`; `examples/docs/` and `evals/questions.jsonl` now hold English versions (see the README "Language" section).
 
 ## 1. Goal
 

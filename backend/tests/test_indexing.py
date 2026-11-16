@@ -41,8 +41,8 @@ class FakeModel:
 def setup(tmp_path, monkeypatch):
     settings = Settings(root_dir=tmp_path)
     settings.docs_dir.mkdir(parents=True)
-    (settings.docs_dir / "a.md").write_text("# Uno\n" + "Unicode ñ y 漢字.\n" * 30)
-    (settings.docs_dir / "b.md").write_text("# Dos\r\n```py\r\nx = 1\r\n```\r\n")
+    (settings.docs_dir / "a.md").write_text("# One\n" + "Unicode ñ and 漢字.\n" * 30)
+    (settings.docs_dir / "b.md").write_text("# Two\r\n```py\r\nx = 1\r\n```\r\n")
     (settings.docs_dir / "empty.md").write_text("\n")
     models = []
 
