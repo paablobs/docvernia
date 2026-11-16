@@ -1564,10 +1564,13 @@ keep the Spanish corpus in a frozen folder. Branch `chore/english-corpus`, stack
   `LLM_INVALID_RESPONSE` errors. Reports are private (`evals/reports/en-*.json`, git-ignored).
   Not comparable with 08.4; no tuning, no retries.
 - `scripts/verify_clean.py` updated for the English question and 84 chunks; its unit tests pass.
-  **The clean-install harness was NOT re-run** (it archives `git HEAD`, so it needs the English
-  corpus committed first, and takes ~40 min). `docs/clean-install.md` / the Spanish record
-  `evals/frozen/clean-install-evidence-es.json` therefore still describe the Spanish run; the
-  guide says so.
+  Committed first (`chore: translate the sample corpus, dataset and evidence to English`, base
+  `d1a6a88` for the run), then the harness was run once with `--run`: 2026-11-16
+  00:00:52–00:35:46 UTC, PASS in all phases (index 1818.979 s, 10 documents / 84 chunks / 0
+  errors, one `/ask` answered with the 09-demo-questions.md source, API restart + MCP
+  recovered the same index, checks 1171 pytest / 70 Node in the fresh copy). Public record
+  `docs/clean-install-evidence.json`; the Spanish record stays in `evals/frozen/`. Private
+  workspace/logs retained in `/tmp/docvernia-clean-rho8v_2b` (not versioned).
 - Verification: `UV_OFFLINE=true ./scripts/check.sh` exit 0 (1171 pytest, 70 Node, build),
   `evals/verify_final.py` PASS, `scripts/test_verify_clean.py` OK.
-- Not committed yet when this was written; no push, no PR.
+- The clean-install evidence and docs are in a second commit on this branch; look up hashes with `git log --oneline`.

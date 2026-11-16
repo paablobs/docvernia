@@ -87,11 +87,47 @@ interruption, read the progress and the artifacts of that run first.
 Before publishing, only public fields are selected (commit, overlay/hash,
 lock hashes, versions/digests, steps/times, answer/sources from the fictitious corpus,
 MCP and protections). Do not publish environments, full logs or absolute paths.
-The [observed public evidence](../evals/frozen/clean-install-evidence-es.json) contains the complete run,
-answer/sources, search after restart, MCP SDK results and the earlier failed
-attempt, kept without turning it into a PASS.
+The [observed public evidence](clean-install-evidence.json) (English corpus) contains the
+complete run, answer/sources, search after restart and MCP SDK results. The earlier
+[Spanish-corpus record](../evals/frozen/clean-install-evidence-es.json), which also keeps a failed
+attempt without turning it into a PASS, is retained as historical evidence.
 
-### Result observed on 15 November 2026
+### Result observed on 16 November 2026 (English corpus)
+
+Run **00:00:52–00:35:46 UTC**, base `d1a6a88` (the commit holding the English corpus) and overlay
+`scripts/verify_clean.py` SHA256
+`3067137a7673785766bd9b4e50845e063614257f842b12542b12296d1e0ac7a2`. A single run, no retries.
+
+| Phase | Result | Seconds |
+| --- | --- | ---: |
+| Install locked backend | PASS | 0.569 |
+| Install locked frontend | PASS | 4.131 |
+| Doctor | PASS | 1.017 |
+| Index | PASS, 10 documents / 84 chunks / measured dimension 768 / 0 errors | 1818.979 |
+| Ask, HTTP restart and MCP | PASS | 146.380 |
+| Checks in the fresh copy | PASS | 122.561 |
+
+Freshly created environments, with package caches allowed. Python 3.12.3, uv 0.13.6,
+Node 24.11.1/npm 11.6.2, Ollama 0.40.13; digests of both models unchanged. New generation
+`gen_a6b135c098b1460f8e09462bfb427bd9`, the only one in that copy; lock SHA256s identical to the
+repository's.
+
+A single `/ask` POST: HTTP 200, `answered`, "Brisal 0.4 requires Python 3.12 and SQLite 3.35
+or later.", `elapsed_ms=78673`; exact source `09-demo-questions.md`, "Answerable questions",
+lines 8–12. It is the public reference table, not a blind test nor an installation citation.
+After closing the first process, another API process recovered the same full document and
+vector hits; an independent MCP client initialized, listed 3 tools/10 documents, read the
+original text and searched. IDs/texts/lines validated against the 84 chunks regenerated
+offline; all archived inputs/locks remained identical.
+
+Checks: Ruff 52 files, **1171 pytest PASS** in 112.76s, **337 existing legacy Chroma config
+warnings visible**, ESLint, **70 Node PASS/0 skips**, typecheck and Vite 8.3.5 build/178 modules.
+
+The same limits apply as for the earlier run below: not an evaluation, not a holdout, no
+GPU/UI/interactive-host/remote-CI certification.
+
+### Earlier result, 15 November 2026 (Spanish corpus, historical)
+
 
 Corrected run **19:08:28.098296–19:48:53.282171 UTC**, base `e9329da` and overlay
 `scripts/verify_clean.py` SHA256
@@ -111,11 +147,6 @@ inspected and resumed, without launching another or repeating `/ask`.
 Freshly created environments, with package caches allowed. Python 3.12.3,
 uv 0.13.6, Node 24.11.1/npm 11.6.2, Ollama 0.40.13; digests of both models unchanged.
 New generation `gen_bd8408c7a17644b695a4c34b1d5fd095`, the only one in that copy.
-
-> **Note (2026-11-15):** this run used the Spanish corpus (87 chunks) and the harness has since
-> been updated for the English corpus (84 chunks, English question). The English re-run has not
-> been done; the record is kept as [evals/frozen/clean-install-evidence-es.json](../evals/frozen/clean-install-evidence-es.json)
-> and the table above and the text below describe that Spanish run.
 
 A single `/ask` POST: HTTP 200, `answered`, "Brisal 0.4 necesita Python 3.12 y
 SQLite >= 3.35" (the answer is in Spanish because the corpus and question were),

@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "kind": "09.4 clean-install verification, re-run on the English corpus (2026-11-16)",
+  "question": "What Python and SQLite does Brisal 0.4 need?",
+  "provenance_note": "Published copy of the harness report (no absolute paths, logs or environment). Base commit d1a6a88 contains the English corpus; the harness overlay is scripts/verify_clean.py with the recorded SHA. The Spanish-corpus run is kept in evals/frozen/clean-install-evidence-es.json.",
+  "observed_checks": {
+    "ruff": "All checks passed; 52 files already formatted",
+    "pytest": "1171 passed, 337 warnings in 112.76s",
+    "node": {
+      "tests": 70,
+      "pass": 70,
+      "fail": 0,
+      "skipped": 0
+    },
+    "build": "Vite 8.3.5, 178 modules transformed"
+  },
+  "report": {
+    "schema_version": 1,
+    "status": "passed",
+    "started_at": "2026-11-16T00:00:52.406204+00:00",
+    "source_commit": "d1a6a882b827e534793a5ecaab1a45b52529719f",
+    "harness_sha256": "3067137a7673785766bd9b4e50845e063614257f842b12542b12296d1e0ac7a2",
+    "phases": {
+      "install_backend": {
+        "status": "passed",
+        "seconds": 0.569
+      },
+      "install_frontend": {
+        "status": "passed",
+        "seconds": 4.131
+      },
+      "doctor": {
+        "status": "passed",
+        "seconds": 1.017
+      },
+      "index": {
+        "status": "passed",
+        "seconds": 1818.978
+      },
+      "ask_restart_mcp": {
+        "status": "passed",
+        "seconds": 146.38
+      },
+      "checks": {
+        "status": "passed",
+        "seconds": 122.561
+      }
+    },
+    "limits": [
+      "existing host toolchain and Ollama models required",
+      "package caches allowed; new venv/node_modules/index/HOME",
+      "not an OS/container sandbox or GPU/interactive-host/remote-CI certification",
+      "one public known question; not a new evaluation or factual-quality guarantee"
+    ],
+    "overlay": {
+      "scripts/verify_clean.py": "3067137a7673785766bd9b4e50845e063614257f842b12542b12296d1e0ac7a2"
+    },
+    "clean_initial_state": true,
+    "lock_sha256": {
+      "backend/uv.lock": "16a04615d7b2f950167df7d4c188e18839cb47214b0456c98b59352c01dc1b95",
+      "frontend/package-lock.json": "b6785eea4106657000c57a38bf279edfaa92dcb23e2f5bbafc6ff47b86954407"
+    },
+    "tool_versions": {
+      "python": "Python 3.12.3",
+      "uv": "uv 0.13.6 (x86_64-unknown-linux-gnu)",
+      "node": "v24.11.1",
+      "npm": "11.6.2"
+    },
+    "models_before": {
+      "version": "0.40.13",
+      "digests": {
+        "embeddinggemma:latest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+        "qwen3:4b": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+      }
+    },
+    "current_phase": "checks",
+    "index": {
+      "status": "ok",
+      "generation": "gen_a6b135c098b1460f8e09462bfb427bd9",
+      "files": 10,
+      "chunks": 84,
+      "skipped": 0,
+      "dimension": 768,
+      "errors": 0,
+      "durability_warning": false
+    },
+    "probe": {
+      "active": {
+        "schema_version": 1,
+        "generation": "gen_a6b135c098b1460f8e09462bfb427bd9",
+        "manifest_sha256": "3ad3968f895fa7f3b648edf9dd51ac02263a07206b7e412961c4f0eeec1c282b",
+        "chunks": 84
+      },
+      "ask": {
+        "status": "answered",
+        "answer": "Brisal 0.4 requires Python 3.12 and SQLite 3.35 or later.",
+        "sources": [
+          {
+            "chunk_id": "chk_bbd539b6f5c8d70b42688dd708f11acc3a4ce52c67466acf72596b13d127c6bf",
+            "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+            "path": "09-demo-questions.md",
+            "heading": "Answerable questions",
+            "start_line": 8,
+            "end_line": 12,
+            "text": "## Answerable questions\n\n| Question | Reference answer | Sources |\n| --- | --- | --- |\n| What Python and SQLite does Brisal 0.4 need? | Python 3.12 and SQLite >= 3.35; it does not need Ollama. | [Installation](01-installation.md) |\n",
+            "score": 0.8061982989311218
+          }
+        ],
+        "elapsed_ms": 78673,
+        "models_used": {
+          "llm": "qwen3:4b",
+          "embedding": "embeddinggemma:latest"
+        }
+      },
+      "api_restart": {
+        "status": {
+          "ollama": {
+            "state": "reachable",
+            "version": "0.40.13",
+            "code": null
+          },
+          "models": {
+            "llm": {
+              "name": "qwen3:4b",
+              "downloaded": "present",
+              "locality": "local",
+              "residency": "unknown",
+              "code": null
+            },
+            "embedding": {
+              "name": "embeddinggemma:latest",
+              "downloaded": "present",
+              "locality": "local",
+              "residency": "unknown",
+              "code": null
+            }
+          },
+          "index": {
+            "state": "catalog_validated",
+            "documents": 10,
+            "semantic_compatibility": "not_checked",
+            "code": null
+          }
+        },
+        "search": {
+          "hits": [
+            {
+              "chunk_id": "chk_bbd539b6f5c8d70b42688dd708f11acc3a4ce52c67466acf72596b13d127c6bf",
+              "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+              "path": "09-demo-questions.md",
+              "heading": "Answerable questions",
+              "start_line": 8,
+              "end_line": 12,
+              "text": "## Answerable questions\n\n| Question | Reference answer | Sources |\n| --- | --- | --- |\n| What Python and SQLite does Brisal 0.4 need? | Python 3.12 and SQLite >= 3.35; it does not need Ollama. | [Installation](01-installation.md) |\n",
+              "score": 0.8061982989311218
+            },
+            {
+              "chunk_id": "chk_76dc5aab8604f4b9268821ec35b10d67a24dc793889a17a0f6ee3acfdf411ed6",
+              "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+              "path": "01-installation.md",
+              "heading": "Assumed environment",
+              "start_line": 7,
+              "end_line": 14,
+              "text": "## Assumed environment\n\nBrisal 0.4 requires Python 3.12 and SQLite 3.35 or later. It assumes Ubuntu 24.04\nor Ubuntu under WSL 2, a fictional `brisal/` checkout with `pyproject.toml` and\nwritable local space. It does not require Node, Ollama, a GPU or provider keys.\n\nFrom that assumed checkout, the development installation would be:\n\n",
+              "score": 0.7486402988433838
+            },
+            {
+              "chunk_id": "chk_e5771e6bd45b2c0997b773fe5da71c65e4bde17931fb567dded52a972438034d",
+              "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+              "path": "01-installation.md",
+              "heading": "Brisal 0.4 — fictional installation",
+              "start_line": 1,
+              "end_line": 6,
+              "text": "# Brisal 0.4 — fictional installation\n\nThis procedure describes the invented contract of [Brisal](00-overview.md).\nThe code and the executable are not distributed with Docvernia; there is nothing\nto install in order to read or index these Markdown files.\n\n",
+              "score": 0.6074780225753784
+            },
+            {
+              "chunk_id": "chk_ae36ea13acf480d85796099653552913b3d94617401532fbb4ffab39db56377a",
+              "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+              "path": "01-installation.md",
+              "heading": "Assumed environment",
+              "start_line": 14,
+              "end_line": 25,
+              "text": "\n```bash\npython3.12 -m venv .venv\n. .venv/bin/activate\npython -m pip install -e .\nbrisal --version\n# brisal 0.4\n```\n\nNo download URL is offered: Brisal is a documentary fiction. These commands\nmust not be run in the Docvernia checkout.\n\n",
+              "score": 0.6021161079406738
+            }
+          ]
+        }
+      },
+      "different_api_processes": true,
+      "persisted_document": {
+        "id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+        "path": "01-installation.md",
+        "title": "Brisal 0.4 — fictional installation",
+        "text": "# Brisal 0.4 — fictional installation\n\nThis procedure describes the invented contract of [Brisal](00-overview.md).\nThe code and the executable are not distributed with Docvernia; there is nothing\nto install in order to read or index these Markdown files.\n\n## Assumed environment\n\nBrisal 0.4 requires Python 3.12 and SQLite 3.35 or later. It assumes Ubuntu 24.04\nor Ubuntu under WSL 2, a fictional `brisal/` checkout with `pyproject.toml` and\nwritable local space. It does not require Node, Ollama, a GPU or provider keys.\n\nFrom that assumed checkout, the development installation would be:\n\n```bash\npython3.12 -m venv .venv\n. .venv/bin/activate\npython -m pip install -e .\nbrisal --version\n# brisal 0.4\n```\n\nNo download URL is offered: Brisal is a documentary fiction. These commands\nmust not be run in the Docvernia checkout.\n\n## Described first startup\n\nCreate `brisal.toml` with the [configuration example](02-configuration.md) and use:\n\n```bash\nbrisal serve --config ./brisal.toml\n# listening at http://127.0.0.1:7310\n```\n\nIn this contract, `--config` is mandatory and the TOML must exist. Relative\ndata/log paths are resolved against the TOML's directory, not the cwd.\nOn startup, Brisal creates the parent directories of the SQLite file and of the log\nif they do not exist. A non-writable directory prevents startup; it does not change\npath silently.\n\nThe fictional availability check is `GET /health`:\n\n```json\n{\"status\": \"ok\", \"version\": \"0.4\"}\n```\n\nStopping with Ctrl+C closes the SQLite connection. To copy data you must stop the\nprocess first: see [operations](07-operations.md). A busy port is treated\nas `BIND_FAILED`, per [errors](05-errors.md).\n"
+      },
+      "mcp": {
+        "tools": [
+          "get_document",
+          "list_documents",
+          "search_docs"
+        ],
+        "documents": 10,
+        "document": {
+          "id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+          "path": "01-installation.md",
+          "title": "Brisal 0.4 — fictional installation",
+          "text": "# Brisal 0.4 — fictional installation\n\nThis procedure describes the invented contract of [Brisal](00-overview.md).\nThe code and the executable are not distributed with Docvernia; there is nothing\nto install in order to read or index these Markdown files.\n\n## Assumed environment\n\nBrisal 0.4 requires Python 3.12 and SQLite 3.35 or later. It assumes Ubuntu 24.04\nor Ubuntu under WSL 2, a fictional `brisal/` checkout with `pyproject.toml` and\nwritable local space. It does not require Node, Ollama, a GPU or provider keys.\n\nFrom that assumed checkout, the development installation would be:\n\n```bash\npython3.12 -m venv .venv\n. .venv/bin/activate\npython -m pip install -e .\nbrisal --version\n# brisal 0.4\n```\n\nNo download URL is offered: Brisal is a documentary fiction. These commands\nmust not be run in the Docvernia checkout.\n\n## Described first startup\n\nCreate `brisal.toml` with the [configuration example](02-configuration.md) and use:\n\n```bash\nbrisal serve --config ./brisal.toml\n# listening at http://127.0.0.1:7310\n```\n\nIn this contract, `--config` is mandatory and the TOML must exist. Relative\ndata/log paths are resolved against the TOML's directory, not the cwd.\nOn startup, Brisal creates the parent directories of the SQLite file and of the log\nif they do not exist. A non-writable directory prevents startup; it does not change\npath silently.\n\nThe fictional availability check is `GET /health`:\n\n```json\n{\"status\": \"ok\", \"version\": \"0.4\"}\n```\n\nStopping with Ctrl+C closes the SQLite connection. To copy data you must stop the\nprocess first: see [operations](07-operations.md). A busy port is treated\nas `BIND_FAILED`, per [errors](05-errors.md).\n"
+        },
+        "search": {
+          "hits": [
+            {
+              "chunk_id": "chk_bbd539b6f5c8d70b42688dd708f11acc3a4ce52c67466acf72596b13d127c6bf",
+              "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
+              "path": "09-demo-questions.md",
+              "heading": "Answerable questions",
+              "start_line": 8,
+              "end_line": 12,
+              "text": "## Answerable questions\n\n| Question | Reference answer | Sources |\n| --- | --- | --- |\n| What Python and SQLite does Brisal 0.4 need? | Python 3.12 and SQLite >= 3.35; it does not need Ollama. | [Installation](01-installation.md) |\n",
+              "score": 0.8061982989311218
+            },
+            {
+              "chunk_id": "chk_76dc5aab8604f4b9268821ec35b10d67a24dc793889a17a0f6ee3acfdf411ed6",
+              "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+              "path": "01-installation.md",
+              "heading": "Assumed environment",
+              "start_line": 7,
+              "end_line": 14,
+              "text": "## Assumed environment\n\nBrisal 0.4 requires Python 3.12 and SQLite 3.35 or later. It assumes Ubuntu 24.04\nor Ubuntu under WSL 2, a fictional `brisal/` checkout with `pyproject.toml` and\nwritable local space. It does not require Node, Ollama, a GPU or provider keys.\n\nFrom that assumed checkout, the development installation would be:\n\n",
+              "score": 0.7486402988433838
+            },
+            {
+              "chunk_id": "chk_e5771e6bd45b2c0997b773fe5da71c65e4bde17931fb567dded52a972438034d",
+              "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+              "path": "01-installation.md",
+              "heading": "Brisal 0.4 — fictional installation",
+              "start_line": 1,
+              "end_line": 6,
+              "text": "# Brisal 0.4 — fictional installation\n\nThis procedure describes the invented contract of [Brisal](00-overview.md).\nThe code and the executable are not distributed with Docvernia; there is nothing\nto install in order to read or index these Markdown files.\n\n",
+              "score": 0.6074780225753784
+            },
+            {
+              "chunk_id": "chk_ae36ea13acf480d85796099653552913b3d94617401532fbb4ffab39db56377a",
+              "document_id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
+              "path": "01-installation.md",
+              "heading": "Assumed environment",
+              "start_line": 14,
+              "end_line": 25,
+              "text": "\n```bash\npython3.12 -m venv .venv\n. .venv/bin/activate\npython -m pip install -e .\nbrisal --version\n# brisal 0.4\n```\n\nNo download URL is offered: Brisal is a documentary fiction. These commands\nmust not be run in the Docvernia checkout.\n\n",
+              "score": 0.6021161079406738
+            }
+          ]
+        }
+      },
+      "active_unchanged_after_ask_restart_mcp": true
+    },
+    "models_after": {
+      "version": "0.40.13",
+      "digests": {
+        "embeddinggemma:latest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+        "qwen3:4b": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+      }
+    },
+    "all_archived_files_unchanged": true,
+    "finished_at": "2026-11-16T00:35:46.554510+00:00"
+  }
+}

@@ -483,9 +483,9 @@ operating browser/assistant host or a video. It does not replace the frozen eval
   local commit. No push or creation of remotes without a user request.
 
 The [09.4 clean-installation verification](docs/clean-install.md), with
-[real JSON evidence](evals/frozen/clean-install-evidence-es.json), installs both locks in a fresh
+[real JSON evidence](docs/clean-install-evidence.json), installs both locks in a fresh
 copy, runs doctor/index/ask, restarts the API, recovers the same index through HTTP
-search and MCP, and passes the checks (recorded on the Spanish corpus; not yet re-run for the English one). It uses only versioned files plus a harness
+search and MCP, and passes the checks (re-run on the English corpus on 2026-11-16; the earlier Spanish-corpus run is kept in `evals/frozen/`). It uses only versioned files plus a harness
 identified by SHA; it requires the toolchain and existing Ollama/models and allows
 package caches: it is not a pristine operating system. That installation test alone does
 not certify general quality, GPU, an interactive host or remote CI. The
