@@ -1,33 +1,32 @@
 {
-  "scope": "09.3 demo only, not evaluation or clean installation",
-  "started_at": "2026-11-15T18:11:31.024060+00:00",
-  "base_commit": "e355e1d13cae57e78e3f8db5403d3b326ede1eb0",
-  "browser_capture": {
-    "state": "unavailable",
-    "reason": "Real preview GET 200, CDP connected and Runtime evaluated 1+1; Page.navigate timed out before any /ask. No screenshots invented. Browser cleanup repaired only in /tmp; repository helper not changed."
-  },
+  "scope": "demo only, not evaluation or clean installation",
+  "started_at": "2026-11-15T23:15:23.173243+00:00",
+  "base_commit": "f830f89d5a98f309046a9e20ba64b59d7fb87682",
+  "working_tree": "uncommitted translation changes on top of base_commit; English corpus fingerprint e85f597525894d0847ea00f83445efb845c8ae11316ec2b222f2e30c9559c1a7",
+  "ollama_version": "0.40.13",
+  "active_before": "{\"schema_version\":1,\"generation\":\"gen_cae595a1c48e4153acb429cda99b05a9\",\"manifest_sha256\":\"3a33f52f0ee01fd0a7bf026537205b214de4f77e4012ac784a20cf59002be978\",\"chunks\":84}",
   "http_cases": [
     {
       "label": "supported",
-      "query": "¿Qué Python y SQLite necesita Brisal 0.4?",
+      "query": "What Python and SQLite does Brisal 0.4 need?",
       "http_status": 200,
-      "wall_elapsed_ms": 35430.776,
+      "wall_elapsed_ms": 60350.56548700231,
       "response": {
         "status": "answered",
-        "answer": "Brisal 0.4 necesita Python 3.12 y SQLite >= 3.35",
+        "answer": "Brisal 0.4 requires Python 3.12 and SQLite 3.35 or later.",
         "sources": [
           {
-            "chunk_id": "chk_5bf5305932d54535177f0b36fc5eded882ad478a863ded15e2f2fc4e2e552f8a",
+            "chunk_id": "chk_bbd539b6f5c8d70b42688dd708f11acc3a4ce52c67466acf72596b13d127c6bf",
             "document_id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
             "path": "09-demo-questions.md",
-            "heading": "Preguntas respondibles",
+            "heading": "Answerable questions",
             "start_line": 8,
             "end_line": 12,
-            "text": "## Preguntas respondibles\n\n| Pregunta / question | Respuesta de referencia | Fuentes |\n| --- | --- | --- |\n| ¿Qué Python y SQLite necesita Brisal 0.4? | Python 3.12 y SQLite >= 3.35; no necesita Ollama. | [Instalación](01-installation.md) |\n",
-            "score": 0.7880123257637024
+            "text": "## Answerable questions\n\n| Question | Reference answer | Sources |\n| --- | --- | --- |\n| What Python and SQLite does Brisal 0.4 need? | Python 3.12 and SQLite >= 3.35; it does not need Ollama. | [Installation](01-installation.md) |\n",
+            "score": 0.8061982989311218
           }
         ],
-        "elapsed_ms": 33900,
+        "elapsed_ms": 58085,
         "models_used": {
           "llm": "qwen3:4b",
           "embedding": "embeddinggemma:latest"
@@ -35,15 +34,15 @@
       }
     },
     {
-      "label": "abstention",
-      "query": "¿Cuánto cuesta el plan empresarial de Brisal?",
+      "label": "unsupported",
+      "query": "How much does the Brisal enterprise plan cost?",
       "http_status": 200,
-      "wall_elapsed_ms": 32990.449,
+      "wall_elapsed_ms": 41744.25158899976,
       "response": {
         "status": "insufficient_evidence",
-        "answer": "No encontré información suficiente en la documentación indexada",
+        "answer": "I could not find enough information in the indexed documentation",
         "sources": [],
-        "elapsed_ms": 32987,
+        "elapsed_ms": 41742,
         "models_used": {
           "llm": "qwen3:4b",
           "embedding": "embeddinggemma:latest"
@@ -51,7 +50,6 @@
       }
     }
   ],
-  "active_before": "{\"schema_version\":1,\"generation\":\"gen_1958ede8fb5941d3b5b1e5645d39f0a3\",\"manifest_sha256\":\"ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4\",\"chunks\":87}",
   "mcp": {
     "transport": "actual official Python SDK stdio, not an interactive assistant host",
     "tools": [
@@ -64,17 +62,17 @@
         {
           "id": "doc_f7cc46b9efda7ae7633cf34dec868c8017020bbaec2c4bea9d0270997030eae4",
           "path": "00-overview.md",
-          "title": "Brisal 0.4 — guía del proyecto ficticio"
+          "title": "Brisal 0.4 — fictional project guide"
         },
         {
           "id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
           "path": "01-installation.md",
-          "title": "Brisal 0.4 — instalación ficticia"
+          "title": "Brisal 0.4 — fictional installation"
         },
         {
           "id": "doc_2fc18ae9a92d6f5fed2cee5db309825bf8bec8c8739afefd4462b74e5937f6d9",
           "path": "02-configuration.md",
-          "title": "Brisal 0.4 — configuración TOML"
+          "title": "Brisal 0.4 — TOML configuration"
         },
         {
           "id": "doc_4616885d970d721112a3318a91630b0cb75dff041e245c346ed8cf0290c3bb70",
@@ -84,22 +82,22 @@
         {
           "id": "doc_1da7cfe6be4a01d949643fad07ed0f09cfe8d546bb04ca380338985424b12e25",
           "path": "04-architecture.md",
-          "title": "Brisal 0.4 — arquitectura local"
+          "title": "Brisal 0.4 — local architecture"
         },
         {
           "id": "doc_f5163ba9e711440624b8da34ee9aca721c861384bf7dd285ac064c35188401ae",
           "path": "05-errors.md",
-          "title": "Brisal 0.4 — errores y acciones"
+          "title": "Brisal 0.4 — errors and actions"
         },
         {
           "id": "doc_ec50e504eb8a6ae36ca0f567fbf46eaef87561e69a00103198e8ea274a205e45",
           "path": "06-limits.md",
-          "title": "Brisal 0.4 — límites y alcance"
+          "title": "Brisal 0.4 — limits and scope"
         },
         {
           "id": "doc_ed4259ab574a016bf84dbd15ca6f75af73cd191b79da468e84d7594dab469875",
           "path": "07-operations.md",
-          "title": "Brisal 0.4 — operación y copias manuales"
+          "title": "Brisal 0.4 — operations and manual backups"
         },
         {
           "id": "doc_32a833f998cebf144f27ea1409fc2b70cd1abaa32e384491fdaec0609d9111bb",
@@ -109,7 +107,7 @@
         {
           "id": "doc_df3c506a24ba50512998d95c4950c31cea87a88a2029a3c03d256e430b34a498",
           "path": "09-demo-questions.md",
-          "title": "Brisal 0.4 — preguntas demo y cobertura"
+          "title": "Brisal 0.4 — demo questions and coverage"
         }
       ]
     },
@@ -119,12 +117,11 @@
     "get_document": {
       "id": "doc_8e3afbe72867e837d1fe9082266e435a548426a3da02c61ad1518820085c18b9",
       "path": "01-installation.md",
-      "title": "Brisal 0.4 — instalación ficticia",
-      "text": "# Brisal 0.4 — instalación ficticia\n\nEste procedimiento describe el contrato inventado de [Brisal](00-overview.md).\nEl código y el ejecutable no se distribuyen con Docvernia; no hay nada que\ninstalar para leer o indexar estos Markdown.\n\n## Entorno supuesto\n\nBrisal 0.4 requiere Python 3.12 y SQLite 3.35 o posterior. Se asume Ubuntu 24.04\no Ubuntu bajo WSL 2, un checkout ficticio `brisal/` con `pyproject.toml` y espacio\nlocal escribible. No requiere Node, Ollama, GPU ni claves de proveedores.\n\nDesde ese supuesto checkout, la instalación de desarrollo sería:\n\n```bash\npython3.12 -m venv .venv\n. .venv/bin/activate\npython -m pip install -e .\nbrisal --version\n# brisal 0.4\n```\n\nNo se ofrece URL de descarga: Brisal es una ficción documental. Estos comandos\nno deben ejecutarse en el checkout de Docvernia.\n\n## Primer arranque descrito\n\nCrear `brisal.toml` con el [ejemplo de configuración](02-configuration.md) y usar:\n\n```bash\nbrisal serve --config ./brisal.toml\n# listening at http://127.0.0.1:7310\n```\n\nEn este contrato, `--config` es obligatorio y el TOML debe existir. Las rutas\nrelativas de datos/logs se resuelven respecto del directorio del TOML, no del cwd.\nAl arrancar, Brisal crea los directorios padre del archivo SQLite y del log si no\nexisten. Un directorio no escribible impide iniciar; no cambia de ruta en silencio.\n\nLa comprobación de disponibilidad ficticia es `GET /health`:\n\n```json\n{\"status\": \"ok\", \"version\": \"0.4\"}\n```\n\nDetener con Ctrl+C cierra la conexión SQLite. Para copiar datos hay que parar el\nproceso primero: ver [operación](07-operations.md). Un puerto ocupado se trata\ncomo `BIND_FAILED`, según [errores](05-errors.md).\n"
+      "title": "Brisal 0.4 — fictional installation",
+      "text": "# Brisal 0.4 — fictional installation\n\nThis procedure describes the invented contract of [Brisal](00-overview.md).\nThe code and the executable are not distributed with Docvernia; there is nothing\nto install in order to read or index these Markdown files.\n\n## Assumed environment\n\nBrisal 0.4 requires Python 3.12 and SQLite 3.35 or later. It assumes Ubuntu 24.04\nor Ubuntu under WSL 2, a fictional `brisal/` checkout with `pyproject.toml` and\nwritable local space. It does not require Node, Ollama, a GPU or provider keys.\n\nFrom that assumed checkout, the development installation would be:\n\n```bash\npython3.12 -m venv .venv\n. .venv/bin/activate\npython -m pip install -e .\nbrisal --version\n# brisal 0.4\n```\n\nNo download URL is offered: Brisal is a documentary fiction. These commands\nmust not be run in the Docvernia checkout.\n\n## Described first startup\n\nCreate `brisal.toml` with the [configuration example](02-configuration.md) and use:\n\n```bash\nbrisal serve --config ./brisal.toml\n# listening at http://127.0.0.1:7310\n```\n\nIn this contract, `--config` is mandatory and the TOML must exist. Relative\ndata/log paths are resolved against the TOML's directory, not the cwd.\nOn startup, Brisal creates the parent directories of the SQLite file and of the log\nif they do not exist. A non-writable directory prevents startup; it does not change\npath silently.\n\nThe fictional availability check is `GET /health`:\n\n```json\n{\"status\": \"ok\", \"version\": \"0.4\"}\n```\n\nStopping with Ctrl+C closes the SQLite connection. To copy data you must stop the\nprocess first: see [operations](07-operations.md). A busy port is treated\nas `BIND_FAILED`, per [errors](05-errors.md).\n"
     }
   },
-  "active_after": "{\"schema_version\":1,\"generation\":\"gen_1958ede8fb5941d3b5b1e5645d39f0a3\",\"manifest_sha256\":\"ab5b073651b1676031592e7712efa2b09ab7663b850df527e64bc3baefbe61e4\",\"chunks\":87}",
-  "ollama_version": "0.40.13",
+  "active_after": "{\"schema_version\":1,\"generation\":\"gen_cae595a1c48e4153acb429cda99b05a9\",\"manifest_sha256\":\"3a33f52f0ee01fd0a7bf026537205b214de4f77e4012ac784a20cf59002be978\",\"chunks\":84}",
   "models": [
     {
       "name": "embeddinggemma:latest",
@@ -135,5 +132,5 @@
       "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
     }
   ],
-  "finished_at": "2026-11-15T18:12:42.849692+00:00"
+  "finished_at": "2026-11-15T23:17:10.281389+00:00"
 }

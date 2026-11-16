@@ -26,7 +26,7 @@ import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
-QUESTION = "¿Qué Python y SQLite necesita Brisal 0.4?"
+QUESTION = "What Python and SQLite does Brisal 0.4 need?"
 
 
 def require(condition, message):
@@ -161,7 +161,7 @@ def probe(root, logs):
     active_path = root / "data/index/ACTIVE"
     active_bytes = active_path.read_bytes()
     active = json.loads(active_bytes)
-    require(active["chunks"] == len(chunks) == 87, "unexpected chunk count")
+    require(active["chunks"] == len(chunks) == 84, "unexpected chunk count")
 
     def check_hits(hits):
         require(bool(hits), "no hits")
@@ -489,7 +489,7 @@ def main():
                 require(
                     report["index"]["status"] == "ok"
                     and report["index"]["files"] == 10
-                    and report["index"]["chunks"] == 87
+                    and report["index"]["chunks"] == 84
                     and report["index"]["errors"] == 0,
                     "unexpected index report",
                 )

@@ -29,7 +29,7 @@ python3.12 scripts/verify_clean.py --run
 ```
 
 Do not use `sudo`, `-O`, change drivers, download models or disable guards.
-The second command can take tens of minutes: it indexes the 87 chunks of the
+The second command can take tens of minutes: it indexes the 84 chunks of the
 public corpus with the existing defaults (`batch=1`/`keep_alive=0`). It is not sped up
 by changing chunking/models/configuration. Do not run it alongside another operation
 that uses the same Ollama if you want to avoid resource interference.
@@ -47,7 +47,7 @@ that uses the same Ollama if you want to avoid resource interference.
    `npm --prefix frontend ci --ignore-scripts --no-audit --no-fund`. New `.venv`
    and new `node_modules`; no lock updates or global installation.
 4. Official `doctor` CLI, metadata only; then `index`, which does compute embeddings.
-   Success requires 10 files, 87 chunks, 0 errors and a new index, not a copied ACTIVE.
+   Success requires 10 files, 84 chunks, 0 errors and a new index, not a copied ACTIVE.
 5. New official API: `/health`, `/status`, document reading and **one** known public
    `/ask`. Its bounded status/body is saved immediately, even on error, before
    validation or later steps. A single harness POST, no retrying until it succeeds; the
@@ -87,7 +87,7 @@ interruption, read the progress and the artifacts of that run first.
 Before publishing, only public fields are selected (commit, overlay/hash,
 lock hashes, versions/digests, steps/times, answer/sources from the fictitious corpus,
 MCP and protections). Do not publish environments, full logs or absolute paths.
-The [observed public evidence](clean-install-evidence.json) contains the complete run,
+The [observed public evidence](../evals/frozen/clean-install-evidence-es.json) contains the complete run,
 answer/sources, search after restart, MCP SDK results and the earlier failed
 attempt, kept without turning it into a PASS.
 
@@ -112,8 +112,13 @@ Freshly created environments, with package caches allowed. Python 3.12.3,
 uv 0.13.6, Node 24.11.1/npm 11.6.2, Ollama 0.40.13; digests of both models unchanged.
 New generation `gen_bd8408c7a17644b695a4c34b1d5fd095`, the only one in that copy.
 
+> **Note (2026-11-15):** this run used the Spanish corpus (87 chunks) and the harness has since
+> been updated for the English corpus (84 chunks, English question). The English re-run has not
+> been done; the record is kept as [evals/frozen/clean-install-evidence-es.json](../evals/frozen/clean-install-evidence-es.json)
+> and the table above and the text below describe that Spanish run.
+
 A single `/ask` POST: HTTP 200, `answered`, "Brisal 0.4 necesita Python 3.12 y
-SQLite >= 3.35" (the answer is in Spanish because the corpus and question are),
+SQLite >= 3.35" (the answer is in Spanish because the corpus and question were),
 `elapsed_ms=89973`; exact source `09-demo-questions.md`,
 "Preguntas respondibles" (answerable questions), lines 8–12. It is the public reference
 table, not a blind test nor an invented installation citation. After closing the first

@@ -216,9 +216,19 @@ def test_dataset_full_validation_without_predictions():
     selected, identity = load_cases(ROOT / "evals/questions.jsonl", Settings(root_dir=ROOT))
     assert (
         len(selected) == 20
-        and identity["sha256"] == "709f88c428cf4a83b63c621560cb28074551e8190011c8b9a9eea4a8ac8c1271"
+        and identity["sha256"] == "f7d3a1176bd5946fa5dbd0730e837b4904bb20bf6a60b8a1b7e9c944c953a7c0"
     )
     assert sum(c.split == "development" for c in selected) == 10
+    assert {c.language for c in selected} == {"en"}
+
+
+def test_frozen_spanish_dataset_still_loads_against_the_frozen_corpus():
+    frozen = Settings(root_dir=ROOT, docs_dir=ROOT / "evals/frozen/corpus-es")
+    selected, identity = load_cases(ROOT / "evals/frozen/questions.jsonl", frozen)
+    assert (
+        len(selected) == 20
+        and identity["sha256"] == "709f88c428cf4a83b63c621560cb28074551e8190011c8b9a9eea4a8ac8c1271"
+    )
 
 
 @pytest.mark.parametrize(

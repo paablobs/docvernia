@@ -1,9 +1,9 @@
-# Brisal 0.4 — arquitectura local
+# Brisal 0.4 — local architecture
 
-Esta es la arquitectura del proyecto ficticio [Brisal](00-overview.md).
-No describe la arquitectura RAG de Docvernia.
+This is the architecture of the fictional [Brisal](00-overview.md) project.
+It does not describe Docvernia's RAG architecture.
 
-## Componentes y flujo
+## Components and flow
 
 ```text
 CLI client (curl / Python)
@@ -18,10 +18,10 @@ Notice service: validation and fixed quotas
 SQLite repository -> var/brisal.sqlite3
 ```
 
-Un único proceso atiende peticiones y una única conexión SQLite serializa
-escrituras. No hay workers, broker, vector store, LLM ni llamadas a proveedores.
-La configuración se carga y valida antes de abrir el puerto; un error impide el
-arranque completo, sin aceptar peticiones parcialmente.
+A single process serves requests and a single SQLite connection serializes
+writes. There are no workers, broker, vector store, LLM or provider calls.
+Configuration is loaded and validated before the port is opened; an error prevents
+the whole startup, without accepting requests partially.
 
 ## Persistence model
 
@@ -47,13 +47,13 @@ connection; [backup](07-operations.md) requires stopping the service first.
 Schema version is stored as `PRAGMA user_version = 1`. Startup refuses another
 schema version with `SCHEMA_UNSUPPORTED`; no migration procedure is specified.
 
-## Consistencia
+## Consistency
 
-Leer un aviso después de que su creación devolvió 201 permite verlo en la misma
-instancia. La paginación por ID no ofrece snapshot entre peticiones: pueden
-aparecer avisos nuevos al continuar una lista. Cerrar no altera `id` ni
-`created_at`. No hay replicación ni sincronización entre instancias.
+Reading a notice after its creation returned 201 lets you see it on the same
+instance. Pagination by ID offers no snapshot between requests: new notices may
+appear when continuing a list. Closing does not alter `id` or
+`created_at`. There is no replication or synchronization between instances.
 
-Los logs guardan request_id, método, ruta y estado HTTP. No guardan cuerpos ni
-cabeceras completas. Los avisos se persisten como texto plano; ver
-[límites y alcance](06-limits.md) antes de usar datos sensibles.
+Logs store request_id, method, path and HTTP status. They do not store bodies or
+full headers. Notices are persisted as plain text; see
+[limits and scope](06-limits.md) before using sensitive data.

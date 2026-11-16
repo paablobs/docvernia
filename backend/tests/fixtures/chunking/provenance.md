@@ -1,25 +1,25 @@
-Preamble / introducción: ñ, 😀, é.
+Preamble / introduction: ñ, 😀, é.
 
-# Guía
-Texto inicial sin normalizar.
+# Guide
+Initial text without normalizing.
 
-## Repetida
-Primera sección.
+## Repeated
+First section.
 ```python
-# No es encabezado Markdown
+# Not a Markdown heading
 print("á, 中文, 😀")
 ```
 
-## Repetida
-Segunda sección, con el mismo título.
+## Repeated
+Second section, with the same title.
 ~~~text
-## Sigue siendo código
+## Still code
 ```
 ~~~
 
-Título Setext
+Résumé Setext
 -------------
-Texto inglés: keep the source unchanged.
+English text: keep the source unchanged.
 
-# Final
-Última línea con enlace [datos](https://invalid.example/no-ejecutar).
+# End
+Last line with a link [data](https://invalid.example/do-not-run).

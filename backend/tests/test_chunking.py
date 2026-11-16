@@ -103,16 +103,16 @@ def test_fixture_repeated_headings_code_unicode_and_exact_lines() -> None:
     source = document(FIXTURE.read_bytes().decode("utf-8"))
     result = chunk_document(source)
     assert_provenance(source, result)
-    assert result.title == "Guía"
+    assert result.title == "Guide"
     assert [(s.heading, s.level, s.start_line, s.end_line) for s in result.sections] == [
         ("", 0, 1, 2),
-        ("Guía", 1, 3, 5),
-        ("Repetida", 2, 6, 12),
-        ("Repetida", 2, 13, 19),
-        ("Título Setext", 2, 20, 23),
-        ("Final", 1, 24, 25),
+        ("Guide", 1, 3, 5),
+        ("Repeated", 2, 6, 12),
+        ("Repeated", 2, 13, 19),
+        ("Résumé Setext", 2, 20, 23),
+        ("End", 1, 24, 25),
     ]
-    repeated = [c for c in result.chunks if c.heading == "Repetida"]
+    repeated = [c for c in result.chunks if c.heading == "Repeated"]
     assert {c.section_index for c in repeated} == {2, 3}
     assert len({c.chunk_id for c in repeated}) == len(repeated)
 
@@ -123,15 +123,15 @@ def test_physical_lines_bom_unicode_separators_and_final_terminator(
     newline: str,
     final_newline: bool,
 ) -> None:
-    text = newline.join(["\ufeff# Título", "á😀é\u2028not-a-new-line\vstill-same", "## Otro", "尾"])
+    text = newline.join(["\ufeff# Title", "á😀é\u2028not-a-new-line\vstill-same", "## Other", "尾"])
     if final_newline:
         text += newline
     source = document(text)
     result = chunk_document(source)
     assert_provenance(source, result)
-    assert result.title == "Título"
+    assert result.title == "Title"
     assert [(s.start_line, s.end_line) for s in result.sections] == [(1, 2), (3, 4)]
-    assert result.chunks[0].text.startswith("\ufeff# Título")
+    assert result.chunks[0].text.startswith("\ufeff# Title")
 
 
 @pytest.mark.parametrize("text", ["", " ", "\n\n", "\r\n", "\ufeff", "\t \r\n\v"])
@@ -473,7 +473,7 @@ def test_identity_matches_across_process_hash_seeds(tmp_path: Path) -> None:
         "import json; from dataclasses import asdict; "
         "from docvernia.chunking import chunk_document; "
         "from docvernia.corpus import SourceDocument; "
-        "text='# Título\\r\\n'+'á😀'*300; "
+        "text='# Title\\r\\n'+'á😀'*300; "
         "print(json.dumps(asdict(chunk_document(SourceDocument('á.md',text,"
         "len(text.encode())))),ensure_ascii=False,sort_keys=True))"
     )

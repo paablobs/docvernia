@@ -21,20 +21,24 @@ No weights are distributed. A UI screenshot was not available for demo 09.3; non
 
 ## Language
 
-Documentation, code comments, CLI/API messages and the UI are in English. The following
-are deliberately **left in Spanish** because they are data or dated evidence:
+Documentation, code comments, CLI/API messages, the UI, the sample corpus
+(`examples/docs/`, Brisal 0.4) and the evaluation dataset (`evals/questions.jsonl`) are in
+English. Spanish is kept only where it is data or dated evidence:
 
-- the fictitious sample corpus in `examples/docs/` (Brisal 0.4) and the evaluation
-  questions in `evals/questions.jsonl` (the sample queries below are Spanish for that reason);
-- the frozen evaluation and recorded evidence (`evals/final-evaluation.json`,
-  `docs/*evidence*.json`), the historical log in [PROGRESS.md](PROGRESS.md), the
-  `scripts/verify_clean.py` harness (its SHA is recorded as evidence), the license texts in
-  `docs/licenses/`, and test fixtures/unicode test data.
+- [`evals/frozen/`](evals/frozen/): the original Spanish corpus and 20-question dataset, the
+  evidence recorded against them (`final-evaluation.json` in `evals/`, the 09.3 demo record
+  and the 09.4 clean-install record) and the hash-pinned verification that depends on them
+  (`evals/verify_final.py`);
+- the historical records of the 08.x evaluation work in `evals/` (selection, review, results),
+  which quote Spanish questions and model outputs as recorded;
+- deliberate Spanish/Unicode strings in tests, and the license texts, which are third-party.
 
-Everything else, including the previously frozen modules (`answer.py`, `context.py`,
+[PROGRESS.md](PROGRESS.md) is an English translation of the original Spanish log.
+
+The previously frozen modules (`answer.py`, `context.py`,
 `search.py`, `local_models.py`, `config.py`, `evaluation.py`, `evaluation_fixtures.py`), the
 fixed abstention message ("I could not find enough information in the indexed
-documentation") and the prompt's default-language rule (now English), was translated after
+documentation") and the prompt's default-language rule (now English) were translated after
 the 08.4 evaluation. Because that run hashed those modules, `evals/verify_final.py` now
 compares the recorded hashes with the files at the pinned commit `4cccef9` (the last commit
 before the translation), pins the historical prompt text, and pins the hashes of the
@@ -193,11 +197,9 @@ policy changes. There is no silent migration. If an old direct index appears, us
 
 ### Retrieve or answer from the CLI
 
-The sample queries are in Spanish because the bundled corpus is Spanish.
-
 ```bash
-uv run --locked --offline --project backend docvernia search "¿Qué versiones de Python y SQLite necesita Brisal 0.4?" --top-k 4
-uv run --locked --offline --project backend docvernia ask "¿Qué versiones de Python y SQLite necesita Brisal 0.4?" --top-k 4
+uv run --locked --offline --project backend docvernia search "What Python and SQLite versions does Brisal 0.4 need?" --top-k 4
+uv run --locked --offline --project backend docvernia ask "What Python and SQLite versions does Brisal 0.4 need?" --top-k 4
 ```
 
 `search` embeds the query but does not generate an answer. `ask` may use both models.
@@ -251,7 +253,7 @@ curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:8000/health
 curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:8000/status
 curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:8000/ask \
   -H 'Content-Type: application/json' \
-  --data '{"query":"¿Qué versiones de Python y SQLite necesita Brisal 0.4?","top_k":4}'
+  --data '{"query":"What Python and SQLite versions does Brisal 0.4 need?","top_k":4}'
 ```
 
 The POST returns `status` (`answered` or `insufficient_evidence`), `answer`, `sources`,
@@ -352,7 +354,12 @@ exists. The conditions and limitations are in the eval documents.
 Dated evidence from the single final ten-question run, **2026-11-15** (made with the earlier
 Spanish-default prompt and abstention text; see [Language](#language)):
 [report and failures](evals/final-results.md), [frozen JSON](evals/final-evaluation.json)
-and [declared human review](evals/human-review.md). Some historical documents mention
+and [declared human review](evals/human-review.md).
+
+After the project (corpus and dataset included) was translated, the new English dataset was
+run once per split on 2026-11-15 with the current prompt: [English results](evals/english-results.md)
+(hit@4 7/7 in both splits, abstention 3/3 in both, 2 false abstentions in development; 1 false abstention and
+2 invalid-JSON errors in evaluation; not comparable with 08.4). Some historical documents mention
 tasks that were then pending; the current continuity state is in
 [PROGRESS.md](PROGRESS.md), and the only TODO is in [the plan](DOCVERNIA_CODEX_PLAN.md).
 
@@ -476,9 +483,9 @@ operating browser/assistant host or a video. It does not replace the frozen eval
   local commit. No push or creation of remotes without a user request.
 
 The [09.4 clean-installation verification](docs/clean-install.md), with
-[real JSON evidence](docs/clean-install-evidence.json), installs both locks in a fresh
+[real JSON evidence](evals/frozen/clean-install-evidence-es.json), installs both locks in a fresh
 copy, runs doctor/index/ask, restarts the API, recovers the same index through HTTP
-search and MCP, and passes the checks. It uses only versioned files plus a harness
+search and MCP, and passes the checks (recorded on the Spanish corpus; not yet re-run for the English one). It uses only versioned files plus a harness
 identified by SHA; it requires the toolchain and existing Ollama/models and allows
 package caches: it is not a pristine operating system. That installation test alone does
 not certify general quality, GPU, an interactive host or remote CI. The
