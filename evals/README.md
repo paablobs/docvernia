@@ -70,8 +70,8 @@ predictions report is created.
   it does keep the canonical abstention output.
 - `expected_paths` and `expected_document_ids`: **parallel** lists, without duplicates,
   of documents accepted as full support. Each ID is
-  `doc_ + SHA256(UTF-8 path)`, with a POSIX path relative to `examples/docs/`, not an
-  absolute path nor the `examples/docs/` prefix. For per-document hit/MRR they are
+  `doc_ + SHA256(UTF-8 path)`, with a POSIX path relative to the corpus directory (`examples/docs/`; `frozen/corpus-es/` for the
+  frozen dataset), not an absolute path nor the directory prefix. For per-document hit/MRR they are
   **OR alternatives**, not documents that must all be retrieved. Never score by
   searching for a path string inside the model's prose. The list is explicit
   editorial gold for this version, not a certificate of exhaustiveness for

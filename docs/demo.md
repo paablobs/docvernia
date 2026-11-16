@@ -11,8 +11,9 @@ corpus, is kept as [frozen/demo-evidence-es.json](../evals/frozen/demo-evidence-
 ## Evidence obtained, with no staged results
 
 [Real record of this demo](demo/evidence.json), 2026-11-15
-23:15:23–23:17:10 UTC, on base code `f830f89` with the English corpus (index
-`gen_cae595a1…`, 10 documents / 84 chunks) and the working tree of the translation branch:
+23:15:23–23:17:10 UTC, run on an **uncommitted working tree** on top of `f830f89` that held the
+English corpus (corpus fingerprint `e85f5975…`, index `gen_cae595a1…`, 10 documents / 84 chunks);
+that corpus was committed afterwards in `d1a6a88`, so the record names `f830f89` as its base commit:
 
 | Step run once | Observed result |
 | --- | --- |

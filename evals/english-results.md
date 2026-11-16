@@ -62,5 +62,12 @@ faithful to it.
 - These results describe the **current** English prompt and abstention message and are not
   comparable to the 08.4 numbers (different questions and corpus), although the failure
   patterns are similar.
-- The same corpus also fed the [demo](../docs/demo.md) record; the 09.4 clean-install check has
-  not been re-run on it. The questions are public.
+- The same corpus also fed the [demo](../docs/demo.md) record and the
+  [09.4 clean-install re-run](../docs/clean-install.md) (2026-11-16, committed state `d1a6a88`).
+  The questions are public.
+- The evaluation was run on an uncommitted working tree on top of `f830f89` (the reports record
+  `git_dirty: true`); the English corpus and dataset were committed afterwards in `d1a6a88`. The
+  dataset sha256 and corpus fingerprint above tie the numbers to that data.
+- The dataset is English only. The frozen Spanish dataset had 11 Spanish questions; Spanish
+  queries and Spanish abstention are now only replayed offline by `evals/verify_final.py` and are
+  not exercised against the live product by any current run.

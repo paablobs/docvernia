@@ -43,12 +43,15 @@ reflect that moment, not the current state.
 
 ### Fresh installation 09.4
 
-Corrected run **2026-11-15T19:08:28.098296–19:48:53.282171 UTC**, base
-`e9329da682047ed06b8a0223c751516f0e76912e` plus harness overlay identified by
-SHA256. [Public evidence](clean-install-evidence.json) (the [Spanish run](../evals/frozen/clean-install-evidence-es.json) is kept) and [protocol](clean-install.md).
+Run on the English corpus, **2026-11-16T00:00:52–00:35:46 UTC**, base
+`d1a6a882b827e534793a5ecaab1a45b52529719f` plus harness overlay identified by
+SHA256. [Public evidence](clean-install-evidence.json) and [protocol](clean-install.md). The
+original Spanish-corpus run (2026-11-15, base `e9329da`, 87 chunks, indexing 2133.720 s,
+`elapsed_ms=89973`, 1165 pytest) is kept in
+[the frozen record](../evals/frozen/clean-install-evidence-es.json).
 
-- Locks installed, `doctor`, indexing **2133.720 s** (about 35m33s), 87 chunks.
-- **One `/ask` POST**, HTTP 200, `answered`, `elapsed_ms=89973`; citation from the public
+- Locks installed, `doctor`, indexing **1818.979 s** (about 30m19s), 84 chunks.
+- **One `/ask` POST**, HTTP 200, `answered`, `elapsed_ms=78673`; citation from the public
   table `09-demo-questions.md`, lines 8–12, Python 3.12/SQLite>=3.35. The engine
   keeps up to two chats per validation; one POST does not demonstrate a single chat.
 - Another API recovered the same document and four hits; an independent MCP client listed
@@ -56,7 +59,7 @@ SHA256. [Public evidence](clean-install-evidence.json) (the [Spanish run](../eva
 - Archived inputs, locks, ACTIVE and model digests stable. The main index
   was not rebuilt; its metadata was compared, not every byte of
   Chroma's operational files.
-- **1165 pytest PASS**, **70 Node PASS/0 skips**, Ruff/ESLint/typecheck/build;
+- **1171 pytest PASS**, **70 Node PASS/0 skips**, Ruff/ESLint/typecheck/build;
   **337 existing legacy Chroma config warnings**, visible. Another **17 harness unit
   tests** passed outside that copy.
 - First attempt stopped during indexing to fix the harness: `failed` report

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "09.4 clean-install verification, re-run on the English corpus (2026-11-16)",
   "question": "What Python and SQLite does Brisal 0.4 need?",
-  "provenance_note": "Published copy of the harness report (no absolute paths, logs or environment). Base commit d1a6a88 contains the English corpus; the harness overlay is scripts/verify_clean.py with the recorded SHA. The Spanish-corpus run is kept in evals/frozen/clean-install-evidence-es.json.",
+  "provenance_note": "Published copy of the harness report (no absolute paths, logs or environment). Base commit d1a6a88 contains the English corpus; the harness overlay is scripts/verify_clean.py with the recorded SHA. The Spanish-corpus run is kept in evals/frozen/clean-install-evidence-es.json. The report is published as written by the harness except that the progress marker current_phase was removed.",
   "observed_checks": {
     "ruff": "All checks passed; 52 files already formatted",
     "pytest": "1171 passed, 337 warnings in 112.76s",
@@ -73,7 +73,6 @@
         "qwen3:4b": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
       }
     },
-    "current_phase": "checks",
     "index": {
       "status": "ok",
       "generation": "gen_a6b135c098b1460f8e09462bfb427bd9",

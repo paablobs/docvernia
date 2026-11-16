@@ -2,7 +2,7 @@
   "scope": "demo only, not evaluation or clean installation",
   "started_at": "2026-11-15T23:15:23.173243+00:00",
   "base_commit": "f830f89d5a98f309046a9e20ba64b59d7fb87682",
-  "working_tree": "uncommitted translation changes on top of base_commit; English corpus fingerprint e85f597525894d0847ea00f83445efb845c8ae11316ec2b222f2e30c9559c1a7",
+  "working_tree": "uncommitted translation changes on top of base_commit (the English corpus was committed afterwards in d1a6a88); English corpus fingerprint e85f597525894d0847ea00f83445efb845c8ae11316ec2b222f2e30c9559c1a7",
   "ollama_version": "0.40.13",
   "active_before": "{\"schema_version\":1,\"generation\":\"gen_cae595a1c48e4153acb429cda99b05a9\",\"manifest_sha256\":\"3a33f52f0ee01fd0a7bf026537205b214de4f77e4012ac784a20cf59002be978\",\"chunks\":84}",
   "http_cases": [
