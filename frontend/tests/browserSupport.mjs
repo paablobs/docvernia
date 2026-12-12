@@ -26,10 +26,12 @@ export function launch(command, args, pattern, cwd = root) {
   return { child, ready }
 }
 export async function stop(child) {
-  if (!child?.pid || child.exitCode !== null) return
+  if (!child?.pid) return
+  const running = () => child.exitCode === null && child.signalCode === null
+  if (!running()) return
   try { process.kill(-child.pid, 'SIGTERM') } catch { /* Already stopped. */ }
-  for (let i = 0; i < 50 && child.exitCode === null; i++) await delay(20)
-  if (child.exitCode === null) {
+  for (let i = 0; i < 50 && running(); i++) await delay(20)
+  if (running()) {
     try { process.kill(-child.pid, 'SIGKILL') } catch { /* Already stopped. */ }
     await new Promise((yes) => child.once('exit', yes))
   }

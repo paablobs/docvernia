@@ -90,6 +90,17 @@ def require_port_free(port=8000):
         probe_socket.bind(("127.0.0.1", port))
 
 
+class RejectRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def local_opener():
+    return urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), RejectRedirect()
+    )
+
+
 def fetch(path, body=None, checkpoint=None):
     data = None if body is None else json.dumps(body).encode()
     request = urllib.request.Request(
@@ -98,7 +109,7 @@ def fetch(path, body=None, checkpoint=None):
         headers={} if body is None else {"Content-Type": "application/json"},
     )
     try:
-        response = urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
+        response = local_opener().open(
             request,
             timeout=600,
         )
@@ -456,7 +467,7 @@ def main():
         ]
 
         def models():
-            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            opener = local_opener()
 
             def get(endpoint):
                 with opener.open(
@@ -482,7 +493,6 @@ def main():
             if name == "checks":
                 phase_env["UV_OFFLINE"] = "true"
             seconds = execute(command, root, phase_env, logs / (name + ".log"), timeout)
-            report["phases"][name] = {"status": "passed", "seconds": seconds}
             if name == "index":
                 lines = (logs / "index.log").read_text().splitlines()
                 report["index"] = json.loads(lines[-1])
@@ -493,6 +503,7 @@ def main():
                     and report["index"]["errors"] == 0,
                     "unexpected index report",
                 )
+            report["phases"][name] = {"status": "passed", "seconds": seconds}
             save(workspace / "report.json", report)
             print(f"{now()} PASS {name} ({seconds}s)", flush=True)
         report["probe"] = json.loads((workspace / "probe.json").read_text())
