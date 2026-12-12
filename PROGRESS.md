@@ -1574,3 +1574,11 @@ keep the Spanish corpus in a frozen folder. Branch `chore/english-corpus`, stack
 - Verification: `UV_OFFLINE=true ./scripts/check.sh` exit 0 (1171 pytest, 70 Node, build),
   `evals/verify_final.py` PASS, `scripts/test_verify_clean.py` OK.
 - The clean-install evidence and docs are in a second commit on this branch; look up hashes with `git log --oneline`.
+
+## Post-v1 review (2026-12-12)
+
+Started from clean master at 0548e22. Review the repository and verify corrections to the clean-install harness on a separate branch.
+
+Closed the review on branch `fix/clean-verification`. The clean-install probes reject redirects, validate index counts before recording success, and run their model-free unit tests in the standard checks. The frontend fits a 320 px viewport with long sources. Both browser suites share signal-aware teardown and the focus test waits for Chromium to release the disabled button.
+
+Verification on 2026-12-12: `UV_OFFLINE=true ./scripts/check.sh` passed (1171 pytest, 18 clean-harness tests, 71 Node tests). ESLint, typecheck and the production build also passed after the CSS fix. The Chromium suite passed 24/24 on three consecutive repeat runs. The offline evidence verifier passed all 10 rows. Live Ollama clean installation and inference were not run. No pending plan ID.

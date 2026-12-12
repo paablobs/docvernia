@@ -122,6 +122,19 @@ class CleanHarnessTests(unittest.TestCase):
             client.close()
         harness.require_port_free(port)
 
+    def test_local_opener_rejects_redirect_before_following_location(self):
+        from email.message import Message
+
+        opener = harness.local_opener()
+        headers = Message()
+        headers["Location"] = "http://127.0.0.1/other"
+        request = harness.urllib.request.Request("http://127.0.0.1/start")
+        with patch.object(opener, "open") as follow:
+            with self.assertRaises(harness.urllib.error.HTTPError) as caught:
+                opener.error("http", request, io.BytesIO(), 302, "Found", headers)
+            self.assertEqual(caught.exception.code, 302)
+            follow.assert_not_called()
+
     def test_answer_is_checkpointed_before_validation(self):
         response = MagicMock(status=200)
         response.__enter__.return_value = response

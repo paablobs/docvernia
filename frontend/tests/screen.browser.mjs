@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
+import { stop } from './browserSupport.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const delay = (ms) => new Promise((yes) => setTimeout(yes, ms))
@@ -27,16 +28,6 @@ function launch(command, args, pattern) {
     child.on('exit', () => { clearTimeout(timer); no(new Error(`Server exited: ${output}`)) })
   })
   return { child, ready }
-}
-
-async function stop(child) {
-  if (!child?.pid || child.exitCode !== null) return
-  try { process.kill(-child.pid, 'SIGTERM') } catch { /* Already stopped. */ }
-  for (let i = 0; i < 50 && child.exitCode === null; i++) await delay(20)
-  if (child.exitCode === null) {
-    try { process.kill(-child.pid, 'SIGKILL') } catch { /* Already stopped. */ }
-    await new Promise((yes) => child.once('exit', yes))
-  }
 }
 
 async function connect(url) {

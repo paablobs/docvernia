@@ -325,3 +325,5 @@ Consult official documentation during task 00.2 and record the chosen versions; 
 - Vite: https://vite.dev/guide/
 
 Do not add frameworks, services or features for popularity: any change of scope needs a concrete justification and must be recorded.
+
+Post-v1 repository review closed 2026-12-12. Verification and affected components are recorded in the post-v1 review entry in PROGRESS.md.
