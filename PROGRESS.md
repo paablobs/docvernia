@@ -6,7 +6,7 @@
 
 - Last completed task: 09.5 — Close v1
 - Task in progress: none
-- Next task: none — v1 plan finished; await new authorization
+- Next task: 10.1 — Baseline that measures the evidence (phase 10, pending authorization)
 - State: v1 closed as a functional/documented local prototype; 34 criteria reviewed, failures and limits kept, no blockers in the documentation closure
 - Last commit: 09.5 closure by subject `docs: close v1 with evidence, limitations and publication guide`; see git log for the final hash. Base/origin 207ee3e published at an earlier request; that closure was local only, no push/tag/release.
 - Work after 09.5 (no plan ID, user-requested): sections 41 (PR #1), 42 (English translation), 43 (frozen modules), 44 (leftovers sweep) and 45 (English corpus, dataset and evidence) below.
@@ -1574,3 +1574,12 @@ keep the Spanish corpus in a frozen folder. Branch `chore/english-corpus`, stack
 - Verification: `UV_OFFLINE=true ./scripts/check.sh` exit 0 (1171 pytest, 70 Node, build),
   `evals/verify_final.py` PASS, `scripts/test_verify_clean.py` OK.
 - The clean-install evidence and docs are in a second commit on this branch; look up hashes with `git log --oneline`.
+
+## 46. Plan for answer quality (2026-12-24 UTC)
+
+- Requested by the user: add an answer-quality phase to the plan. Planning only; no task of phase 10 has been started.
+- Changed: `DOCVERNIA_CODEX_PLAN.md` (header note and section 10, tasks 10.1–10.5) and this file.
+- Evidence: offline context-packing simulation with the real chunks and `build_context` (no Ollama, no retrieval); figures are in section 10 of the plan. Before editing, `uv run --locked --offline pytest tests -q` in `backend/`: 1171 passed, 337 warnings. Frontend tests and `evals/verify_final.py`: not run.
+- Branch `docs/answer-quality-plan`; local commit `docs: plan answer quality improvements (phase 10)`. Not pushed.
+- Next action: wait for authorization of 10.1; it needs Ollama on the user's machine.
+

@@ -2,7 +2,7 @@
 
 Original date: 1 November 2026. Status as of 15 November 2026: **v1 closed as a functional/documented local prototype**, not a certification of general quality nor production.
 
-The 34 TODO criteria are closed with their evidence and limits; the [final summary](docs/v1-status.md) keeps the pending problems and real failures. [PROGRESS.md](PROGRESS.md) records continuity and verifications; [manual publication](docs/publishing.md), no push in 09.5. There is no next ID: any new work requires authorization.
+The 34 TODO criteria are closed with their evidence and limits; the [final summary](docs/v1-status.md) keeps the pending problems and real failures. [PROGRESS.md](PROGRESS.md) records continuity and verifications; [manual publication](docs/publishing.md), no push in 09.5. v1 has no pending ID. Phase 10 (answer quality, section 10) was added on 24 December 2026; its tasks are pending and each one requires authorization.
 
 > Language note: this plan was originally written in Spanish and translated to English afterwards. The historical task records below describe work as it was done then; the Spanish sample corpus, evaluation questions and evidence they mention are kept frozen under `evals/frozen/`; `examples/docs/` and `evals/questions.jsonl` now hold English versions (see the README "Language" section).
 
@@ -325,3 +325,31 @@ Consult official documentation during task 00.2 and record the chosen versions; 
 - Vite: https://vite.dev/guide/
 
 Do not add frameworks, services or features for popularity: any change of scope needs a concrete justification and must be recorded.
+
+## 10. Phase 10 — Answer quality
+
+Added on 24 December 2026 at the user's request. Same working rules as section 3: one authorized task at a time, one change at a time, each measured against the baseline of 10.1.
+
+Starting point, measured offline on 24 December 2026 over every run of four consecutive chunks of `examples/docs/` (81 cases, one fixed question; a packing simulation, not real retrieval):
+
+| Configuration | Fragments admitted (of 4) | Mean fragment text |
+| --- | --- | --- |
+| Current (context 4096, chunks 350/400/50) | 2 in 77 cases, 3 in 4 | 572 bytes |
+| Context 8192 | 4 in 81 | 1130 bytes |
+
+With chunks of 1000/1200/150 and context 8192, all 4 were admitted in 38 of 38 cases (2220 bytes). The cause of the low admission is that the budget counts UTF-8 bytes against a token limit (`context.py`). No effect on real answers has been measured yet.
+
+Constraints for every task:
+
+- Do not tune with the 08.4 reserved split or compare new numbers with 08.4 as if they were the same experiment.
+- `evals/verify_final.py` pins the hashes of seven modules, including `answer.py`, `context.py`, `config.py` and `evaluation.py`. Re-pin deliberately and keep the historical replay passing.
+- Real measurements need Ollama on the user's machine. Without them, record "not run" and leave the task unchecked.
+- Model-free checks: `./scripts/check.sh` and `uv run --project backend --locked --offline python evals/verify_final.py`.
+
+- [ ] **10.1 — Baseline that measures the evidence.** Write a new question set in a separate file, with development and reserved splits, and record for each answerable question the text that supports the answer. Report whether that text was retrieved and whether it was admitted into the context. Closure: model-free tests of the metric, and one development run on the current configuration with its results and failures recorded.
+- [ ] **10.2 — Context of 8192.** Raise the default context size and update `.env.example` and the documentation. It needs no reindexing. Closure: same development run compared with 10.1, latency included, and `ollama ps` confirming whether the model still fits in the GPU (the reference machine has 8 GB of VRAM). Revert if it does not pay off.
+- [ ] **10.3 — Larger chunks.** Try 1000/1200/150 (UTF-8 bytes). Requires reindexing; make `evals/verify_final.py` use the historical 350/400/50 explicitly, and update the chunk counts expected by `scripts/verify_clean.py`. Closure: comparison with 10.2 on the same questions, keeping or discarding the change on evidence.
+- [ ] **10.4 — Less restrictive prompt.** Replace "one short factual sentence" (`answer.py`) with a complete but concise answer. Closure: comparison with 10.3 on omissions, false abstentions, unsupported claims and invalid JSON, with a manual reading of the answers.
+- [ ] **10.5 — Close the phase.** Run the new reserved split once, record the results and remaining failures (invalid JSON, claims not supported by their citation), and update the README. Closure: published evidence with no retuning after seeing it.
+
+Out of this phase: reducing prompt metadata (no gain in admission once the context is 8192 in the simulation), hybrid search and reranking (excluded from v1 scope; reconsider only if 10.1 shows retrieval failures).
