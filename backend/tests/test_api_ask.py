@@ -38,7 +38,7 @@ def test_ask_real_service_exact_sources_models_timing_controls_and_cleanup(index
     assert len(llm_http["chats"]) == 1
     assert llm_http["chats"][0]["options"] == {
         "temperature": 0.0,
-        "num_ctx": 4096,
+        "num_ctx": 8192,
         "num_predict": 512,
     }
     assert llm_http["closed"] == llm_http["clients"] and embeddings[0].closed
@@ -292,7 +292,8 @@ def test_unexpected_service_error_is_safe_500(tmp_path, monkeypatch):
 
 
 def test_budget_too_small_does_not_generate(indexed, llm_http):
-    with TestClient(create_app(indexed[0])) as client:
+    small = indexed[0].model_copy(update={"llm_context_size": 4096})
+    with TestClient(create_app(small)) as client:
         response = client.post("/ask", json={"query": "x" * 2000})
     assert response.status_code == 422 and response.json()["code"] == "CONTEXT_BUDGET"
     assert not llm_http["requests"]

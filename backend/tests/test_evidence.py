@@ -197,6 +197,6 @@ def test_injected_data_reaches_counted_prompt_without_changing_rules_or_executin
         + 256
         + answer.FORMAT_RESERVE_TOKENS
         + 512
-        <= 4096
+        <= 8192
     )
     # Sockets blocked globally. Mock success is intentionally NOT a semantic resistance test.

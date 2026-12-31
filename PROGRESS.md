@@ -4,9 +4,9 @@
 > translated to English afterwards (2026-11-15). Hashes, IDs, dates, commit subjects and quoted
 > model outputs are unchanged; only the prose was translated. The original Spanish text is in Git history.
 
-- Last completed task: 10.1 — Baseline that measures the evidence
+- Last completed task: 10.2 — Context of 8192
 - Task in progress: none
-- Next task: 10.2 — Context of 8192 (phase 10, pending authorization; read section 48 first)
+- Next task: 10.3 — Larger chunks (phase 10, pending authorization; compare with section 49)
 - State: v1 closed as a functional/documented local prototype; 34 criteria reviewed, failures and limits kept, no blockers in the documentation closure
 - Last commit: 09.5 closure by subject `docs: close v1 with evidence, limitations and publication guide`; see git log for the final hash. Base/origin 207ee3e published at an earlier request; that closure was local only, no push/tag/release.
 - Work after 09.5 (no plan ID, user-requested): sections 41 (PR #1), 42 (English translation), 43 (frozen modules), 44 (leftovers sweep) and 45 (English corpus, dataset and evidence) below.
@@ -1625,3 +1625,15 @@ Requested by the user after PR #9 was merged (a351dbb); branch `feat/evidence-ba
 - Correction to section 47: a loose question asked before that commit ("What port does Brisal use by default?") was answered 7311 instead of 7310 and was not noticed then. qdev-01 reproduces the error.
 - Checks: 1195 pytest, 17 clean-harness tests, Ruff and `evals/verify_final.py` (re-pinned `evaluation.py`) passed. Frontend checks not run: no frontend file changed. Reserved splits not run.
 - Local commit `feat: measure whether supporting evidence reaches the model`; not pushed. Next ID: 10.2, pending authorization.
+
+## 49. Task 10.2 — Context of 8192 (started 2026-12-31)
+
+Requested by the user, who also accepted raising top-k in the same task because section 48 shows that context alone adds no evidence. Branch `feat/context-8192`, stacked on `feat/evidence-baseline` (PR open). Intent, saved before running: one development run each for 8192/top-k 6 and 8192/top-k 8 through environment variables, compared with 10.1, with latency and `ollama ps`. Rule declared in advance: read the answers and prefer the option with more correct answers and no more unsupported claims; on a tie, top-k 6. Keep 4096/4 if neither improves. Then change the defaults, tests and docs. The reserved split is not run.
+
+**Closed 2026-12-31.** Defaults are now context 8192 and top-k 8 (`config.py`, `.env.example`, README, architecture). Results and choice in [evals/context-8192.md](evals/context-8192.md): correct answers 4/10 → 8/10 and false abstentions 3 → 0 with the same p50 (7.8 s); 8192/6 also gave eight correct answers and was chosen first, but its "201" in qdev-09 had no support in the admitted text, so the declared rule selects 8 (independent review agreed). Both models stay 100% on the GPU.
+
+- `evals/verify_final.py` now fixes the historical 4096/4 explicitly instead of inheriting the defaults, and re-pins `config.py`; the 08.4 replay still passes.
+- 11 tests depended on the old budget. The test corpus was enlarged and the figures adjusted so they still force exclusion; no assertion was removed. An oversized-hit test that had stopped exceeding the budget was enlarged too.
+- Known failures: qdev-05 (omission), qdev-08 (says no exit code is documented). `qwen3:4b` was not evaluated beyond three questions.
+- Checks: 1195 pytest, 17 clean-harness tests, Ruff and `evals/verify_final.py` passed. Frontend checks not run locally: no frontend file changed. Reserved splits not run.
+- Commit `feat: raise the default context to 8192 and top-k to 8`. Next ID: 10.3, pending authorization.

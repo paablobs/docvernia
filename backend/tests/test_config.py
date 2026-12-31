@@ -17,9 +17,9 @@ def test_plan_defaults() -> None:
     assert str(settings.ollama_base_url) == "http://127.0.0.1:11434/"
     assert settings.llm_model == "qwen3:4b"
     assert settings.embed_model == "embeddinggemma"
-    assert settings.llm_context_size == 4096
+    assert settings.llm_context_size == 8192
     assert settings.llm_max_output_tokens == 512
-    assert settings.retrieval_top_k == 4
+    assert settings.retrieval_top_k == 8
     assert settings.docs_dir == root / "examples/docs"
     assert settings.index_dir == root / "data/index"
     assert settings.ollama_timeout_seconds == 120
@@ -94,7 +94,7 @@ def test_absolute_external_paths(tmp_path: Path) -> None:
         ("llm_context_size", -1),
         ("llm_context_size", 262145),
         ("llm_max_output_tokens", 0),
-        ("llm_max_output_tokens", 4096),
+        ("llm_max_output_tokens", 8192),
         ("retrieval_top_k", 0),
         ("retrieval_top_k", 21),
         ("retrieval_top_k", "four"),

@@ -149,9 +149,9 @@ index cannot be the same directory or one inside the other.
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434`; loopback/localhost only, no credentials, path, query or fragment. |
 | `LLM_MODEL` / `EMBED_MODEL` | `qwen3:4b` / `embeddinggemma`; local identifiers, not URLs or cloud models. |
 | `DOCS_DIR` / `INDEX_DIR` | `examples/docs` / `data/index`. |
-| `LLM_CONTEXT_SIZE` | 4096; total budgeted context, not just the retrieved text. |
+| `LLM_CONTEXT_SIZE` | 8192; total budgeted context, not just the retrieved text. |
 | `LLM_MAX_OUTPUT_TOKENS` | 512, smaller than the context. |
-| `RETRIEVAL_TOP_K` | 4; integer 1–20, not a confidence threshold. |
+| `RETRIEVAL_TOP_K` | 8; integer 1–20, not a confidence threshold. |
 | `OLLAMA_TIMEOUT_SECONDS` | 120 per phase/HTTP inactivity; **no total deadline**. |
 | `MAX_FILES` / `MAX_FILE_BYTES` / `MAX_TOTAL_BYTES` | 200 / 1048576 / 20971520: 200 Markdown files, 1 MiB per file, 20 MiB total. |
 | `MAX_QUESTION_CHARS` | 2000 characters by default. |
@@ -345,7 +345,8 @@ texts and answers. `--output` requires a new file path. Exit 0 means the report 
 written, not that quality was approved. Do not publish reports from private documents.
 
 The [evidence baseline](evals/quality-baseline.md) (task 10.1) uses another question set and measures
-whether the supporting text was retrieved and admitted. Run it with `--real --dataset quality`.
+whether the supporting text was retrieved and admitted; [10.2](evals/context-8192.md) used it to
+choose the current context and top-k. Run it with `--real --dataset quality`.
 
 **Do not repeat the reserved split to improve metrics or tune prompts.** The final run
 08.4 is frozen. You can verify its consistency **offline**:
@@ -393,7 +394,7 @@ Main limits:
 - Chunking 350/400/50 uses **UTF-8 bytes as a conservative proxy**, not tokens measured
   by a tokenizer. Embeddings measured at dimension 768 in the historical run, never
   fixed as a universal constant.
-- Context 4096/output 512: complete fragments are admitted according to budget, which
+- Context 8192/output 512: complete fragments are admitted according to budget, which
   may leave out useful evidence. `think=False`, temperature 0 and `keep_alive=0` do not
   eliminate hallucinations. A timeout is not a deadline.
 - A single cooperating AI resource per index; it rejects when busy, no queue. Not

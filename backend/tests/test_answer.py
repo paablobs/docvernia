@@ -164,7 +164,7 @@ def test_answer_exact_sources_parameters_budget_cleanup_and_no_rebuild(indexed, 
     assert sent["truncate"] is False and sent["shift"] is False
     chat_request = next(r for r in llm_http["requests"] if r.url.path == "/api/chat")
     assert int(chat_request.headers["content-length"]) == len(chat_request.content)
-    assert sent["options"] == {"temperature": 0.0, "num_ctx": 4096, "num_predict": 512}
+    assert sent["options"] == {"temperature": 0.0, "num_ctx": 8192, "num_predict": 512}
     assert not sent.get("tools")
     records = json.loads(sent["messages"][1]["content"])["fragments"]
     assert result.sources[0].chunk_id == records[0]["chunk_id"]
@@ -172,7 +172,7 @@ def test_answer_exact_sources_parameters_budget_cleanup_and_no_rebuild(indexed, 
     assert len(records) > len(result.sources)  # sources used != candidates
     assert GENERATION_INSTRUCTIONS in sent["messages"][0]["content"]
     assert RETRY_INSTRUCTION not in sent["messages"][0]["content"]
-    assert sum(len(m["content"].encode()) for m in sent["messages"]) + 256 + 512 <= 4096
+    assert sum(len(m["content"].encode()) for m in sent["messages"]) + 256 + 512 <= 8192
     assert (settings.index_dir / "ACTIVE").read_bytes() == before
     with pytest.raises(FrozenInstanceError):
         result.answer = "altered"
@@ -224,7 +224,7 @@ def test_invalid_first_then_valid_same_ids_question_and_bounded_correction(index
     assert first["messages"][1] == retry["messages"][1]
     assert len(first["messages"]) == len(retry["messages"]) == 2
     for sent in (first, retry):
-        assert sum(len(m["content"].encode()) for m in sent["messages"]) + 256 + 512 <= 4096
+        assert sum(len(m["content"].encode()) for m in sent["messages"]) + 256 + 512 <= 8192
 
 
 @pytest.mark.parametrize(
@@ -400,7 +400,7 @@ def test_counted_generation_suffix_reduces_admission_and_reserves_retry(indexed)
         system_suffix=GENERATION_INSTRUCTIONS + RETRY_INSTRUCTION,
         reserved_extra_tokens=answer.FORMAT_RESERVE_TOKENS,
     )
-    assert bounded.estimated_total_tokens <= 4096
+    assert bounded.estimated_total_tokens <= 8192
     assert bounded.reserved_template_tokens == 256 + answer.FORMAT_RESERVE_TOKENS
     assert answer.FORMAT_RESERVE_TOKENS == len(answer.REPLY_FORMAT_JSON.encode())
     assert len(bounded.fragments) <= len(original.fragments)
@@ -540,10 +540,10 @@ def test_trusted_suffix_still_strict_utf8_bounded(indexed, suffix):
 def test_suffix_budget_counts_before_fragment_admission(indexed):
     hit = SearchService(indexed[0]).search("q", 1)[0]
     baseline = build_context("q", [hit], indexed[0])
-    adjusted = build_context("q", [hit], indexed[0], system_suffix="x" * 2500)
+    adjusted = build_context("q", [hit], indexed[0], system_suffix="x" * 6500)
     assert baseline.citation_ids == (hit.chunk_id,)
     assert not adjusted.fragments and adjusted.excluded_ids == (hit.chunk_id,)
-    assert adjusted.messages[0].content.endswith("x" * 2500)
+    assert adjusted.messages[0].content.endswith("x" * 6500)
     assert adjusted.estimated_total_tokens <= indexed[0].llm_context_size
 
 
