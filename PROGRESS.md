@@ -4,9 +4,9 @@
 > translated to English afterwards (2026-11-15). Hashes, IDs, dates, commit subjects and quoted
 > model outputs are unchanged; only the prose was translated. The original Spanish text is in Git history.
 
-- Last completed task: 10.3 — Larger chunks
+- Last completed task: 10.4 — Less restrictive prompt (discarded)
 - Task in progress: none
-- Next task: 10.4 — Less restrictive prompt (phase 10, pending authorization; compare with section 50)
+- Next task: 10.5 — Close the phase
 - State: v1 closed as a functional/documented local prototype; 34 criteria reviewed, failures and limits kept, no blockers in the documentation closure
 - Last commit: 09.5 closure by subject `docs: close v1 with evidence, limitations and publication guide`; see git log for the final hash. Base/origin 207ee3e published at an earlier request; that closure was local only, no push/tag/release.
 - Work after 09.5 (no plan ID, user-requested): sections 41 (PR #1), 42 (English translation), 43 (frozen modules), 44 (leftovers sweep) and 45 (English corpus, dataset and evidence) below.
@@ -1651,3 +1651,15 @@ Rule declared in advance: adopt the larger chunks only with more answers that ar
 - `evals/verify_final.py` fixes the historical 350/400/50; the 08.4 replay passes. The identity golden vector covers both sizes. Size-dependent tests were scaled, with no assertion removed; independent review found three more that still passed but no longer split their text, and they were scaled too.
 - Checks: 1196 pytest, 17 clean-harness tests, Ruff and `evals/verify_final.py` passed. Frontend checks not run locally: no frontend file changed. Reserved splits not run.
 - Commit `feat: use larger chunks of 1000/1200/150`. Next ID: 10.4, pending authorization.
+
+## 51. Task 10.4 — Less restrictive prompt (started 2026-12-31)
+
+Requested by the user; branch `feat/complete-answers`, stacked on `feat/larger-chunks` (PR #12). Intent, saved before running: replace only "Use one short factual sentence and" in `GENERATION_INSTRUCTIONS` with "Answer every part of the question completely but concisely, using". One wording, one development run with the 10.3 configuration and index, no iterations on the wording.
+
+Rule declared in advance: adopt it with more correct and supported answers than 10.3 (9/10), or the same number with fewer omissions; in both cases without more unsupported claims, false abstentions, wrong statuses or invalid JSON. Otherwise restore the current prompt. The reserved split is not run.
+
+**Closed 2026-12-31, change discarded.** Results in [evals/complete-answers.md](evals/complete-answers.md): 9/10 correct and supported answers with both prompts and one unsupported claim in each, but the variant omits a fact in qdev-06. `answer.py` was restored byte-identical, so its pinned hash did not change. No product or test file changed.
+
+- PR #12 (10.3) was merged (f5438f5) after its CI passed.
+- Checks: `evals/verify_final.py` passed. The suite was not rerun for this documentation-only change; it passed on the identical code in 10.3 (1196 pytest).
+- Commit `docs: record the discarded prompt change (10.4)`. Next ID: 10.5, authorized by the user.
