@@ -45,9 +45,9 @@ class Settings(BaseSettings):
     ollama_base_url: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:11434")
     llm_model: str = "qwen3:4b"
     embed_model: str = "embeddinggemma"
-    llm_context_size: int = Field(default=4096, ge=512, le=262144)
+    llm_context_size: int = Field(default=8192, ge=512, le=262144)
     llm_max_output_tokens: int = Field(default=512, gt=0)
-    retrieval_top_k: int = Field(default=4, ge=1, le=20)
+    retrieval_top_k: int = Field(default=8, ge=1, le=20)
     docs_dir: Path = Path("examples/docs")
     index_dir: Path = Path("data/index")
     ollama_timeout_seconds: float = Field(default=120.0, gt=0, le=600)
