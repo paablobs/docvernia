@@ -50,19 +50,36 @@ def save(path, value):
     temporary.replace(path)
 
 
-def stop(process):
-    if process.poll() is not None:
-        return
+TERMINATE_SECONDS = 30
+
+
+def signal_group(process, signum):
     try:
-        os.killpg(process.pid, signal.SIGTERM)
+        os.killpg(process.pid, signum)
     except ProcessLookupError:
-        process.wait(timeout=10)
-        return
-    try:
-        process.wait(timeout=30)
-    except subprocess.TimeoutExpired:
-        os.killpg(process.pid, signal.SIGKILL)
-        process.wait(timeout=10)
+        return False
+    return True
+
+
+def group_ended(process, seconds):
+    deadline = time.monotonic() + seconds
+    while True:
+        process.poll()  # Reap the leader; a zombie keeps its group alive.
+        if not signal_group(process, 0):
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.05)
+
+
+def stop(process):
+    """End the whole process group: a descendant can outlive its leader."""
+    if signal_group(process, signal.SIGTERM) and not group_ended(
+        process, TERMINATE_SECONDS
+    ):
+        signal_group(process, signal.SIGKILL)
+        group_ended(process, 10)
+    process.wait(timeout=10)
 
 
 def execute(command, root, env, log, timeout):
