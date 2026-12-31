@@ -94,6 +94,49 @@ class CleanHarnessTests(unittest.TestCase):
             harness.stop(process)
         process.wait.assert_called_once_with(timeout=10)
 
+    def assert_descendant_is_killed(self, leader_ending):
+        """The descendant ignores SIGTERM and outlives its group leader."""
+        stubborn = (
+            "import os, signal, time\n"
+            "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+            "print(os.getpid(), flush=True)\n"
+            "time.sleep(60)\n"
+        )
+        leader = (
+            "import subprocess, sys, time\n"
+            f"child = subprocess.Popen([sys.executable, '-c', {stubborn!r}],"
+            " stdout=subprocess.PIPE, text=True)\n"
+            "print(child.stdout.readline(), flush=True)\n" + leader_ending
+        )
+        process = subprocess.Popen(
+            [sys.executable, "-c", leader],
+            stdout=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
+        descendant = int(process.stdout.readline())
+        try:
+            if not leader_ending:
+                process.wait(timeout=5)
+            os.kill(descendant, 0)  # Alive before cleanup.
+            with patch.object(harness, "TERMINATE_SECONDS", 0.5):
+                harness.stop(process)
+            self.assertIsNotNone(process.returncode)
+            with self.assertRaises(ProcessLookupError):
+                os.kill(descendant, 0)
+        finally:
+            process.stdout.close()
+            try:
+                os.kill(descendant, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+    def test_stop_kills_descendant_when_leader_obeys_sigterm(self):
+        self.assert_descendant_is_killed("time.sleep(60)\n")
+
+    def test_stop_kills_descendant_when_leader_already_exited(self):
+        self.assert_descendant_is_killed("")
+
     def test_port_preflight_rejects_listener_without_touching_it(self):
         with socket.socket() as listener:
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

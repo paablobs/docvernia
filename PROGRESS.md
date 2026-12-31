@@ -1691,3 +1691,10 @@ No plan ID: user request. The branch of closed PR #7 was rebased onto master (a5
 - The documentation of `check.sh` now mentions the clean-harness tests.
 - Checks: 1196 pytest, 18 clean-harness tests, 72 Node tests, Ruff, ESLint, typecheck, build and `evals/verify_final.py` passed; Chromium 24/24 on three consecutive runs. With the old `min-width: 320px`, two of those browser tests fail.
 - Not done: the similar older gap in `stop()` of `scripts/verify_clean.py`, and the real clean installation with Ollama.
+
+## 54. Process cleanup in the clean-install harness (2026-12-31)
+
+No plan ID: user request, after PR #15 was merged (8a9b56a); branch `fix/harness-process-cleanup`. Closes the gap noted in section 53: `stop()` in `scripts/verify_clean.py` now ends the whole process group, whether the leader obeys SIGTERM or had already exited. It waits up to 30 s before SIGKILL, as before.
+
+- Two new tests, one per case, fail with the previous version.
+- Checks: 1196 pytest, 20 clean-harness tests, 72 Node tests, Ruff, ESLint, typecheck, build and `evals/verify_final.py` passed. The browser suite was not run: no frontend file changed. The real clean installation with Ollama was not rerun.
