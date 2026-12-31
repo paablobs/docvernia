@@ -346,7 +346,7 @@ written, not that quality was approved. Do not publish reports from private docu
 
 The [evidence baseline](evals/quality-baseline.md) (task 10.1) uses another question set and measures
 whether the supporting text was retrieved and admitted; [10.2](evals/context-8192.md) used it to
-choose the current context and top-k. Run it with `--real --dataset quality`.
+choose the current context and top-k, and [10.3](evals/larger-chunks.md) the chunk size. Run it with `--real --dataset quality`.
 
 **Do not repeat the reserved split to improve metrics or tune prompts.** The final run
 08.4 is frozen. You can verify its consistency **offline**:
@@ -391,7 +391,7 @@ reserved split was not repeated in this documentation work.
 Main limits:
 
 - UTF-8 Markdown only; no PDF, OCR, attachments, web browsing or file upload in the UI.
-- Chunking 350/400/50 uses **UTF-8 bytes as a conservative proxy**, not tokens measured
+- Chunking 1000/1200/150 uses **UTF-8 bytes as a conservative proxy**, not tokens measured
   by a tokenizer. Embeddings measured at dimension 768 in the historical run, never
   fixed as a universal constant.
 - Context 8192/output 512: complete fragments are admitted according to budget, which

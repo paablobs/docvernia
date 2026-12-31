@@ -50,7 +50,7 @@ Sources: [corpus.py](../backend/src/docvernia/corpus.py),
   Bounded reading with path/type validation and descriptors that do not follow symlinks;
   limits on traversal, files and bytes. It distinguishes skipped paths from errors and
   the rebuild reports the `skipped` count. No PDF, OCR or files uploaded over HTTP.
-- Deterministic fragments: target 350, maximum 400, overlap 50. The unit used is the
+- Deterministic fragments: target 1000, maximum 1200, overlap 150. The unit used is the
   **UTF-8 byte as a conservative proxy for tokens**, not a real tokenizer. IDs,
   title/path/section, lines and offsets of the original text are preserved.
 - Corpus fingerprint over the original sources and the chunking policy in the
