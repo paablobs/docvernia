@@ -42,7 +42,7 @@ deadline**. Cancelling does not prove that an inference already sent to the serv
 ### Development top-k (08.3)
 
 The runner now respects Settings' `RETRIEVAL_TOP_K` both in the real call
-and in `metadata.params.top_k` (default 4, range 1…20). Before, it was fixed at 4
+and in `metadata.params.top_k` (default 8 since 10.2, range 1…20). Before, it was fixed at 4
 in both places. For a deliberate comparison, without changing `.env` nor the
 service values:
 
@@ -66,7 +66,7 @@ Do not repeat to improve metrics
 nor use its ten cases to tune. Validating the structure/sources
 of the twenty records does not run their questions. References, expected status, gold IDs,
 evidence or abstention reasons never pass to the answering path: only
-`question` and top-k 4. `questions.jsonl` and its partition are not changed. (By default the runner loads `evals/questions.jsonl` against the configured corpus; the frozen Spanish pair in `evals/frozen/` is replayed only by `evals/verify_final.py`.)
+`question` and the configured top-k. `questions.jsonl` and its partition are not changed. (By default the runner loads `evals/questions.jsonl` against the configured corpus; the frozen Spanish pair in `evals/frozen/` is replayed only by `evals/verify_final.py`.)
 
 ## What is observed and scored
 

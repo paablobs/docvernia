@@ -118,7 +118,7 @@ real question embedding, forms the current spec and opens the compatible index.
 It validates provenance/text/metadata of each hit against the current corpus; it does
 not audit all records that were not retrieved. It rechecks the fingerprint at the end.
 `score = 1 - cosine distance`, with no calibrated probability and no universal
-threshold enabled. Default top-k 4, range 1–20; non-empty question, default limit
+threshold enabled. Default top-k 8, range 1–20; non-empty question, default limit
 2000 characters, strict types in HTTP/MCP.
 
 **Context:** packs the question and metadata/fragments into escaped JSON, separating
@@ -128,7 +128,7 @@ schema/control, framing, output reserve and retry margin. It may omit retrieved
 fragments; the absence of admitted context is not a transport error. The byte proxy
 and the margins are not an exact token count from the tokenizer.
 
-**Generation:** context 4096, maximum output 512, temperature 0, `think=False`,
+**Generation:** context 8192, maximum output 512, temperature 0, `think=False`,
 `keep_alive=0`, timeout 120 per phase/inactivity by default. It verifies the
 template/capability profile and Ollama metrics; it does not allow silent truncation/shift.
 A model/template modification may be rejected even if the name matches. The timeout is

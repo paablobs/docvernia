@@ -103,7 +103,7 @@ fix them**. Any further work requires a new request.
 | Hallucinations, contradictions, omissions, injection and insufficient abstention | Read the original sources; do not use for critical decisions without human review. Validating JSON/IDs does not solve the problem. |
 | Public questions / small contaminated sample | The metrics are not extrapolated to private corpora nor predict general accuracy. |
 | High latency and keep_alive=0/batch 1 | Observed indexing ~35m33s and ask 09.4 ~90s; do not promise a real-time demo, performance or SLA. A per-phase timeout is not a global deadline. |
-| Context 4096/output 512 and UTF-8 bytes proxy 350/400/50 | May exclude useful evidence; the budget is not a universal tokenizer measurement. |
+| Context 4096 (8192 since 10.2)/output 512 and UTF-8 bytes proxy 350/400/50 | May exclude useful evidence; the budget is not a universal tokenizer measurement. |
 | Optional browser helper: `Page.navigate` timeout and cleanup after a signal | 09.3 capture not available; the helper was not repaired in these tasks. Do not invent a capture nor claim a new browser suite. |
 | Interactive MCP host, effective GPU and remote CI not observed/certified | The real SDK does not prove the editor; metadata/doctor do not prove GPU; publishing the workflow does not prove execution. Separate future verification. |
 | Chroma warnings and historical npm finding | 337 legacy config warnings in 09.4; earlier audit: 10 moderate development vulnerabilities/0 production, **no new audit nor current security status**. No autofix/dependency upgrade was done. |

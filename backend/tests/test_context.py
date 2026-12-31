@@ -66,7 +66,7 @@ def test_exact_serialization_provenance_and_immutability(settings):
     payload = verify(result, query)
     assert result.fragments == tuple(hits) and result.excluded_ids == ()
     assert payload["fragments"][0]["document_id"] == hits[0].document_id
-    assert result.reserved_output_tokens == 512 and result.context_size == 4096
+    assert result.reserved_output_tokens == 512 and result.context_size == 8192
     assert "score" not in payload["fragments"][0]
     assert result.messages[1].content.isascii()
     hits.clear()
@@ -122,10 +122,10 @@ def test_output_reservation_settings_not_model_metadata(settings):
     hits = [hit(text="x" * 1000)]
     normal = build_context("Q", hits, settings)
     assert normal.fragments == tuple(hits)
-    limited = Settings(root_dir=settings.root_dir, llm_max_output_tokens=3000)
+    limited = Settings(root_dir=settings.root_dir, llm_max_output_tokens=7096)
     result = build_context("Q", hits, limited)
     verify(result, "Q")
-    assert result.fragments == () and result.reserved_output_tokens == 3000
+    assert result.fragments == () and result.reserved_output_tokens == 7096
     assert result.excluded_ids == (hits[0].chunk_id,)
 
 
@@ -244,7 +244,7 @@ def test_invalid_sequence(settings, value):
 )
 def test_invalid_hit_fields_even_if_would_not_fit(settings, field, value):
     with pytest.raises(ContextError) as error:
-        build_context("PRIVATE QUERY", [replace(hit(text="x" * 5000), **{field: value})], settings)
+        build_context("PRIVATE QUERY", [replace(hit(text="x" * 10000), **{field: value})], settings)
     assert error.value.code == "CONTEXT_INPUT"
     assert "PRIVATE QUERY" not in str(error.value)
     assert error.value.__cause__ is None

@@ -37,7 +37,7 @@ HISTORICAL_SOURCE_COMMIT = "4cccef9e893948bd693bb4fc36324f4d57bfcbdb"
 # After deliberately editing one of them, re-pin its hash here and review the change.
 CURRENT_SOURCE_SHA256 = {
     "answer.py": "57bcffaef7e2f8cf70265b1bcb698cd95b6b988077d5dae27ed3b52c3c7b286d",
-    "config.py": "b028633d5a7a6ec82c3937c8d1d6c1bde1318635a037d0f46eb8cf29eae3c2a9",
+    "config.py": "fa805ad3d3e601e4631f961a4c55624e23b839f124bdef58b205042ca93e1f28",
     "context.py": "65d7863e755f951b601a9b55fca337bbd523a1d48f83e3bbfde659b24fe675c3",
     "evaluation.py": "7213085dd293b8e91b3961c1b0856c0a323d0fc2d978dbd6f3a8f8bb40370a34",
     "evaluation_fixtures.py": "186bddd76ec3b8137334b96937e234bb967a48d2c5975116e247ee453c081c4b",
@@ -92,7 +92,13 @@ def main():
     path = root / "evals/final-evaluation.json"
     report = _json(path.read_text(encoding="utf-8"))
     # The 08.4 run used the Spanish corpus and dataset, now kept frozen under evals/frozen/.
-    settings = Settings(root_dir=root, docs_dir=root / "evals/frozen/corpus-es")
+    # Its context and top-k are fixed here: the product defaults changed later (10.2).
+    settings = Settings(
+        root_dir=root,
+        docs_dir=root / "evals/frozen/corpus-es",
+        llm_context_size=4096,
+        retrieval_top_k=4,
+    )
     cases, dataset = load_cases(root / "evals/frozen/questions.jsonl", settings)
     selected = [case for case in cases if case.split == "evaluation"]
     ids = [f"eval-{number:02}" for number in range(1, 11)]
