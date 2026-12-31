@@ -23,9 +23,15 @@ from docvernia.local_models import LLMResponseError, LocalOllama, create_llm
 from docvernia.manifest import StorageError, canonical_model, corpus_fingerprint
 from docvernia.search import SearchError, SearchHit, SearchService
 
-# Profile inspected through /api/show: Qwen ChatML, two messages, no tools,
-# images, history or BOS, byte-level BPE qwen2. Do not assume this for another template.
+# Profiles inspected through /api/show: Qwen ChatML, two messages, no tools,
+# images, history or BOS, byte-level BPE. Do not assume this for another template.
 QWEN_TEMPLATE_SHA256 = "2d54db2b9bb29ce7db54fea63a891f5859603813c555b1f88b5e0994652897f9"
+QWEN35_TEMPLATE_SHA256 = "7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67"
+# Template hash -> tokenizer metadata. The Qwen3.5 GGUF does not declare add_bos_token.
+LLM_PROFILES = {
+    QWEN_TEMPLATE_SHA256: ("gpt2", "qwen2", False),
+    QWEN35_TEMPLATE_SHA256: ("gpt2", "qwen35", None),
+}
 RETRY_INSTRUCTION = (
     "\nThe previous output was invalid. Correct the JSON structure and allowed citations."
 )
@@ -146,12 +152,14 @@ def _profile(llm: LocalOllama) -> tuple[str, str]:
     info = llm.client.show(model).model_dump(by_alias=True)
     template = info.get("template")
     tokenizer = info.get("model_info") or {}
+    if not isinstance(template, str):
+        raise AnswerError("LLM_PROFILE")
+    expected = LLM_PROFILES.get(hashlib.sha256(template.encode()).hexdigest())
     if (
-        not isinstance(template, str)
-        or hashlib.sha256(template.encode()).hexdigest() != QWEN_TEMPLATE_SHA256
-        or tokenizer.get("tokenizer.ggml.model") != "gpt2"
-        or tokenizer.get("tokenizer.ggml.pre") != "qwen2"
-        or tokenizer.get("tokenizer.ggml.add_bos_token") is not False
+        expected is None
+        or tokenizer.get("tokenizer.ggml.model") != expected[0]
+        or tokenizer.get("tokenizer.ggml.pre") != expected[1]
+        or tokenizer.get("tokenizer.ggml.add_bos_token") is not expected[2]
         or info.get("system")
         or re.search(r"(?m)^MESSAGE\s", info.get("modelfile") or "")
     ):

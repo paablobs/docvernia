@@ -13,6 +13,7 @@ from test_search import indexed as indexed
 from docvernia import answer, cli, local_models
 from docvernia.answer import (
     GENERATION_INSTRUCTIONS,
+    QWEN35_TEMPLATE_SHA256,
     QWEN_TEMPLATE_SHA256,
     RETRY_INSTRUCTION,
     AnswerError,
@@ -23,6 +24,8 @@ from docvernia.generations import ai_lock, index_lock
 from docvernia.search import SearchService
 
 TEMPLATE = (Path(__file__).parent / "fixtures/llm/qwen_template.txt").read_text()
+TEMPLATE_35 = (Path(__file__).parent / "fixtures/llm/qwen35_template.txt").read_text()
+TOKENIZER_35 = {"tokenizer.ggml.model": "gpt2", "tokenizer.ggml.pre": "qwen35"}
 
 
 @pytest.fixture
@@ -560,3 +563,29 @@ def test_format_extra_reserve_used_for_admission_final_guard_and_accounting(inde
     assert exact.citation_ids == (hit.chunk_id,) and not beyond.fragments
     assert beyond.reserved_template_tokens == 256 + reserve + 1
     assert beyond.excluded_ids == (hit.chunk_id,)
+
+
+def test_qwen35_profile_accepted(indexed, llm_http):
+    assert hashlib.sha256(TEMPLATE_35.encode()).hexdigest() == QWEN35_TEMPLATE_SHA256
+    llm_http["show_override"] = {"template": TEMPLATE_35, "model_info": TOKENIZER_35}
+    assert AnswerService(indexed[0]).ask("q").status == "answered"
+    assert llm_http["chats"][0]["think"] is False
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"template": TEMPLATE_35},
+        {"model_info": TOKENIZER_35},
+        {"template": TEMPLATE_35 + " ", "model_info": TOKENIZER_35},
+        {
+            "template": TEMPLATE_35,
+            "model_info": {**TOKENIZER_35, "tokenizer.ggml.add_bos_token": True},
+        },
+    ],
+)
+def test_mixed_or_modified_profiles_fail_before_chat(indexed, llm_http, override):
+    llm_http["show_override"] = override
+    with pytest.raises(AnswerError, match="LLM_PROFILE"):
+        AnswerService(indexed[0]).ask("q")
+    assert not llm_http["chats"]
