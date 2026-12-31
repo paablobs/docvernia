@@ -4,9 +4,9 @@
 > translated to English afterwards (2026-11-15). Hashes, IDs, dates, commit subjects and quoted
 > model outputs are unchanged; only the prose was translated. The original Spanish text is in Git history.
 
-- Last completed task: 09.5 — Close v1
+- Last completed task: 10.1 — Baseline that measures the evidence
 - Task in progress: none
-- Next task: 10.1 — Baseline that measures the evidence (phase 10, pending authorization)
+- Next task: 10.2 — Context of 8192 (phase 10, pending authorization; read section 48 first)
 - State: v1 closed as a functional/documented local prototype; 34 criteria reviewed, failures and limits kept, no blockers in the documentation closure
 - Last commit: 09.5 closure by subject `docs: close v1 with evidence, limitations and publication guide`; see git log for the final hash. Base/origin 207ee3e published at an earlier request; that closure was local only, no push/tag/release.
 - Work after 09.5 (no plan ID, user-requested): sections 41 (PR #1), 42 (English translation), 43 (frozen modules), 44 (leftovers sweep) and 45 (English corpus, dataset and evidence) below.
@@ -1613,3 +1613,15 @@ Checks: the first `scripts/check.sh` failed 1 of 1179 tests and stopped before t
 Closed 2026-12-30 in commit `feat: support Qwen3.5-9B and EmbeddingGemma 2 prompts`.
 
 Rebased onto master (cbbdcf8) on 2026-12-31 at the user's request, without the unmerged `fix/clean-verification` work. `backend/` was identical in both bases, so the real evaluation was not repeated. Checks on this base passed: 1179 pytest, 17 clean-harness tests, 70 Node tests, Ruff, ESLint, typecheck, build and `evals/verify_final.py`.
+
+## 48. Task 10.1 — Baseline that measures the evidence (started 2026-12-31)
+
+Requested by the user after PR #9 was merged (a351dbb); branch `feat/evidence-baseline`, clean except the untracked `.humanlayer/`. Intent, saved before editing: a new question file with development and reserved splits, an evidence metric (supporting text retrieved / admitted into the context), model-free tests, then one development run on the active configuration. No change to retrieval, chunking, context or prompt; the reserved splits are not run. Next: implement, validate offline, run once.
+
+**Closed 2026-12-31.** Added `backend/src/docvernia/evidence.py`, `--dataset quality` in the runner, 28 questions in `evals/quality-questions.jsonl` and 16 model-free tests. The gold was reviewed independently and frozen before the only real run; the review's findings (missing supports, one merged fact, an uncaught error under `python -m`) were fixed first.
+
+- Result, in [evals/quality-baseline.md](evals/quality-baseline.md): 11/21 facts retrieved and the same 11 admitted; 4/10 answerable questions with complete evidence, all four answered correctly and none of the other six; 3 false abstentions; 1 `LLM_INVALID_RESPONSE`; p50 7.8 s. Right-document hit@4 was 10/10, so it does not reveal the problem.
+- For 10.2: context 8192 with top-k 4 admits all four fragments but no additional fact. With top-k 6 it reaches 17/21, with 8, 18/21 (offline, answers not measured). The plan text of 10.2 was not changed; decide whether to raise top-k in the same task.
+- Correction to section 47: a loose question asked before that commit ("What port does Brisal use by default?") was answered 7311 instead of 7310 and was not noticed then. qdev-01 reproduces the error.
+- Checks: 1195 pytest, 17 clean-harness tests, Ruff and `evals/verify_final.py` (re-pinned `evaluation.py`) passed. Frontend checks not run: no frontend file changed. Reserved splits not run.
+- Local commit `feat: measure whether supporting evidence reaches the model`; not pushed. Next ID: 10.2, pending authorization.

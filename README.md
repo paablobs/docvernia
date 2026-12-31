@@ -344,6 +344,9 @@ processes the ten questions in the split. Default reports are created at
 texts and answers. `--output` requires a new file path. Exit 0 means the report was
 written, not that quality was approved. Do not publish reports from private documents.
 
+The [evidence baseline](evals/quality-baseline.md) (task 10.1) uses another question set and measures
+whether the supporting text was retrieved and admitted. Run it with `--real --dataset quality`.
+
 **Do not repeat the reserved split to improve metrics or tune prompts.** The final run
 08.4 is frozen. You can verify its consistency **offline**:
 

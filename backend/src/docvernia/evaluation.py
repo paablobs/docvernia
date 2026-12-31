@@ -521,6 +521,12 @@ def main(argv=None) -> int:
     mode.add_argument("--fixtures", action="store_true", help="Synthetic offline logic; default")
     mode.add_argument("--real", action="store_true", help="Explicit Ollama inference")
     parser.add_argument("--split", choices=("development", "evaluation"), default="development")
+    parser.add_argument(
+        "--dataset",
+        choices=("questions", "quality"),
+        default="questions",
+        help="quality: 10.1 set with evidence coverage; only with --real",
+    )
     parser.add_argument("--allow-reserved", action="store_true")
     parser.add_argument("--limit", type=int, choices=range(1, 11), default=None)
     parser.add_argument("--output", type=Path)
@@ -530,6 +536,8 @@ def main(argv=None) -> int:
     try:
         if args.real and args.split == "evaluation" and not args.allow_reserved:
             raise EvaluationError("EVAL_RESERVED_REQUIRES_OPT_IN")
+        if args.dataset == "quality" and not args.real:
+            raise EvaluationError("EVAL_QUALITY_REQUIRES_REAL")
         settings = load_settings()
         report = {
             "report_version": 1,
@@ -539,18 +547,27 @@ def main(argv=None) -> int:
             "metadata": metadata(settings),
         }
         if args.real:
-            cases, dataset = load_cases(settings.root_dir / "evals/questions.jsonl", settings)
-            selected = [c for c in cases if c.split == args.split][: args.limit]
-            inputs = [
-                {
-                    "id": c.id,
-                    "question": c.question,
-                    "expected_status": c.expected_status,
-                    "expected_document_ids": list(c.expected_document_ids),
-                    "reference_answer": c.reference_answer,
-                }
-                for c in selected
-            ]
+            if args.dataset == "quality":
+                from docvernia import evidence
+
+                cases, dataset, sources = evidence.load_quality_cases(
+                    settings.root_dir / evidence.DATASET, settings
+                )
+                selected = [c for c in cases if c.split == args.split][: args.limit]
+                inputs = [evidence.runner_input(c) for c in selected]
+            else:
+                cases, dataset = load_cases(settings.root_dir / "evals/questions.jsonl", settings)
+                selected = [c for c in cases if c.split == args.split][: args.limit]
+                inputs = [
+                    {
+                        "id": c.id,
+                        "question": c.question,
+                        "expected_status": c.expected_status,
+                        "expected_document_ids": list(c.expected_document_ids),
+                        "reference_answer": c.reference_answer,
+                    }
+                    for c in selected
+                ]
             report.update(
                 dataset=dataset,
                 split=args.split,
@@ -560,6 +577,8 @@ def main(argv=None) -> int:
                 provenance_issues=["POST_METADATA_PENDING"],
             )
             execute = real_executor(settings)
+            if args.dataset == "quality":
+                execute = evidence.scoring_executor(execute, selected, sources)
         else:
             from docvernia.evaluation_fixtures import cases as fixture_cases
 
@@ -580,6 +599,8 @@ def main(argv=None) -> int:
         output = args.output or settings.root_dir / "evals/reports" / f"run-{uuid.uuid4().hex}.json"
         writer = ReportFile(output, settings)
         run_cases(inputs, execute, report, writer)
+        if args.dataset == "quality":
+            report["evidence_summary"] = evidence.summarize_evidence(report["rows"])
         if args.real and report["state"] == "completed":
             report["after"] = runtime(settings)
             report["metadata_stable"] = report["before"] == report["after"]
@@ -637,4 +658,8 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Under -m this file is __main__; use the importable module so that its exceptions are the
+    # same classes other modules raise.
+    from docvernia.evaluation import main as run
+
+    raise SystemExit(run())
