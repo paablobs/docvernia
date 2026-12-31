@@ -217,9 +217,10 @@ def test_matching_fences_ignore_headings_and_remain_whole(
     closer: str,
 ) -> None:
     block = opener + "\n" + inside + closer + "\n"
-    source = document("# Actual\n" + "paragraph line\n" * 24 + block + "tail\n" * 30)
+    source = document("# Actual\n" + "paragraph line\n" * 65 + block + "tail\n" * 30)
     result = chunk_document(source)
     assert_provenance(source, result)
+    assert len(result.chunks) > 1
     assert [s.heading for s in result.sections] == ["Actual"]
     start = source.text.index(block)
     end = start + len(block)
@@ -239,16 +240,16 @@ def test_backtick_in_info_is_not_a_valid_fence_opener() -> None:
 
 
 def test_unclosed_fence_hides_headers_until_eof() -> None:
-    source = document("# Real\n~~~txt\n# Fake\n" + "code line\n" * 100)
+    source = document("# Real\n~~~txt\n# Fake\n" + "code line\n" * 300)
     result = chunk_document(source)
     assert_provenance(source, result)
     assert [s.heading for s in result.sections] == ["Real"]
     assert len(result.chunks) > 1
-    assert all(chunk.estimated_tokens <= 400 for chunk in result.chunks)
+    assert all(chunk.estimated_tokens <= 1200 for chunk in result.chunks)
 
 
 def test_large_fence_and_oversized_unicode_line_are_split_without_synthetic_text() -> None:
-    source = document("# Real\r\n```python\r\n# Fake\r\n" + "á😀é中文" * 300 + "\r\n```\r\n")
+    source = document("# Real\r\n```python\r\n# Fake\r\n" + "á😀é中文" * 900 + "\r\n```\r\n")
     result = chunk_document(source)
     assert_provenance(source, result)
     assert len(result.chunks) > 10
@@ -265,22 +266,22 @@ def test_large_fence_and_oversized_unicode_line_are_split_without_synthetic_text
 
 
 def test_default_target_cap_and_exact_overlap_on_long_ascii_line() -> None:
-    source = document("a" * 1500)
+    source = document("a" * 4400)
     result = chunk_document(source)
     assert_provenance(source, result)
-    assert [c.core_start_offset for c in result.chunks] == [0, 350, 700, 1050, 1400]
-    assert [c.estimated_tokens for c in result.chunks] == [350, 400, 400, 400, 150]
-    assert [c.overlap_tokens for c in result.chunks] == [0, 50, 50, 50, 50]
+    assert [c.core_start_offset for c in result.chunks] == [0, 1000, 2000, 3000, 4000]
+    assert [c.estimated_tokens for c in result.chunks] == [1000, 1150, 1150, 1150, 550]
+    assert [c.overlap_tokens for c in result.chunks] == [0, 150, 150, 150, 150]
 
 
 def test_overlap_applies_to_normal_prose_lines_and_prefers_whole_lines_when_possible() -> None:
-    source = document(("p" * 199 + "\n") * 8)
+    source = document(("p" * 599 + "\n") * 8)
     result = chunk_document(source)
     assert_provenance(source, result)
-    assert [c.overlap_tokens for c in result.chunks] == [0] + [50] * 7
-    short_lines = chunk_document(document("line\n" * 300))
-    assert_provenance(document("line\n" * 300), short_lines)
-    assert all(c.overlap_tokens == 50 for c in short_lines.chunks[1:])
+    assert [c.overlap_tokens for c in result.chunks] == [0] + [150] * 7
+    short_lines = chunk_document(document("line\n" * 900))
+    assert_provenance(document("line\n" * 900), short_lines)
+    assert all(c.overlap_tokens == 150 for c in short_lines.chunks[1:])
     assert all(c.text.startswith("line\n") for c in short_lines.chunks)
 
 
@@ -311,12 +312,12 @@ def test_small_valid_budgets_and_crlf_are_always_progressing(max_size: int) -> N
     [
         {"target_tokens": 0},
         {"target_tokens": 3},
-        {"target_tokens": 401},
+        {"target_tokens": 1201},
         {"max_tokens": 2},
         {"overlap_tokens": -1},
-        {"overlap_tokens": 350},
+        {"overlap_tokens": 1000},
         {"target_tokens": True},
-        {"max_tokens": 400.0},
+        {"max_tokens": 1200.0},
         {"overlap_tokens": "50"},
     ],
 )
@@ -385,19 +386,32 @@ def test_identity_is_deterministic_content_based_and_not_normalized() -> None:
     assert TOKEN_ESTIMATOR == "utf8-bytes-v1"
 
 
-def test_versioned_identity_golden_vector() -> None:
-    result = chunk_document(document("# Hi\nbody", "a.md"))
+@pytest.mark.parametrize(
+    "config,fingerprint,chunk_id",
+    [
+        # Sizes until 10.3; evals/verify_final.py still replays 08.4 with them.
+        (
+            ChunkingConfig(350, 400, 50),
+            "c08b08d9f343678c946ea4cc8422c265092a2c2d8e7551273609f80f0a12779b",
+            "chk_1705b7c9ec09fc8082ae2032f189e6c243219f69384d468294dc19fdf07f5d37",
+        ),
+        (
+            DEFAULT_CHUNKING_CONFIG,
+            "ad917bf7c50512046d9bfbf4946a8c279fbcc3fd868541f7dfc45be8859ff23c",
+            "chk_725b8fa4ce9334f2eb6f7edccbc5637924a130c140a40cf1b66c77072f5a88ee",
+        ),
+    ],
+)
+def test_versioned_identity_golden_vector(
+    config: ChunkingConfig, fingerprint: str, chunk_id: str
+) -> None:
+    result = chunk_document(document("# Hi\nbody", "a.md"), config)
     assert (
         result.document_id == "doc_fecccc97532467adbf93017b357c8b17e0c75527df76a143de5cfecc2613f615"
     )
     assert result.content_hash == "22f68d262311baa729afea72b0ee3cff01d5a4f2d77c509eee3735ccec456732"
-    assert (
-        result.chunking_fingerprint
-        == "c08b08d9f343678c946ea4cc8422c265092a2c2d8e7551273609f80f0a12779b"
-    )
-    assert result.chunks[0].chunk_id == (
-        "chk_1705b7c9ec09fc8082ae2032f189e6c243219f69384d468294dc19fdf07f5d37"
-    )
+    assert result.chunking_fingerprint == fingerprint
+    assert result.chunks[0].chunk_id == chunk_id
 
 
 def test_long_interior_whitespace_heading_has_no_quadratic_cleanup(tmp_path: Path) -> None:
@@ -419,7 +433,7 @@ text = "# " + heading + "\\n"
 result = chunk_document(SourceDocument("a.md", text, len(text.encode())))
 assert result.title == heading
 assert result.sections[0].heading == heading
-assert all(c.heading == heading and c.estimated_tokens <= 400 for c in result.chunks)
+assert all(c.heading == heading and c.estimated_tokens <= 1200 for c in result.chunks)
 assert "".join(text[c.core_start_offset:c.end_offset] for c in result.chunks) == text
 assert all(c.text == text[c.start_offset:c.end_offset] for c in result.chunks)
 print("PASS")
@@ -439,14 +453,14 @@ print("PASS")
 
 
 def test_large_heading_is_preserved_without_repeating_it_in_chunk_text() -> None:
-    heading = "á" * 10000
+    heading = "á" * 30000
     source = document("# " + heading + "\nbody\n")
     result = chunk_document(source)
     assert_provenance(source, result)
     assert result.title == heading
     assert all(chunk.heading == heading for chunk in result.chunks)
     assert len(result.chunks) > 50
-    assert all(len(chunk.text.encode()) <= 400 for chunk in result.chunks)
+    assert all(len(chunk.text.encode()) <= 1200 for chunk in result.chunks)
 
 
 def test_duplicate_text_and_headings_keep_distinct_chunk_ids() -> None:
@@ -544,7 +558,7 @@ def test_exact_guard_boundary_is_allowed_and_accumulates_across_sections(
     assert_provenance(source, chunk_document(source))
     # Three valid sections, but the first one already needs two chunks.
     with pytest.raises(ValueError, match="^CHUNK_LIMIT:"):
-        chunk_document(document("# A\n" + "x" * 400 + "\n# B\n# C\n"))
+        chunk_document(document("# A\n" + "x" * 1200 + "\n# B\n# C\n"))
 
 
 def test_returned_metadata_is_frozen_and_json_serializable() -> None:

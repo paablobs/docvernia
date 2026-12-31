@@ -32,7 +32,7 @@ def indexed(tmp_path):
     settings.docs_dir.mkdir(parents=True)
     (settings.docs_dir / "ñested").mkdir()
     (settings.docs_dir / "a.md").write_bytes(
-        ("\ufeff# Title 漢字\r\n# Repeated\r\n" + "line ñ\r\n" * 80).encode()
+        ("\ufeff# Title 漢字\r\n# Repeated\r\n" + "line ñ\r\n" * 240).encode()
     )
     (settings.docs_dir / "ñested" / "b.MD").write_text("Without heading or final newline.\u2028字")
     (settings.docs_dir / "c.md").write_text("\n\n# Other\n```sh\nNO_EXECUTE\n```\n")
@@ -319,7 +319,7 @@ def test_metadata_only_open_does_not_weaken_full_spec_or_allow_writes(indexed):
         with pytest.raises(StorageError) as error:
             IndexStore.open(path, spec.model_copy(update=update))
         assert error.value.code == "INDEX_INCOMPATIBLE"
-    for chunking in (ChunkingSpec(max_tokens=401), ChunkingSpec(algorithm="unknown")):
+    for chunking in (ChunkingSpec(max_tokens=1201), ChunkingSpec(algorithm="unknown")):
         with pytest.raises(StorageError) as error:
             IndexStore.open_catalog(path, current.model_copy(update={"chunking": chunking}))
         assert error.value.code == "INDEX_INCOMPATIBLE"
