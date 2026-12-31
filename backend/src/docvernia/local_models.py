@@ -16,6 +16,15 @@ from docvernia.config import Settings
 from docvernia.embeddings import EmbeddingError, _validated_vectors
 from docvernia.manifest import canonical_model
 
+# Retrieval prompts documented for EmbeddingGemma 2. Other models keep receiving plain text:
+# changing what a model is sent requires reindexing, and the manifest records only its name/digest.
+EMBED_INSTRUCTIONS = {
+    "embeddinggemma-2": {
+        "text_instruction": "title: none | text:",
+        "query_instruction": "task: search result | query:",
+    }
+}
+
 
 def _strip_credentials(request: httpx.Request) -> None:
     request.headers.pop("authorization", None)
@@ -228,8 +237,10 @@ def create_llm(settings: Settings) -> LocalOllama:
 
 def create_embed_model(settings: Settings) -> LocalOllamaEmbedding:
     """Build without network/fixed dimension; later calls use truncate=False."""
+    family = settings.embed_model.rsplit("/", 1)[-1].split(":", 1)[0]
     return LocalOllamaEmbedding(
         model_name=settings.embed_model,
+        **EMBED_INSTRUCTIONS.get(family, {}),
         base_url=str(settings.ollama_base_url),
         embed_batch_size=1,
         keep_alive=0,

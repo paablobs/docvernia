@@ -336,6 +336,8 @@ def test_real_selects_only_one_development_question_and_flags_provenance(
         asked.append(question)
         return {"error": "LLM_TIMEOUT", "prediction": None, "observation": {}, "elapsed_ms": 3}
 
+    # The checkout may have a private .env that selects other models.
+    monkeypatch.setattr("docvernia.config.load_settings", lambda: settings)
     monkeypatch.setattr(evaluation, "runtime", runtime)
     monkeypatch.setattr(evaluation, "real_executor", lambda _: execute)
     path = tmp_path / "real-adapter-stub.json"
