@@ -125,7 +125,7 @@ test('06.3 connected App recovery, network boundary and responsive review (synth
       await evaluate('window.apiMock.holdAsk=true; document.querySelector("form button").focus()')
       await key('Enter', 'Enter', 13)
       await until('document.querySelector("textarea").disabled && document.querySelector("form button").disabled')
-      assert.equal(await evaluate('document.activeElement === document.body'), true)
+      await until('document.activeElement === document.body')
       await evaluate('window.apiMock.pendingAsk.shift()({message:"SECRET"},409)')
       await until('document.querySelector(".request-error").textContent.includes("you can retry") && document.activeElement === document.querySelector("form button")')
       assert.equal(await evaluate('document.querySelector("textarea").value'), 'Deferred failure')
