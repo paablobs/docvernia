@@ -66,7 +66,7 @@ Do not repeat to improve metrics
 nor use its ten cases to tune. Validating the structure/sources
 of the twenty records does not run their questions. References, expected status, gold IDs,
 evidence or abstention reasons never pass to the answering path: only
-`question` and top-k 4. `questions.jsonl` and its partition are not changed. (The runner always loads `evals/questions.jsonl` against the configured corpus; the frozen Spanish pair in `evals/frozen/` is replayed only by `evals/verify_final.py`.)
+`question` and top-k 4. `questions.jsonl` and its partition are not changed. (By default the runner loads `evals/questions.jsonl` against the configured corpus; the frozen Spanish pair in `evals/frozen/` is replayed only by `evals/verify_final.py`.)
 
 ## What is observed and scored
 

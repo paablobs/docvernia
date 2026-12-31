@@ -2,7 +2,7 @@
 
 Original date: 1 November 2026. Status as of 15 November 2026: **v1 closed as a functional/documented local prototype**, not a certification of general quality nor production.
 
-The 34 TODO criteria are closed with their evidence and limits; the [final summary](docs/v1-status.md) keeps the pending problems and real failures. [PROGRESS.md](PROGRESS.md) records continuity and verifications; [manual publication](docs/publishing.md), no push in 09.5. v1 has no pending ID. Phase 10 (answer quality, section 10) was added on 24 December 2026; its tasks are pending and each one requires authorization.
+The 34 TODO criteria are closed with their evidence and limits; the [final summary](docs/v1-status.md) keeps the pending problems and real failures. [PROGRESS.md](PROGRESS.md) records continuity and verifications; [manual publication](docs/publishing.md), no push in 09.5. v1 has no pending ID. Phase 10 (answer quality, section 10) was added on 24 December 2026; 10.1 is closed; the remaining tasks are pending and each one requires authorization.
 
 > Language note: this plan was originally written in Spanish and translated to English afterwards. The historical task records below describe work as it was done then; the Spanish sample corpus, evaluation questions and evidence they mention are kept frozen under `evals/frozen/`; `examples/docs/` and `evals/questions.jsonl` now hold English versions (see the README "Language" section).
 
@@ -346,7 +346,7 @@ Constraints for every task:
 - Real measurements need Ollama on the user's machine. Without them, record "not run" and leave the task unchecked.
 - Model-free checks: `./scripts/check.sh` and `uv run --project backend --locked --offline python evals/verify_final.py`.
 
-- [ ] **10.1 — Baseline that measures the evidence.** Write a new question set in a separate file, with development and reserved splits, and record for each answerable question the text that supports the answer. Report whether that text was retrieved and whether it was admitted into the context. Closure: model-free tests of the metric, and one development run on the current configuration with its results and failures recorded.
+- [x] **10.1 — Baseline that measures the evidence.** Write a new question set in a separate file, with development and reserved splits, and record for each answerable question the text that supports the answer. Report whether that text was retrieved and whether it was admitted into the context. Closure: model-free tests of the metric, and one development run on the current configuration with its results and failures recorded.
 - [ ] **10.2 — Context of 8192.** Raise the default context size and update `.env.example` and the documentation. It needs no reindexing. Closure: same development run compared with 10.1, latency included, and `ollama ps` confirming whether the model still fits in the GPU (the reference machine has 8 GB of VRAM). Revert if it does not pay off.
 - [ ] **10.3 — Larger chunks.** Try 1000/1200/150 (UTF-8 bytes). Requires reindexing; make `evals/verify_final.py` use the historical 350/400/50 explicitly, and update the chunk counts expected by `scripts/verify_clean.py`. Closure: comparison with 10.2 on the same questions, keeping or discarding the change on evidence.
 - [ ] **10.4 — Less restrictive prompt.** Replace "one short factual sentence" (`answer.py`) with a complete but concise answer. Closure: comparison with 10.3 on omissions, false abstentions, unsupported claims and invalid JSON, with a manual reading of the answers.
