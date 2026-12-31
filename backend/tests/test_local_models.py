@@ -74,13 +74,13 @@ def test_local_objects_explicit_and_no_global_settings(fake_http: FakeHTTP) -> N
     assert llm.model == "qwen3:4b"
     assert embed.model_name == "embeddinggemma"
     assert llm.base_url == embed.base_url == str(settings.ollama_base_url)
-    assert llm.context_window == 4096
+    assert llm.context_window == 8192
     assert llm.request_timeout == 120
     assert llm.temperature == 0
     assert llm.thinking is False
     assert llm.keep_alive == embed.keep_alive == 0
-    assert llm._model_kwargs == {"temperature": 0.0, "num_ctx": 4096, "num_predict": 512}
-    assert llm.metadata.context_window == 4096  # no implicit show()
+    assert llm._model_kwargs == {"temperature": 0.0, "num_ctx": 8192, "num_predict": 512}
+    assert llm.metadata.context_window == 8192  # no implicit show()
     assert embed.embed_batch_size == 1
     assert not fake_http.requests
     assert vars(LlamaSettings) == global_before
