@@ -74,7 +74,7 @@ def main():
         GENERATION_INSTRUCTIONS,
         RETRY_INSTRUCTION,
     )
-    from docvernia.chunking import chunk_document
+    from docvernia.chunking import ChunkingConfig, chunk_document
     from docvernia.config import Settings
     from docvernia.context import build_context
     from docvernia.corpus import read_corpus
@@ -112,6 +112,9 @@ def main():
     for snapshot in (report["before"], report["after"]):
         assert _runtime_complete(snapshot, settings, dataset["corpus_fingerprint"])
     expected = metadata(settings)
+    # 08.4 used the chunk sizes that were the default until 10.3.
+    historical_chunking = ChunkingConfig(target_tokens=350, max_tokens=400, overlap_tokens=50)
+    expected["params"]["chunking"] = asdict(historical_chunking)
     # Source provenance: the recorded hashes must equal the bytes at the pinned historical commit.
     recorded = report["metadata"]["source_sha256"]
     assert set(recorded) == RECORDED_SOURCES
@@ -153,7 +156,7 @@ def main():
     context_module.SYSTEM_INSTRUCTIONS = HISTORICAL_SYSTEM_INSTRUCTIONS
     originals = {}
     for document in read_corpus(settings).documents:
-        for chunk in chunk_document(document).chunks:
+        for chunk in chunk_document(document, historical_chunking).chunks:
             originals[chunk.chunk_id] = chunk
     assert len(originals) == 87
     active = report["before"]["index"]["active"]

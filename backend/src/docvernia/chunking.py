@@ -37,9 +37,9 @@ def _identity(parts: list[object]) -> str:
 
 @dataclass(frozen=True)
 class ChunkingConfig:
-    target_tokens: int = 350
-    max_tokens: int = 400
-    overlap_tokens: int = 50
+    target_tokens: int = 1000
+    max_tokens: int = 1200
+    overlap_tokens: int = 150
 
     def __post_init__(self) -> None:
         values = (self.target_tokens, self.max_tokens, self.overlap_tokens)

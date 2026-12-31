@@ -161,7 +161,7 @@ def probe(root, logs):
     active_path = root / "data/index/ACTIVE"
     active_bytes = active_path.read_bytes()
     active = json.loads(active_bytes)
-    require(active["chunks"] == len(chunks) == 84, "unexpected chunk count")
+    require(active["chunks"] == len(chunks) == 41, "unexpected chunk count")
 
     def check_hits(hits):
         require(bool(hits), "no hits")
@@ -489,7 +489,7 @@ def main():
                 require(
                     report["index"]["status"] == "ok"
                     and report["index"]["files"] == 10
-                    and report["index"]["chunks"] == 84
+                    and report["index"]["chunks"] == 41
                     and report["index"]["errors"] == 0,
                     "unexpected index report",
                 )

@@ -4,9 +4,9 @@
 > translated to English afterwards (2026-11-15). Hashes, IDs, dates, commit subjects and quoted
 > model outputs are unchanged; only the prose was translated. The original Spanish text is in Git history.
 
-- Last completed task: 10.2 — Context of 8192
+- Last completed task: 10.3 — Larger chunks
 - Task in progress: none
-- Next task: 10.3 — Larger chunks (phase 10, pending authorization; compare with section 49)
+- Next task: 10.4 — Less restrictive prompt (phase 10, pending authorization; compare with section 50)
 - State: v1 closed as a functional/documented local prototype; 34 criteria reviewed, failures and limits kept, no blockers in the documentation closure
 - Last commit: 09.5 closure by subject `docs: close v1 with evidence, limitations and publication guide`; see git log for the final hash. Base/origin 207ee3e published at an earlier request; that closure was local only, no push/tag/release.
 - Work after 09.5 (no plan ID, user-requested): sections 41 (PR #1), 42 (English translation), 43 (frozen modules), 44 (leftovers sweep) and 45 (English corpus, dataset and evidence) below.
@@ -1637,3 +1637,17 @@ Requested by the user, who also accepted raising top-k in the same task because 
 - Known failures: qdev-05 (omission), qdev-08 (says no exit code is documented). `qwen3:4b` was not evaluated beyond three questions.
 - Checks: 1195 pytest, 17 clean-harness tests, Ruff and `evals/verify_final.py` passed. Frontend checks not run locally: no frontend file changed. Reserved splits not run.
 - Commit `feat: raise the default context to 8192 and top-k to 8`. Next ID: 10.3, pending authorization.
+
+## 50. Task 10.3 — Larger chunks (started 2026-12-31)
+
+Requested by the user after PR #11 was merged (7653cf7); branch `feat/larger-chunks`. Intent, saved before running: build 1000/1200/150 in a separate ignored index (`data/index-10.3`), leave the active index alone, and run the 14 development questions once with context 8192 and top-k 8. Compare with the 8192/8 run of 10.2.
+
+Rule declared in advance: adopt the larger chunks only with more answers that are both correct and supported by the admitted text (10.2: 8/10), without more unsupported claims, errors or wrong statuses. On a tie keep 350/400/50, which needs no reindexing. The reserved split is not run.
+
+**Closed 2026-12-31.** Default chunks are now 1000/1200/150. Results in [evals/larger-chunks.md](evals/larger-chunks.md): correct and supported answers 8/10 → 9/10, facts admitted 18/21 → 20/21, one unsupported claim in each, p50 7.9 s → 9.2 s. qdev-05 and qdev-08 are fixed; qdev-06 regressed (invents "400 BAD_REQUEST"; the code is 415). The gain is one question in one run.
+
+- The evaluation used a separate index, since removed. The active index was then rebuilt: gen_a4627753, 41 chunks, 0 errors; previous generations kept. Any other existing index must be rebuilt.
+- `scripts/verify_clean.py` expects 41 chunks. The real clean installation was **not** rerun, so its published evidence still describes 84.
+- `evals/verify_final.py` fixes the historical 350/400/50; the 08.4 replay passes. The identity golden vector covers both sizes. Size-dependent tests were scaled, with no assertion removed; independent review found three more that still passed but no longer split their text, and they were scaled too.
+- Checks: 1196 pytest, 17 clean-harness tests, Ruff and `evals/verify_final.py` passed. Frontend checks not run locally: no frontend file changed. Reserved splits not run.
+- Commit `feat: use larger chunks of 1000/1200/150`. Next ID: 10.4, pending authorization.
