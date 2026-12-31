@@ -1583,3 +1583,33 @@ keep the Spanish corpus in a frozen folder. Branch `chore/english-corpus`, stack
 - Branch `docs/answer-quality-plan`; local commit `docs: plan answer quality improvements (phase 10)`. Not pushed.
 - Next action: wait for authorization of 10.1; it needs Ollama on the user's machine.
 
+## 47. Second local model profile (2026-12-30)
+
+No plan ID: user request, on branch `feat/second-llm-profile`. Outside phase 10: no task 10.x was started, and the next ID is still 10.1. Chunking, context size and prompt are unchanged.
+
+Intent, saved before editing: accept Qwen3.5-9B as a second verified LLM profile and send the documented retrieval prompts to `embeddinggemma-2`. Code defaults stay `qwen3:4b` and `embeddinggemma`; this machine selects the new pair through the ignored `.env`. Then reindex, keeping previous generations, and run the development split only. The reserved split, frozen evidence and labels stay untouched.
+
+Progress, 2026-12-30: code, tests and docs written. Private index rebuilt with `embeddinggemma-2:270m` (gen_f2f8d40f, 84 chunks, 0 errors); previous generations kept. The first real development run was stopped after two answered cases (dev-01, dev-02): a game was using 98% of the GPU and generation fell to 0.24 tok/s, so it is not evidence of quality or latency. Next: rerun the development split with the GPU free, read the answers, then commit.
+
+Result, 2026-12-30, GPU free, one complete development run (10 cases, no retries or tuning; the reserved split was not run). Private report outside the repository.
+
+| Metric | `qwen3:4b` + `embeddinggemma` (2 runs, same day) | Qwen3.5-9B + `embeddinggemma-2:270m` (1 run) |
+| --- | ---: | ---: |
+| Expected status | 7/10, 7/10 | 9/10 |
+| Hit@4 (answerable) | 7/7, 7/7 | 7/7 |
+| False abstentions | 2, 2 | 0 |
+| Correct abstentions | 3/3, 3/3 | 2/3 |
+| `LLM_INVALID_RESPONSE` | 1, 1 | 0 |
+| Latency p50 | 5.1 s, 5.7 s | 8.0 s |
+
+Assistant's reading, not a human review: dev-05 is partly wrong (it correctly says no other port is tried, but gives a wrong exit code and a garbled error code). dev-09 answers that no migration is specified, which the corpus supports, but the label expects an abstention. The other six answered cases agree with the reference. Seven answerable questions are too few to claim a general improvement.
+
+A same-day run of `qwen3:4b` + `embeddinggemma-2:270m` without prompts, before this change, scored 10/10 status, 0 errors and p50 4.9 s. The status gain therefore cannot be attributed to the 9B model. That run's dev-05 was false, dev-06 partly wrong and dev-04 garbled; the 9B was chosen for its answers, not its status score.
+
+The 9B model needs about 5.5 GB of free VRAM; with a game running it fell to 0.24 tok/s. To go back, remove `LLM_MODEL` and `EMBED_MODEL` from `.env` and run `docvernia index`.
+
+Checks: the first `scripts/check.sh` failed 1 of 1179 tests and stopped before the frontend. The provenance test read the checkout's private `.env`; it also fails without this change when that file is present. The test now supplies its own settings, with assertions unchanged. Afterwards every step of `check.sh` passed, run in parallel parts: 1179 pytest, 18 clean-harness tests, 71 Node tests, Ruff, ESLint, typecheck and build. `evals/verify_final.py` passed with `answer.py` and `local_models.py` re-pinned for this deliberate edit. Independent review findings (test isolation, omitted run, missing notices) are fixed.
+
+Closed 2026-12-30 in commit `feat: support Qwen3.5-9B and EmbeddingGemma 2 prompts`.
+
+Rebased onto master (cbbdcf8) on 2026-12-31 at the user's request, without the unmerged `fix/clean-verification` work. `backend/` was identical in both bases, so the real evaluation was not repeated. Checks on this base passed: 1179 pytest, 17 clean-harness tests, 70 Node tests, Ruff, ESLint, typecheck, build and `evals/verify_final.py`.

@@ -162,3 +162,31 @@ def test_redirect_not_followed_sync_or_async(fake_http: FakeHTTP, kind: str) -> 
     asyncio.run(send_async())
     assert len(fake_http.requests) == 2
     assert all(request.url.host == "127.0.0.1" for request in fake_http.requests)
+
+
+@pytest.mark.parametrize(
+    "name,text,query",
+    [
+        ("embeddinggemma", "body", "why"),
+        ("embeddinggemma:latest", "body", "why"),
+        (
+            "embeddinggemma-2:270m",
+            "title: none | text: body",
+            "task: search result | query: why",
+        ),
+    ],
+)
+def test_retrieval_prompts_only_for_documented_model(
+    fake_http: FakeHTTP, monkeypatch: pytest.MonkeyPatch, name: str, text: str, query: str
+) -> None:
+    embed = create_embed_model(Settings(embed_model=name))
+    sent: list[str] = []
+
+    def record(self, texts: list[str]) -> list[list[float]]:
+        sent.extend(texts)
+        return [[1.0] for _ in texts]
+
+    monkeypatch.setattr(type(embed), "get_general_text_embeddings", record)
+    embed.get_text_embedding_batch(["body"])
+    embed.get_query_embedding("why")
+    assert sent == [text, query]
