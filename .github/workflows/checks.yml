@@ -53,7 +53,7 @@ jobs:
         run: npm --prefix frontend ci --ignore-scripts --no-audit --no-fund
 
       # The build script includes typecheck; pytest uses fixtures, never real models.
-      - name: Ruff, pytest, ESLint, Node tests, typecheck and build
+      - name: Ruff, pytest, harness tests, ESLint, Node tests, typecheck and build
         run: ./scripts/check.sh
         env:
           UV_OFFLINE: "true"

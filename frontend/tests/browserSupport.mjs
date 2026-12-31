@@ -25,12 +25,21 @@ export function launch(command, args, pattern, cwd = root) {
   })
   return { child, ready }
 }
+// The whole process group must end: a helper can outlive its leader.
 export async function stop(child) {
-  if (!child?.pid || child.exitCode !== null) return
-  try { process.kill(-child.pid, 'SIGTERM') } catch { /* Already stopped. */ }
-  for (let i = 0; i < 50 && child.exitCode === null; i++) await delay(20)
-  if (child.exitCode === null) {
-    try { process.kill(-child.pid, 'SIGKILL') } catch { /* Already stopped. */ }
+  if (!child?.pid) return
+  const signal = (name) => {
+    try { process.kill(-child.pid, name); return true } catch { return false } // Group is gone.
+  }
+  const ended = async () => {
+    for (let i = 0; i < 50 && signal(0); i++) await delay(20)
+    return !signal(0)
+  }
+  if (signal('SIGTERM') && !await ended()) {
+    signal('SIGKILL')
+    await ended()
+  }
+  if (child.exitCode === null && child.signalCode === null) {
     await new Promise((yes) => child.once('exit', yes))
   }
 }

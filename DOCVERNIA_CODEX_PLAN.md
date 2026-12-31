@@ -326,6 +326,8 @@ Consult official documentation during task 00.2 and record the chosen versions; 
 
 Do not add frameworks, services or features for popularity: any change of scope needs a concrete justification and must be recorded.
 
+Post-v1 repository review closed 2026-12-12. Verification and affected components are recorded in the post-v1 review entry in PROGRESS.md.
+
 ## 10. Phase 10 — Answer quality
 
 Added on 24 December 2026 at the user's request. Same working rules as section 3: one authorized task at a time, one change at a time, each measured against the baseline of 10.1.
