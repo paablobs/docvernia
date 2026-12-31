@@ -4,9 +4,9 @@
 > translated to English afterwards (2026-11-15). Hashes, IDs, dates, commit subjects and quoted
 > model outputs are unchanged; only the prose was translated. The original Spanish text is in Git history.
 
-- Last completed task: 10.4 — Less restrictive prompt (discarded)
+- Last completed task: 10.5 — Close the phase
 - Task in progress: none
-- Next task: 10.5 — Close the phase
+- Next task: none — phase 10 finished; await new authorization
 - State: v1 closed as a functional/documented local prototype; 34 criteria reviewed, failures and limits kept, no blockers in the documentation closure
 - Last commit: 09.5 closure by subject `docs: close v1 with evidence, limitations and publication guide`; see git log for the final hash. Base/origin 207ee3e published at an earlier request; that closure was local only, no push/tag/release.
 - Work after 09.5 (no plan ID, user-requested): sections 41 (PR #1), 42 (English translation), 43 (frozen modules), 44 (leftovers sweep) and 45 (English corpus, dataset and evidence) below.
@@ -1663,3 +1663,14 @@ Rule declared in advance: adopt it with more correct and supported answers than 
 - PR #12 (10.3) was merged (f5438f5) after its CI passed.
 - Checks: `evals/verify_final.py` passed. The suite was not rerun for this documentation-only change; it passed on the identical code in 10.3 (1196 pytest).
 - Commit `docs: record the discarded prompt change (10.4)`. Next ID: 10.5, authorized by the user.
+
+## 52. Task 10.5 — Close the phase (started 2026-12-31)
+
+Requested by the user, which authorizes the single run of the reserved split of `quality-questions.jsonl`; branch `docs/close-phase-10`, stacked on `feat/complete-answers`. Intent, saved before running: freeze the configuration (context 8192, top-k 8, chunks 1000/1200/150, current prompt, Qwen3.5-9B and `embeddinggemma-2:270m`), run the 14 reserved questions once, publish the result whatever it is, and change neither configuration, questions nor gold after seeing it. The reserved split of `questions.jsonl` is not run.
+
+**Closed 2026-12-31. Phase 10 is finished.** The 14 reserved questions were run once: 7/10 correct and supported answers, 2 false abstentions, 4/4 correct abstentions, 0 errors, p50 7.8 s; facts retrieved 18/19 and admitted 15/19. Published in [evals/quality-final.md](evals/quality-final.md) and summarized in the README. Nothing was tuned afterwards.
+
+- Remaining failures: qres-01 and qres-03 (passage retrieved but left out of the context), qres-09 (not retrieved), qdev-06 (invented code). Both splits are now used; further tuning needs new reserved questions.
+- PR #13 (10.4) was merged (feabae8) after its CI passed.
+- Documentation only: the suite was not rerun; it passed on the identical code in 10.3 (1196 pytest). `evals/verify_final.py` passed.
+- Commit `docs: close phase 10 with the reserved result`. No next ID.
