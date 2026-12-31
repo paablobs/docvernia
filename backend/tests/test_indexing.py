@@ -41,7 +41,7 @@ class FakeModel:
 def setup(tmp_path, monkeypatch):
     settings = Settings(root_dir=tmp_path)
     settings.docs_dir.mkdir(parents=True)
-    (settings.docs_dir / "a.md").write_text("# One\n" + "Unicode ñ and 漢字.\n" * 30)
+    (settings.docs_dir / "a.md").write_text("# One\n" + "Unicode ñ and 漢字.\n" * 90)
     (settings.docs_dir / "b.md").write_text("# Two\r\n```py\r\nx = 1\r\n```\r\n")
     (settings.docs_dir / "empty.md").write_text("\n")
     models = []
@@ -716,6 +716,8 @@ def test_verify_batches_cover_every_chunk_and_no_dimension_probe(setup, monkeypa
     monkeypatch.setattr(IndexStore, "get_nodes", record)
     report = rebuild(settings)
     assert max(map(len, batches)) <= 2
+    largest = max(len(chunk_document(d).chunks) for d in read_corpus(settings).documents)
+    assert largest > 2  # Otherwise no document would need a second batch.
     assert len({item for batch in batches for item in batch}) == report.chunks
     assert len(models[0].inputs) == report.chunks
 

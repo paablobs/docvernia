@@ -30,7 +30,7 @@ from docvernia.storage import IndexStore
 def source() -> SourceDocument:
     text = (
         "\ufeff# Repeated\r\n"
-        + "Unicode: ñ, 漢字, 🙂.\r\n" * 30
+        + "Unicode: ñ, 漢字, 🙂.\r\n" * 90
         + "# Repeated\r\n```py\r\nx = 1\r\n```\r\n"
     )
     return SourceDocument("guides/note.md", text, len(text.encode("utf-8")))
@@ -67,6 +67,7 @@ def test_roundtrip_close_reopen(tmp_path, document, spec):
         assert first.count == 0
         ids = first.add(document, batch(document))
         assert first.count == len(document.chunks) > 1
+        assert any(chunk.overlap_tokens for chunk in document.chunks)
         manifest = first.manifest
         assert first._collection._embedding_function is None
         assert first._collection.configuration["hnsw"]["space"] == "cosine"
@@ -258,7 +259,7 @@ def test_manifest_serialization_identity(spec):
         {"corpus_fingerprint": "bad"},
         {"extra": 1},
         {"chunking": {"target_tokens": True}},
-        {"chunking": {"overlap_tokens": 400}},
+        {"chunking": {"overlap_tokens": 1000}},
         {"chunking": {"max_tokens": 2}},
     ],
 )

@@ -29,7 +29,7 @@ python3.12 scripts/verify_clean.py --run
 ```
 
 Do not use `sudo`, `-O`, change drivers, download models or disable guards.
-The second command can take tens of minutes: it indexes the 84 chunks of the
+The second command can take tens of minutes: it indexes the 41 chunks of the
 public corpus with the existing defaults (`batch=1`/`keep_alive=0`). It is not sped up
 by changing chunking/models/configuration. Do not run it alongside another operation
 that uses the same Ollama if you want to avoid resource interference.
@@ -47,7 +47,7 @@ that uses the same Ollama if you want to avoid resource interference.
    `npm --prefix frontend ci --ignore-scripts --no-audit --no-fund`. New `.venv`
    and new `node_modules`; no lock updates or global installation.
 4. Official `doctor` CLI, metadata only; then `index`, which does compute embeddings.
-   Success requires 10 files, 84 chunks, 0 errors and a new index, not a copied ACTIVE.
+   Success requires 10 files, 41 chunks, 0 errors and a new index, not a copied ACTIVE.
 5. New official API: `/health`, `/status`, document reading and **one** known public
    `/ask`. Its bounded status/body is saved immediately, even on error, before
    validation or later steps. A single harness POST, no retrying until it succeeds; the

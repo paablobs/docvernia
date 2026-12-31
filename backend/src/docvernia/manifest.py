@@ -64,9 +64,9 @@ class _Frozen(BaseModel):
 class ChunkingSpec(_Frozen):
     algorithm: str = CHUNKING_VERSION
     estimator: str = TOKEN_ESTIMATOR
-    target_tokens: int = 350
-    max_tokens: int = 400
-    overlap_tokens: int = 50
+    target_tokens: int = 1000
+    max_tokens: int = 1200
+    overlap_tokens: int = 150
 
     @model_validator(mode="after")
     def valid_budget(self) -> Self:
