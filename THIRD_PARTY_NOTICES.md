@@ -89,6 +89,17 @@ the family name.
 | qwen3:4b | Alibaba Cloud / Qwen team | Apache License 2.0 | `359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7` |
 | embeddinggemma:latest | Google | Gemma Terms of Use + Gemma Prohibited Use Policy; **not MIT nor Apache-2.0** | `85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1` |
 
+Optional models added on 2026-12-30. Terms are those declared in the GGUF metadata
+(`general.license`); neither has a local `license` text to copy, and the authors' pages were not
+consulted for this entry.
+
+| Observed model | Holder/provider | Declared terms | Observed digest |
+| --- | --- | --- | --- |
+| hf.co/unsloth/Qwen3.5-9B-GGUF:Q4_K_M | Qwen team; GGUF by Unsloth | [Apache-2.0](https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE) | `0c8756d182362a618011b3c184b853909f9a4cac31f0eaf27700dbf1b345d5ca` |
+| embeddinggemma-2:270m | Google | Apache-2.0 | `c21dd30c1e38444d3b4faa091407b6fa97221447b4965d74931d43d7f09bbbfd` |
+
+`backend/tests/fixtures/llm/qwen35_template.txt` is the unmodified chat template from that Qwen GGUF.
+
 Official sources consulted on 2026-11-15:
 
 - [Qwen3-4B: the author's LICENSE](https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE),

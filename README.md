@@ -156,6 +156,12 @@ index cannot be the same directory or one inside the other.
 | `MAX_FILES` / `MAX_FILE_BYTES` / `MAX_TOTAL_BYTES` | 200 / 1048576 / 20971520: 200 Markdown files, 1 MiB per file, 20 MiB total. |
 | `MAX_QUESTION_CHARS` | 2000 characters by default. |
 
+Two chat templates are accepted for `LLM_MODEL`: the default `qwen3:4b` and the one in Unsloth's
+Qwen3.5-9B GGUF, under any local name. Any other template fails with `LLM_PROFILE` before
+generating. `embeddinggemma-2` receives its documented retrieval prompts; other embedding models
+receive plain text. An index created with `embeddinggemma-2` before this change must be rebuilt:
+the manifest does not record the prompt.
+
 ### 3. Check metadata, without loading models
 
 ```bash
@@ -464,7 +470,8 @@ This repository's own code/documentation and fictitious corpus are offered under
 [MIT](LICENSE). Dependencies keep their copyrights and licenses;
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) includes the direct inventory, original
 texts and limits for packaging/transitive dependencies. `qwen3:4b` uses Apache-2.0;
-`embeddinggemma` is subject to the Gemma Terms of Use and its policy, **not to MIT**.
+`embeddinggemma` is subject to the Gemma Terms of Use and its policy, **not to MIT**. The optional Qwen3.5-9B
+and `embeddinggemma-2` declare Apache-2.0 in their metadata.
 No weights are redistributed and compliance for future hosted services is not certified.
 
 The [demo script](docs/demo.md) includes a supported query, a source, an abstention
