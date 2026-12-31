@@ -13,8 +13,9 @@ changes to the corpus, configuration and tests also run the checks.
 2. `pytest backend/tests`: fixtures, temporary Chroma with synthetic vectors and
    simulated transports; external connections are blocked in the tests. It includes
    the MCP integration over stdio, not an Ollama server.
-3. ESLint and Node tests for the frontend.
-4. `npm run build`: first `npm run typecheck` (TypeScript without emit) and then
+3. `scripts/test_verify_clean.py`: model-free unit tests of the clean-install harness.
+4. ESLint and Node tests for the frontend.
+5. `npm run build`: first `npm run typecheck` (TypeScript without emit) and then
    the Vite build. It does not need a running backend.
 
 Versions: Python `3.12` read from `backend/.python-version` (the exact patch

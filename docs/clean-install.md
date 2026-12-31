@@ -62,8 +62,8 @@ that uses the same Ollama if you want to avoid resource interference.
    the 3 tools, list 10 documents, fetch a returned ID and compare the text against the
    corpus; real `search_docs` with valid hits/provenance. Not just the catalog,
    mocks nor certification of an interactive editor/assistant.
-8. `UV_OFFLINE=true bash scripts/check.sh`: Ruff, pytest, ESLint, Node tests,
-   typecheck/build. Verify archived inputs/locks byte-identical, a single
+8. `UV_OFFLINE=true bash scripts/check.sh`: Ruff, pytest, harness unit tests,
+   ESLint, Node tests, typecheck/build. Verify archived inputs/locks byte-identical, a single
    generation, ACTIVE unchanged after ask/restart/MCP and model digests
    equal before/after. Failures are not turned into PASS because ACTIVE exists.
 

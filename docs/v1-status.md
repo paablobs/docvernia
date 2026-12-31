@@ -104,7 +104,7 @@ fix them**. Any further work requires a new request.
 | Public questions / small contaminated sample | The metrics are not extrapolated to private corpora nor predict general accuracy. |
 | High latency and keep_alive=0/batch 1 | Observed indexing ~35m33s and ask 09.4 ~90s; do not promise a real-time demo, performance or SLA. A per-phase timeout is not a global deadline. |
 | Context 4096 (8192 since 10.2)/output 512 and UTF-8 bytes proxy 350/400/50 (1000/1200/150 since 10.3) | May exclude useful evidence; the budget is not a universal tokenizer measurement. |
-| Optional browser helper: `Page.navigate` timeout and cleanup after a signal | 09.3 capture not available; the helper was not repaired in these tasks. Do not invent a capture nor claim a new browser suite. |
+| Optional browser helper: `Page.navigate` timeout and cleanup after a signal | 09.3 capture not available; the helper was not repaired in these tasks. Do not invent a capture nor claim a new browser suite. Cleanup after a signal was fixed on 2026-12-31 (PROGRESS section 53); the `Page.navigate` timeout was not. |
 | Interactive MCP host, effective GPU and remote CI not observed/certified | The real SDK does not prove the editor; metadata/doctor do not prove GPU; publishing the workflow does not prove execution. Separate future verification. |
 | Chroma warnings and historical npm finding | 337 legacy config warnings in 09.4; earlier audit: 10 moderate development vulnerabilities/0 production, **no new audit nor current security status**. No autofix/dependency upgrade was done. |
 | No authentication/multi-user/queue/HA | Only numeric loopback and one cooperating AI resource per index. Host/Origin/CORS are not authentication nor OS isolation. Do not expose the API/UI to LAN/Internet. |
@@ -119,7 +119,6 @@ rerun the `--run` harness, the demo or the real evaluation:
 
 ```bash
 UV_OFFLINE=true ./scripts/check.sh
-python3.12 scripts/test_verify_clean.py
 uv run --locked --offline --project backend ruff check scripts/verify_clean.py scripts/test_verify_clean.py
 uv run --locked --offline --project backend ruff format --check scripts/verify_clean.py scripts/test_verify_clean.py
 uv run --locked --offline --project backend python evals/verify_final.py

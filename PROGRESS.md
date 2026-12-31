@@ -1682,3 +1682,12 @@ Started from clean master at 0548e22. Review the repository and verify correctio
 Closed the review on branch `fix/clean-verification`. The clean-install probes reject redirects, validate index counts before recording success, and run their model-free unit tests in the standard checks. The frontend fits a 320 px viewport with long sources. Both browser suites share signal-aware teardown and the focus test waits for Chromium to release the disabled button.
 
 Verification on 2026-12-12: `UV_OFFLINE=true ./scripts/check.sh` passed (1171 pytest, 18 clean-harness tests, 71 Node tests). ESLint, typecheck and the production build also passed after the CSS fix. The Chromium suite passed 24/24 on three consecutive repeat runs. The offline evidence verifier passed all 10 rows. Live Ollama clean installation and inference were not run. No pending plan ID.
+
+## 53. `fix/clean-verification` redone on master (2026-12-31)
+
+No plan ID: user request. The branch of closed PR #7 was rebased onto master (a591f89); conflicts were only in the plan and this file, and both sides were kept. The previous commit stays reachable from PR #7.
+
+- Fixed the finding that PR #7 left open: `stop()` in `frontend/tests/browserSupport.mjs` now ends the whole process group, even if a helper outlives its leader. The new test fails with the previous version.
+- The documentation of `check.sh` now mentions the clean-harness tests.
+- Checks: 1196 pytest, 18 clean-harness tests, 72 Node tests, Ruff, ESLint, typecheck, build and `evals/verify_final.py` passed; Chromium 24/24 on three consecutive runs. With the old `min-width: 320px`, two of those browser tests fail.
+- Not done: the similar older gap in `stop()` of `scripts/verify_clean.py`, and the real clean installation with Ollama.
