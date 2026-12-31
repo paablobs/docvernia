@@ -346,7 +346,8 @@ written, not that quality was approved. Do not publish reports from private docu
 
 The [evidence baseline](evals/quality-baseline.md) (task 10.1) uses another question set and measures
 whether the supporting text was retrieved and admitted; [10.2](evals/context-8192.md) used it to
-choose the current context and top-k, and [10.3](evals/larger-chunks.md) the chunk size. Run it with `--real --dataset quality`.
+choose the current context and top-k, and [10.3](evals/larger-chunks.md) the chunk size. Run it with `--real --dataset quality`. Its reserved split
+was used once in [10.5](evals/quality-final.md); do not repeat it.
 
 **Do not repeat the reserved split to improve metrics or tune prompts.** The final run
 08.4 is frozen. You can verify its consistency **offline**:
@@ -361,6 +362,15 @@ exists. The conditions and limitations are in the eval documents.
 
 ## Results and limits
 
+**Latest result, phase 10 (2026-12-31):** 7 of 10 answerable reserved questions were answered
+correctly with support, with 2 false abstentions; all 4 unsupported questions were abstained from.
+It was a single run with the optional Qwen3.5-9B and `embeddinggemma-2:270m`, not the default
+models, and the answers were read by the assistant: [results, failures and limits](evals/quality-final.md).
+Known failures are abstaining or claiming that something is undocumented when its passage does not
+reach the model, and occasionally inventing the missing fact.
+
+Earlier results:
+
 Dated evidence from the single final ten-question run, **2026-11-15** (made with the earlier
 Spanish-default prompt and abstention text; see [Language](#language)):
 [report and failures](evals/final-results.md), [frozen JSON](evals/final-evaluation.json)
@@ -372,6 +382,8 @@ run once per split on 2026-11-15 with the current prompt: [English results](eval
 2 invalid-JSON errors in evaluation; not comparable with 08.4). Some historical documents mention
 tasks that were then pending; the current continuity state is in
 [PROGRESS.md](PROGRESS.md), and the only TODO is in [the plan](DOCVERNIA_CODEX_PLAN.md).
+
+Metrics of the 08.4 run:
 
 | Metric | Result / interpretation |
 |---|---|
