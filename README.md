@@ -291,7 +291,7 @@ After installing the dependencies from the locks:
 UV_OFFLINE=true ./scripts/check.sh
 ```
 
-It runs Ruff lint/format, backend pytest, ESLint, Node tests and a build with typecheck.
+It runs Ruff lint/format, backend pytest, clean-install harness tests, ESLint, Node tests and a build with typecheck.
 It does not call Ollama or require GPU/models: it uses fixtures and a temporary local
 Chroma with synthetic vectors. It is not a universal network sandbox. To run them separately:
 
