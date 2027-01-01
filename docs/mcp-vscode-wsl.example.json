@@ -2,21 +2,21 @@
   "mcpServers": {
     "docvernia": {
       "type": "stdio",
-      "command": "/home/pablo/.local/bin/uv",
+      "command": "/home/YOUR_USER/.local/bin/uv",
       "args": [
         "run",
         "--locked",
         "--offline",
         "--project",
-        "/home/pablo/docvernia/backend",
+        "/home/YOUR_USER/docvernia/backend",
         "docvernia",
         "mcp"
       ],
-      "cwd": "/home/pablo/docvernia",
+      "cwd": "/home/YOUR_USER/docvernia",
       "env": {
-        "DOCVERNIA_ROOT": "/home/pablo/docvernia",
-        "DOCS_DIR": "/home/pablo/docvernia/examples/docs",
-        "INDEX_DIR": "/home/pablo/docvernia/data/index",
+        "DOCVERNIA_ROOT": "/home/YOUR_USER/docvernia",
+        "DOCS_DIR": "/home/YOUR_USER/docvernia/examples/docs",
+        "INDEX_DIR": "/home/YOUR_USER/docvernia/data/index",
         "OLLAMA_BASE_URL": "http://127.0.0.1:11434",
         "EMBED_MODEL": "embeddinggemma",
         "OLLAMA_TIMEOUT_SECONDS": "120",

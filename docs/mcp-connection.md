@@ -9,16 +9,17 @@ no MCP HTTP URL is used and no question is typed into its stdin by hand.
 
 ## 1. Prerequisites and the right environment
 
-This example corresponds to the real **Ubuntu WSL2** checkout:
+This example assumes an **Ubuntu WSL2** checkout in the home folder. Replace `YOUR_USER`
+with your Linux user, and adjust the paths if the checkout is elsewhere:
 
 | Item | Absolute / local value |
 |---|---|
-| Executable | `/home/pablo/.local/bin/uv` |
-| Python project | `/home/pablo/docvernia/backend` |
-| Working directory (`cwd`) | `/home/pablo/docvernia` |
-| Configuration root | `/home/pablo/docvernia` |
-| Corpus | `/home/pablo/docvernia/examples/docs` |
-| Existing shared index | `/home/pablo/docvernia/data/index` |
+| Executable | `/home/YOUR_USER/.local/bin/uv` |
+| Python project | `/home/YOUR_USER/docvernia/backend` |
+| Working directory (`cwd`) | `/home/YOUR_USER/docvernia` |
+| Configuration root | `/home/YOUR_USER/docvernia` |
+| Corpus | `/home/YOUR_USER/docvernia/examples/docs` |
+| Existing shared index | `/home/YOUR_USER/docvernia/data/index` |
 | Local Ollama for searches | `http://127.0.0.1:11434` |
 
 The project dependencies must already be installed from `backend/uv.lock`
@@ -40,16 +41,16 @@ the 03.2 procedure in the README. All of them must share the same INDEX_DIR.
 ## 2. Equivalent command, without depending on the host's PATH
 
 ```bash
-cd /home/pablo/docvernia
-DOCVERNIA_ROOT=/home/pablo/docvernia \
-DOCS_DIR=/home/pablo/docvernia/examples/docs \
-INDEX_DIR=/home/pablo/docvernia/data/index \
+cd /home/YOUR_USER/docvernia
+DOCVERNIA_ROOT=/home/YOUR_USER/docvernia \
+DOCS_DIR=/home/YOUR_USER/docvernia/examples/docs \
+INDEX_DIR=/home/YOUR_USER/docvernia/data/index \
 OLLAMA_BASE_URL=http://127.0.0.1:11434 \
 EMBED_MODEL=embeddinggemma \
 OLLAMA_TIMEOUT_SECONDS=120 \
 UV_PYTHON_DOWNLOADS=never \
-/home/pablo/.local/bin/uv run --locked --offline \
-  --project /home/pablo/docvernia/backend docvernia mcp
+/home/YOUR_USER/.local/bin/uv run --locked --offline \
+  --project /home/YOUR_USER/docvernia/backend docvernia mcp
 ```
 
 This **waits for an MCP client**; running it in a terminal is not a connection test.
@@ -88,9 +89,9 @@ selection in that host; it does not replace permissions, trust or server validat
 
 ### Operator's manual steps
 
-1. Open the folder `/home/pablo/docvernia` through VS Code **in a WSL window**
+1. Open the folder `/home/YOUR_USER/docvernia` through VS Code **in a WSL window**
    with a Copilot environment/harness that runs there. Check the WSL remote
-   indicator and that the runtime sees `/home/pablo/.local/bin/uv` and the paths in the table.
+   indicator and that the runtime sees `/home/YOUR_USER/.local/bin/uv` and the paths in the table.
    Do not run `Code.exe` as if it were a Linux binary.
 2. If AI/Copilot, access/authentication or WSL are not available, stop and
    record that limitation. This task does not install extensions, activate accounts,

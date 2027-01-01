@@ -5,6 +5,11 @@ fragments. It helps find decisions, requirements and procedures scattered across
 documentation without pasting everything into a chat by hand. The UI lets you read
 the answer and open its sources; the API and the MCP server reuse the same index.
 
+![Docvernia answering a question and citing the Markdown file it used](docs/demo/ui.png)
+
+*The real UI showing an [answer recorded](docs/demo/evidence.json) with local models. The image was
+[drawn afterwards](docs/demo.md#ui-image) from that record, not captured during the run.*
+
 It is a prototype under development, **not a reliable answering system by default**:
 a valid citation does not prove that the claim is supported. The frozen evaluation
 found false answers and incorrect abstentions; see
@@ -17,7 +22,7 @@ The functional/documentation closure of a prototype, not an approval of general 
 **Presentation:** [60–90 s demo script and real evidence](docs/demo.md).
 **License:** [MIT for original code](LICENSE), with
 [third-party and model licenses and attributions kept separate](THIRD_PARTY_NOTICES.md).
-No weights are distributed. A UI screenshot was not available for demo 09.3; none was invented.
+No weights are distributed.
 
 ## Language
 
@@ -492,8 +497,8 @@ No weights are redistributed and compliance for future hosted services is not ce
 
 The [demo script](docs/demo.md) includes a supported query, a source, an abstention
 and an MCP read, with a [real execution record in JSON](docs/demo/evidence.json).
-The UI screenshot could not be obtained: the record is of HTTP and SDK stdio, not of an
-operating browser/assistant host or a video. It does not replace the frozen evaluation.
+The record is of HTTP and SDK stdio, not of an operating browser/assistant host or a video;
+the [UI image](docs/demo.md#ui-image) replays the recorded answer. It does not replace the frozen evaluation.
 
 ## Project map and continuity
 
