@@ -28,12 +28,20 @@ reindexing, fixtures, new reserved questions nor tuning to improve this
 output. It is a **one-off demo**, not proof of general quality. Both timings
 include real communication; the HTTP wall-clock time is not equal to `elapsed_ms`.
 
-### UI screenshots: not available in this environment
+### UI image
+
+[`ui.png`](demo/ui.png) was added on 2027-01-01. It is the real UI, in Chromium, showing the
+"supported" answer of [the record](demo/evidence.json): question, answer, source, models and
+`elapsed_ms` are the recorded ones. The API was replaced by that record and no model was run, so it
+is **not** evidence that the browser was connected during the demo. The environment status was not
+recorded and is left out of the image. [`capture.mjs`](demo/capture.mjs) draws it again.
+
+### UI screenshots: not available in the original run
 
 During the original 09.3 run (Spanish corpus), the real UI was built and the preview responded GET 200. The UI capture was not retried for the English re-run. An existing Chromium connected
 over CDP and evaluated `1+1`, but `Page.navigate` timed out before loading the page.
-`/ask` was not run from the browser in those attempts. **No invented screenshots are
-included, nor from fixtures or a reconstructed UI**. The queries in
+`/ask` was not run from the browser in those attempts. **No invented screenshots
+were included, nor from fixtures or a reconstructed UI**. The queries in
 the table were run afterwards from an HTTP client against the real API, not
 from the UI. There is also no recorded video nor a certified interactive assistant host:
 the script below is material prepared for presenting/recording.

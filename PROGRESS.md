@@ -1616,7 +1616,7 @@ Rebased onto master (cbbdcf8) on 2026-12-31 at the user's request, without the u
 
 ## 48. Task 10.1 — Baseline that measures the evidence (started 2026-12-31)
 
-Requested by the user after PR #9 was merged (a351dbb); branch `feat/evidence-baseline`, clean except the untracked `.humanlayer/`. Intent, saved before editing: a new question file with development and reserved splits, an evidence metric (supporting text retrieved / admitted into the context), model-free tests, then one development run on the active configuration. No change to retrieval, chunking, context or prompt; the reserved splits are not run. Next: implement, validate offline, run once.
+Requested by the user after PR #9 was merged (aa679b1); branch `feat/evidence-baseline`, clean except the untracked `.humanlayer/`. Intent, saved before editing: a new question file with development and reserved splits, an evidence metric (supporting text retrieved / admitted into the context), model-free tests, then one development run on the active configuration. No change to retrieval, chunking, context or prompt; the reserved splits are not run. Next: implement, validate offline, run once.
 
 **Closed 2026-12-31.** Added `backend/src/docvernia/evidence.py`, `--dataset quality` in the runner, 28 questions in `evals/quality-questions.jsonl` and 16 model-free tests. The gold was reviewed independently and frozen before the only real run; the review's findings (missing supports, one merged fact, an uncaught error under `python -m`) were fixed first.
 
@@ -1640,7 +1640,7 @@ Requested by the user, who also accepted raising top-k in the same task because 
 
 ## 50. Task 10.3 — Larger chunks (started 2026-12-31)
 
-Requested by the user after PR #11 was merged (7653cf7); branch `feat/larger-chunks`. Intent, saved before running: build 1000/1200/150 in a separate ignored index (`data/index-10.3`), leave the active index alone, and run the 14 development questions once with context 8192 and top-k 8. Compare with the 8192/8 run of 10.2.
+Requested by the user after PR #11 was merged (2878567); branch `feat/larger-chunks`. Intent, saved before running: build 1000/1200/150 in a separate ignored index (`data/index-10.3`), leave the active index alone, and run the 14 development questions once with context 8192 and top-k 8. Compare with the 8192/8 run of 10.2.
 
 Rule declared in advance: adopt the larger chunks only with more answers that are both correct and supported by the admitted text (10.2: 8/10), without more unsupported claims, errors or wrong statuses. On a tie keep 350/400/50, which needs no reindexing. The reserved split is not run.
 
@@ -1660,7 +1660,7 @@ Rule declared in advance: adopt it with more correct and supported answers than 
 
 **Closed 2026-12-31, change discarded.** Results in [evals/complete-answers.md](evals/complete-answers.md): 9/10 correct and supported answers with both prompts and one unsupported claim in each, but the variant omits a fact in qdev-06. `answer.py` was restored byte-identical, so its pinned hash did not change. No product or test file changed.
 
-- PR #12 (10.3) was merged (f5438f5) after its CI passed.
+- PR #12 (10.3) was merged (fdfaea2) after its CI passed.
 - Checks: `evals/verify_final.py` passed. The suite was not rerun for this documentation-only change; it passed on the identical code in 10.3 (1196 pytest).
 - Commit `docs: record the discarded prompt change (10.4)`. Next ID: 10.5, authorized by the user.
 
@@ -1671,7 +1671,7 @@ Requested by the user, which authorizes the single run of the reserved split of 
 **Closed 2026-12-31. Phase 10 is finished.** The 14 reserved questions were run once: 7/10 correct and supported answers, 2 false abstentions, 4/4 correct abstentions, 0 errors, p50 7.8 s; facts retrieved 18/19 and admitted 15/19. Published in [evals/quality-final.md](evals/quality-final.md) and summarized in the README. Nothing was tuned afterwards.
 
 - Remaining failures: qres-01 and qres-03 (passage retrieved but left out of the context), qres-09 (not retrieved), qdev-06 (invented code). Both splits are now used; further tuning needs new reserved questions.
-- PR #13 (10.4) was merged (feabae8) after its CI passed.
+- PR #13 (10.4) was merged (dcb4a3b) after its CI passed.
 - Documentation only: the suite was not rerun; it passed on the identical code in 10.3 (1196 pytest). `evals/verify_final.py` passed.
 - Commit `docs: close phase 10 with the reserved result`. No next ID.
 
@@ -1685,7 +1685,7 @@ Verification on 2026-12-12: `UV_OFFLINE=true ./scripts/check.sh` passed (1171 py
 
 ## 53. `fix/clean-verification` redone on master (2026-12-31)
 
-No plan ID: user request. The branch of closed PR #7 was rebased onto master (a591f89); conflicts were only in the plan and this file, and both sides were kept. The previous commit stays reachable from PR #7.
+No plan ID: user request. The branch of closed PR #7 was rebased onto master (78a8002); conflicts were only in the plan and this file, and both sides were kept. The previous commit stays reachable from PR #7.
 
 - Fixed the finding that PR #7 left open: `stop()` in `frontend/tests/browserSupport.mjs` now ends the whole process group, even if a helper outlives its leader. The new test fails with the previous version.
 - The documentation of `check.sh` now mentions the clean-harness tests.
@@ -1694,7 +1694,17 @@ No plan ID: user request. The branch of closed PR #7 was rebased onto master (a5
 
 ## 54. Process cleanup in the clean-install harness (2026-12-31)
 
-No plan ID: user request, after PR #15 was merged (8a9b56a); branch `fix/harness-process-cleanup`. Closes the gap noted in section 53: `stop()` in `scripts/verify_clean.py` now ends the whole process group, whether the leader obeys SIGTERM or had already exited. It waits up to 30 s before SIGKILL, as before.
+No plan ID: user request, after PR #15 was merged (0c7cf72); branch `fix/harness-process-cleanup`. Closes the gap noted in section 53: `stop()` in `scripts/verify_clean.py` now ends the whole process group, whether the leader obeys SIGTERM or had already exited. It waits up to 30 s before SIGKILL, as before.
 
 - Two new tests, one per case, fail with the previous version.
 - Checks: 1196 pytest, 20 clean-harness tests, 72 Node tests, Ruff, ESLint, typecheck, build and `evals/verify_final.py` passed. The browser suite was not run: no frontend file changed. The real clean installation with Ollama was not rerun.
+
+## 55. Preparation to show the project publicly (2027-01-01)
+
+No plan ID: user request, to present Docvernia in the user's portfolio. Branch `docs/prepare-public-demo`, documentation only: no product, prompt, corpus, lock or evaluation change.
+
+- The reusable guides (`docs/mcp-connection.md`, `docs/mcp-vscode-wsl.example.json`, `evals/runner.md`) use generic paths. Dated records keep the original ones: `evals/final-evaluation.json` is checked by hash, and the rest quote the commands that were run.
+- Added `docs/demo/ui.png` and `docs/demo/capture.mjs`: the real UI replaying the answer recorded in `docs/demo/evidence.json`. Ollama was not run.
+- Publishing the repository is still pending and is the user's decision.
+- Checks in a cloud container: 1196 pytest, clean-harness tests, Ruff, ESLint, typecheck, build and `evals/verify_final.py` passed. Node tests: 71 of 72. `browser cleanup kills a descendant that outlives the group leader` fails there with and without these changes, because the container does not reap the killed process. The browser suite was not run: no frontend file changed.
+- At the user's request, the co-author lines of nine commits were removed from the history of `master`. Files, authors and dates did not change; the identifiers of 18 commits did, and the references above were updated.

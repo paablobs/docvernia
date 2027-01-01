@@ -1,6 +1,6 @@
 # Reproducible runner — 08.2
 
-From Ubuntu/WSL, checkout `/home/pablo/docvernia` with the dependencies already
+From Ubuntu/WSL, in the checkout root, with the dependencies already
 synced. It does not install Ollama, models, drivers or additional dependencies.
 It does not start the API/MCP nor rebuild the index.
 
@@ -9,7 +9,7 @@ It does not start the API/MCP nor rebuild the index.
 Without GPU, Ollama or real queries (this is also the default mode):
 
 ```bash
-cd /home/pablo/docvernia
+cd /path/to/docvernia
 uv run --project backend --locked --offline python -m docvernia.evaluation --fixtures
 ```
 
