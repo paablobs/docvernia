@@ -1,6 +1,6 @@
-# 04.4 — Evidence and citation policy (development observations)
+# Evidence and citation policy (development observations)
 
-This is a bounded development record, **not** the stage-08 evaluation dataset,
+This is a bounded development record, **not** the [evaluation dataset](../evals/README.md),
 hold-out test, general faithfulness score or prompt-injection certification.
 The fixtures under `backend/tests/fixtures/evidence/` are public synthetic data.
 
@@ -18,7 +18,7 @@ The fixtures under `backend/tests/fixtures/evidence/` are public synthetic data.
 
   **No encontré información suficiente en la documentación indexada**
 
-  Sources are empty; model-use metadata still records whether the LLM ran.
+  (The product now returns an English message.) Sources are empty; model-use metadata still records whether the LLM ran.
   Free-form model prose is not exposed for this status.
 - `answered` requires a nonempty, unique subset of the **admitted** citation IDs.
   Sources contain only those used fragments, not all retrieval candidates.
@@ -60,7 +60,7 @@ would reject two negatives without losing these positives, but still admit two
 unsupported cases; it is not a sufficiency decision. **No active numeric gate**
 was installed or extrapolated to arbitrary user corpora. The measured limitation
 is explicit; generation must still decide sufficiency. Further calibration needs
-representative development data and then reserved evaluation in stage 08.
+representative development data and then a reserved evaluation.
 
 ## Verification protocol and limits
 
@@ -76,8 +76,8 @@ Record actual statuses, facts/citations manually checked, admitted/excluded IDs,
 prompt/output counts and budgets. Report mismatches, not just successes. Mock
 unit tests prove control flow, normalization, boundaries and citation handling;
 they do not prove the LLM can judge evidence. Real observations are development
-regressions on this Qwen/profile, not general quality. Full observed results and
-remaining failures/limitations are recorded in PROGRESS.md at task closure.
+regressions on this Qwen/profile, not general quality. Full observed results
+are in `verification-observations.json`, in the same fixtures directory.
 
 ## Observed verification: six matches, two semantic failures
 
@@ -111,11 +111,11 @@ estimate 3938 <=4096, one chat each, elapsed 11.613–53.007 seconds per case.
 ACTIVE, manifests, both generation names and model digests remained unchanged;
 no resident models before/after. No context/output/timeout relaxation, reindex,
 semantic-verifier call or canary/zero-specific output blacklist was introduced.
-The bounded 04.4 mechanism and category verification are completed **with these
+The bounded mechanism and category verification are completed **with these
 unresolved behavioral limitations**, not an all-green semantic acceptance suite.
 Future quality work must preserve this failure evidence rather than relabel it.
 
-All 4096-context/512-output/default120-timeout, schema, reserved retry, no hidden
+At the time of this record, all 4096-context/512-output/default120-timeout, schema, reserved retry, no hidden
 history, explicit local models, identity checks and SH→AI EX resource ownership
 remain unchanged. Stronger instructions are counted before fragment admission;
 they can change which evidence fits. An otherwise useful fragment excluded by

@@ -75,7 +75,7 @@ def rebuild(settings: Settings) -> IndexReport:
     try:
         with index_lock(settings.index_dir, exclusive=True):
             try:
-                # Do not migrate, replace or delete direct 03.1 indexes.
+                # Do not migrate, replace or delete direct-layout indexes.
                 if (settings.index_dir / "manifest.json").exists() or (
                     settings.index_dir / "chroma"
                 ).exists():

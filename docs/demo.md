@@ -4,7 +4,7 @@ A demo over **public fictitious documentation**, not a customer's: the ten Markd
 files [about Brisal](../examples/docs/00-overview.md) are already included in the repository.
 Brisal is not a program that needs to be installed. The chosen questions are
 public/known; this is not a blind evaluation nor does it replace
-[the results and failures of 08.4](../evals/final-results.md). The corpus, the questions
+[the evaluation results and failures](../evals/final-results.md). The corpus, the questions
 and the model's answers are in English. (The first version of this record, run on the Spanish
 corpus, is kept as [frozen/demo-evidence-es.json](../evals/frozen/demo-evidence-es.json).)
 
@@ -36,21 +36,11 @@ include real communication; the HTTP wall-clock time is not equal to `elapsed_ms
 is **not** evidence that the browser was connected during the demo. The environment status was not
 recorded and is left out of the image. [`capture.mjs`](demo/capture.mjs) draws it again.
 
-### UI screenshots: not available in the original run
+### No live screenshots
 
-During the original 09.3 run (Spanish corpus), the real UI was built and the preview responded GET 200. The UI capture was not retried for the English re-run. An existing Chromium connected
-over CDP and evaluated `1+1`, but `Page.navigate` timed out before loading the page.
-`/ask` was not run from the browser in those attempts. **No invented screenshots
-were included, nor from fixtures or a reconstructed UI**. The queries in
-the table were run afterwards from an HTTP client against the real API, not
-from the UI. There is also no recorded video nor a certified interactive assistant host:
-the script below is material prepared for presenting/recording.
-
-The cleanup of the temporary harness was fixed only in `/tmp` after detecting an
-indefinite wait caused by processes terminated by a signal; the versioned helper
-and the product were not changed. The own API/preview/Chromium processes were
-closed. If a screenshot is obtained later, add provenance/date and
-real state, without presenting it retroactively as evidence of this run.
+The UI was not captured during the run: the queries in the table were sent by an HTTP client to the
+real API, not from the browser. There is also no recorded video nor a certified interactive
+assistant host; the script below is material for presenting or recording.
 
 ## Preparation off camera
 
@@ -156,8 +146,7 @@ PY
 ```
 
 For an interactive host follow the [MCP guide](mcp-connection.md): it may transmit
-content to that host's provider. This task does not claim to have tested that human
-integration. Stop with Ctrl+C the processes started for presenting;
+content to that host's provider. That integration has not been tested. Stop with Ctrl+C the processes started for presenting;
 do not stop or reconfigure someone else's Ollama.
 
 ## License and publication limits
@@ -167,5 +156,5 @@ do not stop or reconfigure someone else's Ollama.
 third parties/models. **No weights are distributed.** EmbeddingGemma is subject to the
 Gemma Terms of Use and its policy, including conditions for hosted services;
 MIT does not remove those obligations. API/UI remain loopback only, no auth,
-not a service ready for the Internet. This demo does not verify clean installation 09.4,
-remote CI, GPU nor universal security.
+not a service ready for the Internet. This demo does not verify
+[clean installation](clean-install.md), GPU nor universal security.

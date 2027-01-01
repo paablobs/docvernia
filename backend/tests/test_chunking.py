@@ -389,7 +389,7 @@ def test_identity_is_deterministic_content_based_and_not_normalized() -> None:
 @pytest.mark.parametrize(
     "config,fingerprint,chunk_id",
     [
-        # Sizes until 10.3; evals/verify_final.py still replays 08.4 with them.
+        # Former default sizes; evals/verify_final.py still replays the frozen evaluation with them.
         (
             ChunkingConfig(350, 400, 50),
             "c08b08d9f343678c946ea4cc8422c265092a2c2d8e7551273609f80f0a12779b",

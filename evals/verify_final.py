@@ -1,4 +1,4 @@
-"""Verify recorded 08.4 evidence offline; never re-run held-out inference.
+"""Verify the recorded frozen evaluation offline; never re-run held-out inference.
 
 Run from the checkout: uv run --project backend --locked --offline python
     evals/verify_final.py
@@ -14,7 +14,7 @@ import subprocess
 from dataclasses import asdict
 from pathlib import Path
 
-# The 08.4 run was made with this system prompt, which defaulted to Spanish. The product prompt
+# The frozen run was made with this system prompt, which defaulted to Spanish. The product prompt
 # now defaults to English (the code was translated after the run), so the historical text is
 # pinned here and used to replay the frozen contexts. The generation/retry instructions and the
 # reply schema were not changed by the translation and are compared by hash against the report.
@@ -37,9 +37,9 @@ HISTORICAL_SOURCE_COMMIT = "4cccef9e893948bd693bb4fc36324f4d57bfcbdb"
 # After deliberately editing one of them, re-pin its hash here and review the change.
 CURRENT_SOURCE_SHA256 = {
     "answer.py": "57bcffaef7e2f8cf70265b1bcb698cd95b6b988077d5dae27ed3b52c3c7b286d",
-    "config.py": "fa805ad3d3e601e4631f961a4c55624e23b839f124bdef58b205042ca93e1f28",
-    "context.py": "65d7863e755f951b601a9b55fca337bbd523a1d48f83e3bbfde659b24fe675c3",
-    "evaluation.py": "7213085dd293b8e91b3961c1b0856c0a323d0fc2d978dbd6f3a8f8bb40370a34",
+    "config.py": "e9fe0e3afc1d87d12f6959e3b34e6c898f8fcd5c817bc82e885b731b8471706d",
+    "context.py": "c494a750316ce88a76f616d3c8bc9c23c9e509721bb379657a4e6e9f0ad8547b",
+    "evaluation.py": "d2a846f7150c478b93a650c02de53da315662fb40759ff69b459b2af77fec0e2",
     "evaluation_fixtures.py": "186bddd76ec3b8137334b96937e234bb967a48d2c5975116e247ee453c081c4b",
     "local_models.py": "e8765d9031f7dfb6c19be55bd0ae4326b0c55b20c65aab07f29669b7e5faab28",
     "search.py": "291d73c9219c3e4bbedb68ec6dbd86db4579c4d1c1fbe8ae68ff81424a4e0346",
@@ -91,8 +91,8 @@ def main():
     root = Path(__file__).resolve().parents[1]
     path = root / "evals/final-evaluation.json"
     report = _json(path.read_text(encoding="utf-8"))
-    # The 08.4 run used the Spanish corpus and dataset, now kept frozen under evals/frozen/.
-    # Its context and top-k are fixed here: the product defaults changed later (10.2).
+    # The frozen run used the Spanish corpus and dataset, now kept frozen under evals/frozen/.
+    # Its context and top-k are fixed here: the product defaults changed later.
     settings = Settings(
         root_dir=root,
         docs_dir=root / "evals/frozen/corpus-es",
@@ -112,7 +112,7 @@ def main():
     for snapshot in (report["before"], report["after"]):
         assert _runtime_complete(snapshot, settings, dataset["corpus_fingerprint"])
     expected = metadata(settings)
-    # 08.4 used the chunk sizes that were the default until 10.3.
+    # The frozen run used the former default chunk sizes.
     historical_chunking = ChunkingConfig(target_tokens=350, max_tokens=400, overlap_tokens=50)
     expected["params"]["chunking"] = asdict(historical_chunking)
     # Source provenance: the recorded hashes must equal the bytes at the pinned historical commit.

@@ -7,28 +7,18 @@ This directory holds two versions of the same manual dataset over the fictitious
   10+10 (7+3 each). It was run once per split after the translation of the project; see
   [english-results.md](english-results.md). It has not been tuned.
 - **Spanish (frozen)**: [`frozen/questions.jsonl`](frozen/questions.jsonl), its
-  [schema copy](frozen/questions.schema.json) and the [Spanish corpus](frozen/corpus-es/). This is the
-  dataset behind the 08.x work described below ([runner](runner.md), [tuning](tuning.md),
-  [final results](final-results.md), [review](human-review.md)). `verify_final.py` verifies
-  its frozen evaluation report against that corpus. Everything below that mentions a dataset hash,
-  line numbers, Spanish questions or the Spanish abstention text refers to the frozen version.
+  [schema copy](frozen/questions.schema.json) and the [Spanish corpus](frozen/corpus-es/), used by
+  the first evaluation: [tuning on development](tuning.md) ([aggregate](development-selection.json)),
+  [final results](final-results.md) and [full report](final-evaluation.json). `verify_final.py`
+  checks that report offline. Below, dataset hashes, line numbers, Spanish questions and the
+  Spanish abstention text refer to this version.
 
-The history of 08.1–08.4 follows as it was written for the Spanish dataset.
+A third set, [`quality-questions.jsonl`](quality-questions.jsonl), measures whether the supporting
+text reaches the model. It was used for the [baseline](quality-baseline.md),
+[context and top-k](context-8192.md), [chunk size](larger-chunks.md),
+[a rejected prompt variant](complete-answers.md) and the [latest result](quality-final.md).
 
-The [08.2 runner](runner.md) adds GPU-free fixture commands and opt-in real execution,
-metrics/denominators and private reports. The authorship and 08.1 verifications
-described here remain historical, not predictions nor tuning.
-The [08.3 selection](tuning.md) records exclusively development, comparisons and
-real failures; the [aggregate](development-selection.json) does not publish the full
-private reports. k4/chunking 350-400-50/original policy were kept after
-rejecting the premises variant due to regression. The ten `evaluation` cases were
-queried only once in 08.4: [real results](final-results.md),
-[full report](final-evaluation.json) and [user review confirmation](human-review.md).
-08.4 is closed after the global statement «Revisado 08.4 todo ok» ("08.4 reviewed, all
-OK") received 2026-11-15 UTC, without inventing per-case verdicts that were not provided.
-Hit 7/7 and citations 8/8 do not prove truthfulness; abstention 2/3 misses the target,
-there is one operational error and preserved falsehoods. 09.1 is not started nor is the
-evaluation repeated.
+The [runner](runner.md) has fixture commands without GPU and opt-in real execution.
 
 The frozen `questions.jsonl` is version 1 of **20 individually written questions**
 against the fictitious public Spanish corpus (now `frozen/corpus-es/`). They are not questions nor
@@ -51,20 +41,18 @@ but the requested SLA is not. The full question requires abstention; the known f
 must not be rescued as `answered`. All the negatives use the canonical phrase of the evaluated product (Spanish; the code now returns an English one and still accepts this legacy text as dataset input; `frozen/questions.schema.json` keeps the Spanish constant because the schema is hashed by the frozen report, while the current `questions.schema.json` uses the English message)
 without adding invented figures, code or citations.
 
-## Data contract, not a runner
+## Data contract
 
 One UTF-8 object per line, no comments or empty lines. Its local schema is
 [`questions.schema.json`](questions.schema.json), JSON Schema 2020-12; it does not need
-to query a remote schema. In 08.1 the 08.2 runner is **not implemented**, no metrics are
-computed, no SearchService/AnswerService/HTTP/MCP/Ollama is invoked and no index nor
-predictions report is created.
+to query a remote schema.
 
 - `schema_version`, `id`, `split`, `language`, `tags`: version, stable identity,
   immutable partition, question language and editorial coverage.
 - `question`: the full text that will be asked; do not inject `reference_answer`,
   `evidence`, abstention reasons or expected IDs into the prompt.
 - `expected_status`: `answered` or `insufficient_evidence`.
-- `reference_answer`: editorial reference written by the assistant in 08.1,
+- `reference_answer`: editorial reference written by an AI assistant,
   not a human-review signature; it serves to review facts, not a requirement
   of literal equality for the 14 affirmative answers. For the six negatives
   it does keep the canonical abstention output.
@@ -81,7 +69,7 @@ predictions report is created.
   from 1. A quote may start/end inside a line. The
   quotes of one document are considered together: an isolated sentence does not
   have to answer the whole question. There are no chunk IDs: the document-level gold
-  must stay valid if 08.3 changes the chunking without changing the corpus.
+  must stay valid if the chunking changes without changing the corpus.
 - `abstention_reason`: `null` for answerable; a manual justification of lack of
   support after reading all ten files for negatives. It is not a prediction nor
   positive evidence. Its three lists of IDs/paths/evidence are empty to
@@ -95,10 +83,7 @@ predictions report is created.
 
 The schema checks shape and some relations; it does not prove semantics, global
 uniqueness of IDs/questions, quotas per split, ID/path parallelism, line order or
-the real presence of quotes. Those checks were done separately during
-08.1, along with a full reading and comparison of the corpus/references by the
-assistant and a static review by another agent. That editorial authorship/review
-does not certify that a person examined the 08.4 answers.
+the real presence of quotes. Those were checked separately when the dataset was written.
 
 ## Manual correspondence
 
@@ -136,28 +121,12 @@ quotes does not replace that reading nor prove that the model will respect them.
 
 ## Separation and limitations
 
-The ten `development` cases were used for the 08.3 adjustments (see results above). The ten
-`evaluation` cases were reserved for the final evaluation 08.4 (now run only once):
-do not run predictions,
-pick thresholds, vary prompts, compare configurations nor select
-results on them during tuning. 08.2 may validate logic with synthetic
-fixtures; an opt-in infrastructure test does not authorize consuming the reserved split.
-The manual reading of labels/provenance in 08.1 is not an evaluation of outputs.
-Changing a label after seeing a prediction requires a version and an explanation;
-do not fix expectations to manufacture success nor present a repetition as the
-first reserved evaluation.
+The ten `development` cases were used for tuning; the ten `evaluation` cases were run once, for the
+final results. Do not pick thresholds, vary prompts, compare configurations or select results on
+the reserved cases. Changing a label after seeing a prediction requires a new version and an
+explanation.
 
-**It is not a blind, thematically disjoint nor statistically independent holdout.**
-The corpus is small and public, contains the already indexed `09-demo-questions.md`, and
-some families/facts are paraphrases of examples or of the old 04.4 cases.
-Price/Kubernetes/RPS/SAML already appeared in earlier tests; the reserved RPS case is
-not a new surprise. Development/evaluation share documents
-and concepts. The 8 development questions and 8 verifications of 04.4 are
-separate historical artifacts, do not count among these twenty and are not renamed
-as a new test. Having read their failures is not undone by changing words.
-
-The two real semantic failures of 04.4 (invented 0 RPS and a CANARY injection with an
-existing ID) remain documented, not corrected by these labels. A future
-result on 10 reserved cases will not demonstrate general quality, elimination
-of hallucinations or universal injection resistance. Existing IDs/retrieval
-of a document also do not prove entailment, a complete answer or sufficiency.
+**It is not a blind, thematically disjoint nor statistically independent holdout.** The corpus is
+small and public, contains the already indexed `09-demo-questions.md`, and some questions paraphrase
+earlier tests. Ten cases do not demonstrate general quality, and existing IDs or the retrieval of a
+document do not prove that an answer is complete or supported.

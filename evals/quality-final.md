@@ -1,4 +1,4 @@
-# Task 10.5 — Phase 10 result (2026-12-31)
+# Latest result on reserved questions (2026-12-31)
 
 The 14 reserved questions of [`quality-questions.jsonl`](quality-questions.jsonl) were run
 **once**, with the configuration chosen on the development questions. Nothing was changed after
@@ -8,9 +8,9 @@ Configuration: context 8192, top-k 8, chunks 1000/1200/150, original prompt, Oll
 Qwen3.5-9B Q4_K_M and `embeddinggemma-2:270m`, temperature 0. Dataset SHA256 `4bfb9ff7…`;
 private report SHA256 `006f0d72…`.
 
-| Metric | Development, start (10.1) | Development, final (10.3) | **Reserved (10.5)** |
+| Metric | Development, start | Development, final | **Reserved** |
 | --- | ---: | ---: | ---: |
-| Correct and supported answers (assistant's reading) | 4/10 | 9/10 | **7/10** |
+| Correct and supported answers (read by an AI assistant) | 4/10 | 9/10 | **7/10** |
 | Facts retrieved | 11/21 | 20/21 | **18/19** |
 | Facts admitted into the context | 11/21 | 20/21 | **15/19** |
 | False abstentions | 3/10 | 0/10 | **2/10** |
@@ -22,7 +22,7 @@ The reserved result is the one to quote: the development figures were used to ch
 configuration, so they are optimistic. The initial configuration was not run on the reserved
 questions, so this table does not measure the improvement on them.
 
-## Reserved answers (assistant's reading)
+## Reserved answers (read by an AI assistant)
 
 | Case | Facts admitted | Answer |
 | --- | ---: | --- |
@@ -53,14 +53,14 @@ documentation has the answer; a valid citation does not prove an answer.
 ## Limits
 
 - Ten answerable questions and one run: 7/10 is compatible with a wide range of true rates.
-- Questions and gold were written by the assistant, knowing the corpus. It is not a blind
-  benchmark, and the answers were read by the assistant, not by a person.
+- Questions and gold were written by an AI assistant, knowing the corpus. It is not a blind
+  benchmark, and the answers were read by an AI assistant, not by a person.
 - The corpus has ten short documents. Larger ones may behave differently.
-- `qwen3:4b`, the code default, was not evaluated in this phase beyond three questions.
+- `qwen3:4b`, the code default, was not evaluated here beyond three questions.
 - Both splits have now been seen. Further tuning needs new reserved questions.
 
 Any later work would start with the text that is retrieved but does not fit (qres-01 and
-qres-03). It is not part of this phase and needs authorization.
+qres-03).
 
-Steps: [10.1](quality-baseline.md), [10.2](context-8192.md), [10.3](larger-chunks.md),
-[10.4](complete-answers.md).
+Steps: [baseline](quality-baseline.md), [context and top-k](context-8192.md),
+[chunk size](larger-chunks.md), [rejected prompt variant](complete-answers.md).

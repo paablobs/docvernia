@@ -149,7 +149,7 @@ def build_context(
     Ollama template. system_suffix is only for trusted composition instructions;
     it is also counted before admitting fragments. Never add uncounted messages/schemas
     afterwards. The question, instructions, metadata, text and IDs are never trimmed.
-    A result without fragments does not decide abstention; that policy belongs to another task.
+    A result without fragments does not decide abstention; that policy belongs to answer.py.
     """
     if (
         not isinstance(query, str)

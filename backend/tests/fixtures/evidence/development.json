@@ -1,5 +1,5 @@
 {
-  "purpose": "04.4 development-only retrieval observations, not held-out evaluation or general calibration",
+  "purpose": "Evidence-policy development-only retrieval observations, not held-out evaluation or general calibration",
   "corpus": "examples/docs Brisal 0.4; includes demo reference questions (contamination acknowledged)",
   "cases": [
     {"id": "dev-python", "kind": "answerable", "query": "¿Qué Python y SQLite necesita Brisal 0.4?", "expected_path": "01-installation.md"},

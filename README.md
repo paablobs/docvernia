@@ -15,10 +15,6 @@ a valid citation does not prove that the claim is supported. The frozen evaluati
 found false answers and incorrect abstentions; see
 [Results and limits](#results-and-limits).
 
-**v1 delivery:** [summary, tests and open problems](docs/v1-status.md).
-The functional/documentation closure of a prototype, not an approval of general quality.
-[Manual publication by the user](docs/publishing.md); this closure does not push.
-
 **Presentation:** [60–90 s demo script and real evidence](docs/demo.md).
 **License:** [MIT for original code](LICENSE), with
 [third-party and model licenses and attributions kept separate](THIRD_PARTY_NOTICES.md).
@@ -30,27 +26,15 @@ Documentation, code comments, CLI/API messages, the UI, the sample corpus
 (`examples/docs/`, Brisal 0.4) and the evaluation dataset (`evals/questions.jsonl`) are in
 English. Spanish is kept only where it is data or dated evidence:
 
-- [`evals/frozen/`](evals/frozen/): the original Spanish corpus and 20-question dataset, the
-  evidence recorded against them (`final-evaluation.json` in `evals/`, the 09.3 demo record
-  and the 09.4 clean-install record) and the hash-pinned verification that depends on them
-  (`evals/verify_final.py`);
-- the historical records of the 08.x evaluation work in `evals/` (selection, review, results),
-  which quote Spanish questions and model outputs as recorded;
+- [`evals/frozen/`](evals/frozen/): the original Spanish corpus and 20-question dataset, with the
+  demo and clean-install records made with them;
+- the evaluation reports in `evals/` that quote Spanish questions and model outputs as recorded;
 - deliberate Spanish/Unicode strings in tests, and the license texts, which are third-party.
 
-[PROGRESS.md](PROGRESS.md) is an English translation of the original Spanish log.
-
-The previously frozen modules (`answer.py`, `context.py`,
-`search.py`, `local_models.py`, `config.py`, `evaluation.py`, `evaluation_fixtures.py`), the
-fixed abstention message ("I could not find enough information in the indexed
-documentation") and the prompt's default-language rule (now English) were translated after
-the 08.4 evaluation. Because that run hashed those modules, `evals/verify_final.py` now
-compares the recorded hashes with the files at the pinned commit `4cccef9` (the last commit
-before the translation), pins the historical prompt text, and pins the hashes of the
-translated modules so that any later edit to them must be re-pinned deliberately; see
-[evals/final-results.md](evals/final-results.md). The 08.4 numbers describe the
-Spanish-default prompt and the old Spanish abstention text, not the current ones: run a new
-evaluation before quoting them for the current product.
+The first evaluation ("the frozen evaluation" below) used that Spanish corpus, a prompt that
+defaulted to Spanish and a Spanish abstention message. Its numbers do not describe the current
+English prompt; `evals/verify_final.py` only checks that the record is consistent. See
+[evals/final-results.md](evals/final-results.md).
 
 ## RAG and MCP are not the same thing
 
@@ -87,7 +71,7 @@ More detail: [architecture, contracts and decisions](docs/architecture.md).
 | Node.js | `^20.19.0 \|\| ^22.13.0 \|\| >=24.0.0`; verified with 24.11.1 and npm 11.6.2. Not a tested matrix. |
 | Ollama | Already installed, reachable at `http://127.0.0.1:11434`; local models `qwen3:4b` and `embeddinggemma` already downloaded. |
 | GPU / memory | Compatible GPU and available memory depending on the model/context; no minimum VRAM or performance is certified. The checks need no GPU. |
-| Network / credentials | Internet for uncached dependencies and access to the checkout if private. Docvernia's own runtime needs no API keys. |
+| Network / credentials | Internet for uncached dependencies. Docvernia's own runtime needs no API keys. |
 
 **Do not reinstall Ollama, models or drivers.** There is no need to install the CUDA
 Toolkit, Docker or additional services to follow this guide. If Python/uv/Node are
@@ -101,14 +85,14 @@ missing, set them up separately with the operator's approval and their official 
 
 Use an Ubuntu WSL terminal, not PowerShell, for the `bash` blocks. If the checkout
 already exists, **do not clone over it**: inspect it and enter it. Only if `~/docvernia`
-does not exist yet and you have access to the repository:
+does not exist yet:
 
 ```bash
 cd ~
 git clone https://github.com/paablobs/docvernia.git docvernia
 ```
 
-This does not assume the repository is public. The following commands use
+The following commands use
 `~/docvernia`; adjust that path if you stored it elsewhere. Keep the environments
 and the index on the WSL Linux filesystem; do not share a live Chroma database between
 Windows and Linux.
@@ -188,7 +172,7 @@ generated private index; you must index before searching.
 
 **Real operation:** it calls the embeddings model and writes a new generation. Stop the
 API, the MCP hosts/processes and any other reader first. Keep the corpus stable during
-indexing, queries and evaluation. The 03.2 command is a full rebuild, not an
+indexing, queries and evaluation. This command is a full rebuild, not an
 incremental update:
 
 ```bash
@@ -316,10 +300,7 @@ Browser tests are optional: `npm --prefix frontend run test:browser` requires an
 is no automatic download. They are not included in the CI job.
 
 [CI and local equivalents](docs/ci.md): workflow with read permissions, actions pinned
-to SHA, no models or manual secrets. The local 09.1 verification passed 1165 backend
-tests and 70 Node tests, lint/typecheck/build; it is dated evidence, not a remote
-success badge. **Remote CI not observed** in this documentation closure, even though
-the workflow is published. Semantic evaluation is reported separately.
+to SHA, no models or manual secrets. Semantic evaluation is reported separately.
 
 ## Reproducible evaluation
 
@@ -349,28 +330,27 @@ processes the ten questions in the split. Default reports are created at
 texts and answers. `--output` requires a new file path. Exit 0 means the report was
 written, not that quality was approved. Do not publish reports from private documents.
 
-The [evidence baseline](evals/quality-baseline.md) (task 10.1) uses another question set and measures
-whether the supporting text was retrieved and admitted; [10.2](evals/context-8192.md) used it to
-choose the current context and top-k, and [10.3](evals/larger-chunks.md) the chunk size. Run it with `--real --dataset quality`. Its reserved split
-was used once in [10.5](evals/quality-final.md); do not repeat it.
+The [evidence baseline](evals/quality-baseline.md) uses another question set and measures
+whether the supporting text was retrieved and admitted; [a second comparison](evals/context-8192.md) used it to
+choose the current context and top-k, and [a third](evals/larger-chunks.md) the chunk size. Run it with `--real --dataset quality`. Its reserved split
+was used once for the [final result](evals/quality-final.md); do not repeat it.
 
-**Do not repeat the reserved split to improve metrics or tune prompts.** The final run
-08.4 is frozen. You can verify its consistency **offline**:
+**Do not repeat the reserved split to improve metrics or tune prompts.** That
+run is frozen. You can verify its consistency **offline**:
 
 ```bash
 uv run --locked --offline --project backend python evals/verify_final.py
 ```
 
 That verifier checks integrity/consistency, not entailment or a person's identity.
-`human_review: NOT_VERIFIED` is deliberate even though a global user confirmation
-exists. The conditions and limitations are in the eval documents.
+`human_review: NOT_VERIFIED` is deliberate. The conditions and limitations are in the eval documents.
 
 ## Results and limits
 
-**Latest result, phase 10 (2026-12-31):** 7 of 10 answerable reserved questions were answered
+**Latest result (2026-12-31):** 7 of 10 answerable reserved questions were answered
 correctly with support, with 2 false abstentions; all 4 unsupported questions were abstained from.
 It was a single run with the optional Qwen3.5-9B and `embeddinggemma-2:270m`, not the default
-models, and the answers were read by the assistant: [results, failures and limits](evals/quality-final.md).
+models, and the answers were read by an AI assistant, not a person: [results, failures and limits](evals/quality-final.md).
 Known failures are abstaining or claiming that something is undocumented when its passage does not
 reach the model, and occasionally inventing the missing fact.
 
@@ -378,17 +358,14 @@ Earlier results:
 
 Dated evidence from the single final ten-question run, **2026-11-15** (made with the earlier
 Spanish-default prompt and abstention text; see [Language](#language)):
-[report and failures](evals/final-results.md), [frozen JSON](evals/final-evaluation.json)
-and [declared human review](evals/human-review.md).
+[report and failures](evals/final-results.md) and [frozen JSON](evals/final-evaluation.json).
 
 After the project (corpus and dataset included) was translated, the new English dataset was
 run once per split on 2026-11-15 with the current prompt: [English results](evals/english-results.md)
 (hit@4 7/7 in both splits, abstention 3/3 in both, 2 false abstentions in development; 1 false abstention and
-2 invalid-JSON errors in evaluation; not comparable with 08.4). Some historical documents mention
-tasks that were then pending; the current continuity state is in
-[PROGRESS.md](PROGRESS.md), and the only TODO is in [the plan](DOCVERNIA_CODEX_PLAN.md).
+2 invalid-JSON errors in evaluation; not comparable with the frozen evaluation).
 
-Metrics of the 08.4 run:
+Metrics of the frozen evaluation:
 
 | Metric | Result / interpretation |
 |---|---|
@@ -401,9 +378,8 @@ Metrics of the 08.4 run:
 
 `eval-06` falsely claimed that full payloads are stored in logs; `eval-10` invented a
 99.99% SLA. They remain in the report; they are not system features. The canary/injection
-FAILs and the invented 0 RPS limit from 04.4 are not hidden either:
-[historical evidence](docs/evidence-04.4.md). The model was not corrected and the
-reserved split was not repeated in this documentation work.
+failures and the invented 0 RPS limit of an earlier test are not hidden either:
+[evidence policy and observations](docs/evidence-policy.md).
 
 Main limits:
 
@@ -457,7 +433,7 @@ ollama ps
 nvidia-smi
 ```
 
-`ollama ps` is useful **during an already authorized operation** to observe CPU/GPU
+`ollama ps` is useful **during a running operation** to observe CPU/GPU
 residency. With `keep_alive=0`, an empty list after finishing is normal; it does not
 prove the GPU was not used. `doctor` and `/status` do not prove it either. If
 `nvidia-smi` is not on PATH, NVIDIA documents `/usr/lib/wsl/lib/nvidia-smi`; WSL has
@@ -483,7 +459,7 @@ Official references consulted on 2026-11-15:
 [Ollama troubleshooting](https://docs.ollama.com/troubleshooting),
 [CUDA on WSL / driver warning](https://docs.nvidia.com/cuda/wsl-user-guide/index.html),
 [GPU on WSL](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gpu-compute).
-These references are context, not authorization for their installation recipes.
+These references are context, not a recommendation to follow their installation recipes.
 
 ## Licenses and demo
 
@@ -500,24 +476,24 @@ and an MCP read, with a [real execution record in JSON](docs/demo/evidence.json)
 The record is of HTTP and SDK stdio, not of an operating browser/assistant host or a video;
 the [UI image](docs/demo.md#ui-image) replays the recorded answer. It does not replace the frozen evaluation.
 
-## Project map and continuity
+## Project map
 
 - [Architecture](docs/architecture.md): flow, interfaces, persistence and boundaries.
 - `backend/src/docvernia/`: Python services, CLI, HTTP API and MCP; `backend/tests/`.
 - `frontend/`: React/TypeScript/Vite and tests; `examples/docs/`: fictitious corpus.
 - [MCP connection](docs/mcp-connection.md), [CI checks](docs/ci.md), [evaluation](evals/README.md).
-- [AGENTS.md](AGENTS.md): working protocol. Read the plan/progress before editing;
-  one authorized task at a time, saved intent and closure, verification and an explicit
-  local commit. No push or creation of remotes without a user request.
 
-The [09.4 clean-installation verification](docs/clean-install.md), with
+The [clean-installation verification](docs/clean-install.md), with
 [real JSON evidence](docs/clean-install-evidence.json), installs both locks in a fresh
 copy, runs doctor/index/ask, restarts the API, recovers the same index through HTTP
-search and MCP, and passes the checks (re-run on the English corpus on 2026-11-16; the earlier Spanish-corpus run is kept in `evals/frozen/`). It uses only versioned files plus a harness
+search and MCP, and passes the checks. It uses only versioned files plus a harness
 identified by SHA; it requires the toolchain and existing Ollama/models and allows
-package caches: it is not a pristine operating system. That installation test alone does
-not certify general quality, GPU, an interactive host or remote CI. The
-[final v1 summary](docs/v1-status.md) gathers the criteria and limits without resolving
-the known failures or repeating the evaluation. No next ID remains in the plan after
-closing 09.5: new authorization is awaited. Evidence from earlier milestones remains in
-PROGRESS and Git.
+package caches: it is not a pristine operating system. It does not certify general
+quality, GPU or an interactive host.
+
+## Contributing
+
+Keep changes small and run `./scripts/check.sh` before opening a pull request. Do not
+commit `.env`, indexes, models, logs or private evaluation reports, and report failures
+and limits as observed. If you edit a module pinned in `evals/verify_final.py`, review the
+change and update its hash there.

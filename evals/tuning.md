@@ -1,11 +1,12 @@
-# Selection with development — 08.3
+# Selection with the development split
 
 ## Scope and protocol fixed before selecting
 
 Only `dev-01`…`dev-10` (7 answerable + 3 absent), in original order. No `eval-*`
 question is queried, gold and references are not changed. Public corpus and
 questions already seen; it is not a blind holdout nor evidence of universal quality.
-The two real semantic failures documented in 04.4 persist.
+The two semantic failures in [the evidence policy](../docs/evidence-policy.md) persist.
+The defaults chosen here were later replaced; see the [latest result](quality-final.md).
 
 Bounded comparison: two runner processes, first k=4 and then k=2, ten
 attempts per process, no deliberate warm-up, transport retries nor selection
@@ -59,19 +60,18 @@ keeping the parameters does not require rebuilding or activating a new generatio
 
 ## Reproduce the two development processes
 
-Checkout `/home/pablo/docvernia`, existing models and index; API/MCP stopped,
+From the checkout root, with existing models and index; API/MCP stopped,
 no other concurrent inference. New output paths, private, unpublished;
 the runner refuses to overwrite. Do not run if the files already exist: read them
 or pick new names without deleting earlier evidence.
 
 ```bash
-cd /home/pablo/docvernia
 RETRIEVAL_TOP_K=4 UV_PYTHON_DOWNLOADS=never uv run --project backend --locked --offline \
   python -m docvernia.evaluation --real --split development \
-  --output /home/pablo/docvernia/evals/reports/08.3-development-k4.json
+  --output evals/reports/development-k4.json
 RETRIEVAL_TOP_K=2 UV_PYTHON_DOWNLOADS=never uv run --project backend --locked --offline \
   python -m docvernia.evaluation --real --split development \
-  --output /home/pablo/docvernia/evals/reports/08.3-development-k2.json
+  --output evals/reports/development-k2.json
 ```
 
 The process receives only the question; the expected IDs/references/gold stay
@@ -92,7 +92,7 @@ a causal improvement. **k4 is kept**, with no change to Settings/.env/defaults:
 k2 did not improve content nor reduce context/generation, while k4 keeps
 candidates for the budget filter. It is not claimed that k4 is universally optimal.
 
-Strict review by the main session (not an independent human review): dev01/02
+Strict review by an AI assistant (not a human review): dev01/02
 complete and correct; dev04 correct in what it states but omits the transaction/
 rollback of the frozen minimum criterion; dev06 abstains although it is answerable.
 Three answers contradict the corpus: dev03 invents a 240-byte limit and says that
@@ -102,8 +102,7 @@ three answers**, not six answers; omissions are not added up as inventions.
 The three absent ones abstain correctly. Therefore status 9/10 does NOT mean
 nine factually correct answers. Labels and examples are not changed.
 
-Given this observed mechanism, the read-only architecture advisor approved
-an extension **after** the initial protocol: exactly a third process,
+Given this observed mechanism, the comparison was extended **after** the initial protocol: exactly a third process,
 the same ten development/k4, a single generic sufficiency variant and no
 iterative prompt search. This text and the rule are fixed before that run:
 
@@ -126,7 +125,7 @@ correct answer. Tie/incomplete evidence/failure of any condition ⇒
 keep the original policy. Dev04 continues to be evaluated with its explicit omission,
 without changing the criterion for convenience. It is not promised to fix dev06 with
 prompting if the facts are missing from the admitted ones. After this single attempt,
-freeze the selection and stop 08.3, without querying `eval-*`.
+freeze the selection and stop, without querying `eval-*`.
 
 ## Final results and sufficiency decision
 
@@ -134,7 +133,7 @@ The three processes finished; they are **30 attempts over the same ten cases**,
 not thirty independent questions. The versioned aggregate
 [`development-selection.json`](development-selection.json) keeps metrics,
 denominators, per-case, hashes of private reports/code/prompts/versions,
-manual verdicts of the main session and offline diagnostics. All
+manual verdicts and offline diagnostics. All
 `score`/`summarize` were recomputed from the reports and all texts/metadata
 of candidates/admitted/citations were checked against original chunks, without network. Each report was
 complete, with provenance_comparable/metadata_stable and identical dataset/index.
@@ -205,7 +204,6 @@ calibrated by ten public samples.
   received the client header and demo questions, not proxies/timeout. Dev07
   lacked in the admitted ones the support about logs/hot backup. Do not hide this behind
   hit 7/7 nor structural citation precision 1. Entailment is not certified nor are
-  the two 04.4 failures fixed.
-- The ten `eval-*` remain without predictions; 08.4 requires separate authorization.
-  The 08.3 criterion is documented selection/development, **not universal quality**.
-  No new global semantic PASS is reported nor is the final evaluator run.
+  the two earlier failures fixed.
+- The ten `eval-*` cases were not queried for this selection. It is a development
+  criterion, **not universal quality**.

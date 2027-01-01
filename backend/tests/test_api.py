@@ -1,4 +1,4 @@
-"""HTTP 05.1 with real temporary Chroma/blocked sockets and simulated metadata."""
+"""HTTP read/search endpoints with real temporary Chroma/blocked sockets and simulated metadata."""
 
 import json
 import subprocess

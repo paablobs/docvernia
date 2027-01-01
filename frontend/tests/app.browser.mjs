@@ -35,7 +35,7 @@ const injection = `(() => {
   };
 })();`
 
-test('06.3 connected App recovery, network boundary and responsive review (synthetic API)', { timeout: 90000 }, async (t) => {
+test('connected App recovery, network boundary and responsive review (synthetic API)', { timeout: 90000 }, async (t) => {
   let vite, browser
   try {
     vite = launch(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '0'], /http:\/\/127\.0\.0\.1:\d+\//)

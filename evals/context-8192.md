@@ -1,17 +1,17 @@
-# Task 10.2 — Context 8192 and top-k 8 (2026-12-31)
+# Context 8192 and top-k 8 (2026-12-31)
 
 **Decision:** the defaults change from context 4096 / top-k 4 to **8192 / 8**. Top-k was included
-because [10.1](quality-baseline.md) showed that context alone would admit no additional fact.
+because [the baseline](quality-baseline.md) showed that context alone would admit no additional fact.
 No reindexing is needed.
 
-One run per option on the same 14 development questions, models and index as 10.1, without
+One run per option on the same 14 development questions, models and index as the baseline, without
 retries. The reserved split was not run.
 
-| Metric | 4096 / 4 (10.1) | 8192 / 6 | 8192 / 8 |
+| Metric | 4096 / 4 (baseline) | 8192 / 6 | 8192 / 8 |
 | --- | ---: | ---: | ---: |
 | Facts admitted | 11/21 | 17/21 | 18/21 |
 | Questions with complete evidence | 4/10 | 7/10 | 8/10 |
-| Correct answers (assistant's reading) | 4/10 | 8/10 | 8/10 |
+| Correct answers (read by an AI assistant) | 4/10 | 8/10 | 8/10 |
 | Correct and supported by admitted text | 4/10 | 7/10 | 8/10 |
 | False abstentions | 3/10 | 0/10 | 0/10 |
 | Correct abstentions | 3/4 | 3/4 | 4/4 |
@@ -54,4 +54,4 @@ LLM_CONTEXT_SIZE=8192 RETRIEVAL_TOP_K=8 uv run --locked --offline --project back
 ```
 
 Limits: ten answerable questions, one run each, questions written knowing the corpus, and answers
-read by the assistant rather than a person.
+read by an AI assistant rather than a person.

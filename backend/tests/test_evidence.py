@@ -1,4 +1,4 @@
-"""04.4 policy/citation boundaries; mocks are NOT proof of model entailment."""
+"""Evidence policy/citation boundaries; mocks are NOT proof of model entailment."""
 
 import json
 from dataclasses import replace

@@ -1,4 +1,4 @@
-# Reproducible runner — 08.2
+# Reproducible evaluation runner
 
 From Ubuntu/WSL, in the checkout root, with the dependencies already
 synced. It does not install Ollama, models, drivers or additional dependencies.
@@ -39,11 +39,10 @@ already defined in AnswerService are kept; they are not a new retry.
 The 120 s per-phase timeout is the one configured in Settings, **not a global
 deadline**. Cancelling does not prove that an inference already sent to the server finishes.
 
-### Development top-k (08.3)
+### Top-k for development comparisons
 
-The runner now respects Settings' `RETRIEVAL_TOP_K` both in the real call
-and in `metadata.params.top_k` (default 8 since 10.2, range 1…20). Before, it was fixed at 4
-in both places. For a deliberate comparison, without changing `.env` nor the
+The runner respects Settings' `RETRIEVAL_TOP_K` both in the real call
+and in `metadata.params.top_k` (default 8, range 1…20). For a deliberate comparison, without changing `.env` nor the
 service values:
 
 ```bash
@@ -58,11 +57,8 @@ Each process/file identifies its configuration; do not mix rows from runs nor
 retry to select a favorable result. Decisions in `tuning.md`.
 
 The `evaluation` selector additionally requires the deliberate flag `--allow-reserved`;
-without it, it is rejected before contacting Ollama. During 08.2/08.3 it was not authorized.
-In 08.4 it was run only once with frozen parameters: [results](final-results.md)
-and the [global review confirmation communicated by the user](human-review.md),
-received 2026-11-15 UTC to close 08.4; per-row human judgments are not invented.
-Do not repeat to improve metrics
+without it, it is rejected before contacting Ollama. The reserved split was run once with
+frozen parameters: [results](final-results.md). Do not repeat it to improve metrics
 nor use its ten cases to tune. Validating the structure/sources
 of the twenty records does not run their questions. References, expected status, gold IDs,
 evidence or abstention reasons never pass to the answering path: only
@@ -109,11 +105,9 @@ failure keeps candidates and context. An observer failure has code
   denominators are `null`, never NaN. The fixtures identify synthetic latency.
 
 There is no new score threshold, calibration, prompt search nor chunking
-adjustments in the runner. The original 08.2 measurement and the final 08.4 one use k=4;
-since 08.3 the real parameter and its metadata respect Settings, as explained above. The condition of the
-inspected model/template and the 04.3 context reserves remain in force. Sufficient
-answers or existing citations do not prove quality: the two real semantic FAILs of
-04.4 remain declared and the human review of claims corresponds to 08.4.
+adjustments in the runner. Sufficient
+answers or existing citations do not prove quality; see the failures in
+[the evidence policy](../docs/evidence-policy.md).
 
 ## Report, provenance and privacy
 
@@ -157,34 +151,4 @@ configuration/data/destination error and 130 a cancellation with a checkpoint on
 
 The small public corpus/demo and the question families already seen are NOT a blind
 holdout. Do not relabel after observing results, filter failures nor present
-a repetition as the first reserved evaluation. The 08.2 check uses
-only `dev-01`, does not authorize running the final evaluation, 08.3 tuning nor publishing
-metrics as general quality.
-
-## Infrastructure observation 2026-11-14
-
-Earlier real command, from `/tmp` with the absolute project: only `dev-01`,
-Ollama 0.40.13/existing models, answered/0 errors, four chunks retrieved and
-two admitted. Expected document at rank 1, hit 1/RR 1; one returned citation identical
-to the admitted fragment (1/1 structural validity). Pipeline latency 33482.651 ms,
-estimated budget 3878/4096. There were no negatives, so abstention_accuracy=null,
-**not 100%**. The rest was not run to improve this result in 08.2.
-
-The full JSON stays local/ignored at
-`evals/reports/08.2-real-development-smoke.json`; it includes hashes of the sources
-actually executed. Afterwards the cancellation guards (including
-finalization) and the identity of complete/unambiguous models were reinforced; they do not change
-the question, the answering path nor the parameters, and have offline regressions.
-The checkpoint stays non-comparable while the post observation is missing.
-ACTIVE/two manifests/model names-digests were
-kept, empty ps before/after; no reindexing nor reserved query. This is not
-a quality evaluation nor does it resolve the 04.4 FAILs.
-
-Final confirmation after those guards, **same dev-01**, without selecting a more favorable
-question nor modifying generation: 17:51:00–17:51:33 UTC, 0 errors/answered,
-4 candidates/2 admitted, rank 1/hit 1/RR 1/valid citation 1/1, budget 3878, latency
-31269.989 ms; negatives 0/abstention null. Ignored report
-`evals/reports/08.2-real-development-smoke-final.json`, stable metadata and
-`provenance_comparable: true`. Both runs and their hashes/revisions are kept,
-the best is not picked nor are they used as a performance comparison. Index/models
-unchanged and empty ps before/after, no evaluation question run.
+a repetition as the first reserved evaluation.

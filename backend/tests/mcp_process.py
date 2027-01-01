@@ -1,4 +1,4 @@
-"""07.2 child-only harness: real services/stdio or ASGI, synthetic query provider."""
+"""Child-only harness: real services/stdio or ASGI, synthetic query provider."""
 
 import json
 import logging
