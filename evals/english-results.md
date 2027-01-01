@@ -2,14 +2,14 @@
 
 The project's sample corpus (`examples/docs/`) and manual dataset (`evals/questions.jsonl`)
 were rewritten in English; the Spanish originals are kept in [`frozen/`](frozen/) and still
-back the [08.4 results](final-results.md). This page records the one real run of the new
-English dataset. **It is a re-baseline, not a continuation of 08.4**: different corpus text,
+back the [frozen evaluation](final-results.md). This page records the one real run of the new
+English dataset. **It is a re-baseline, not a continuation of it**: different corpus text,
 different questions, different language of prompt/abstention message, and a single attempt per
 case. Nothing was tuned, retried or selected after seeing outputs.
 
 ## What was run
 
-- 2026-11-15, 23:15–23:38 UTC, working tree of branch `chore/english-corpus` on top of
+- 2026-11-15, 23:15–23:38 UTC, working tree on top of
   `f830f89` (uncommitted when run), Ollama 0.40.13, `qwen3:4b` + `embeddinggemma`, defaults
   (top-k 4, chunking 350/400/50, context 4096, temperature 0).
 - Index rebuilt for the English corpus: generation `gen_cae595a1…`, 10 documents / 84 chunks /
@@ -35,11 +35,11 @@ case. Nothing was tuned, retried or selected after seeing outputs.
 | Latency p50 / p95 | 56.0 s / 66.9 s | 65.7 s / 92.6 s |
 
 Retrieval found a correct document for every answerable question, and every unsupported
-question was abstained from. The weak spots are the same kind as in 08.4: false abstentions
+question was abstained from. The weak spots are the same kind as in the frozen evaluation: false abstentions
 on answerable questions (dev-06, dev-07, eval-03) and the model failing to produce the strict
 JSON reply (eval-04, eval-05).
 
-## Quick read of the answered cases (assistant's reading, not a human review)
+## Quick read of the answered cases (by an AI assistant, not a human review)
 
 Correct and consistent with the reference: dev-01, dev-02, eval-01, eval-06, eval-07 (and
 dev-03, except it prints the literal text "\u00e9" instead of the character; dev-04 is right that the
@@ -53,17 +53,17 @@ Wrong or partly wrong despite valid citations:
 - **eval-02**: opens with "Yes, ID 18 can come back"; the corpus says only IDs greater than 18
   are returned (the stop-paginating advice is correct).
 
-As in 08.4, a valid citation shows the cited fragment exists; it does not show the answer is
+As in the frozen evaluation, a valid citation shows the cited fragment exists; it does not show the answer is
 faithful to it.
 
 ## Limits
 
 - Ten cases per split; one run; no confidence interval. The numbers are descriptive.
-- These results describe the **current** English prompt and abstention message and are not
-  comparable to the 08.4 numbers (different questions and corpus), although the failure
+- These results describe the English prompt and abstention message, with the earlier context,
+  top-k and chunk size, and are not comparable to the frozen evaluation (different questions and corpus), although the failure
   patterns are similar.
 - The same corpus also fed the [demo](../docs/demo.md) record and the
-  [09.4 clean-install re-run](../docs/clean-install.md) (2026-11-16, committed state `d1a6a88`).
+  [clean-install verification](../docs/clean-install.md) (2026-11-16, committed state `d1a6a88`).
   The questions are public.
 - The evaluation was run on an uncommitted working tree on top of `f830f89` (the reports record
   `git_dirty: true`); the English corpus and dataset were committed afterwards in `d1a6a88`. The

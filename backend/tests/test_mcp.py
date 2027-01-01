@@ -1,4 +1,4 @@
-"""07.1 contracts through the official SDK, model-free in-memory JSON-RPC."""
+"""MCP contracts through the official SDK, model-free in-memory JSON-RPC."""
 
 import asyncio
 import json

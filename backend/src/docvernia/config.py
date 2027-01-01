@@ -22,9 +22,7 @@ def _absolute_root(path: Path) -> Path:
 def project_root() -> Path:
     """Locate the checkout from the module, never from the cwd."""
     for parent in Path(__file__).resolve().parents:
-        if (parent / "DOCVERNIA_CODEX_PLAN.md").is_file() and (
-            parent / "backend/pyproject.toml"
-        ).is_file():
+        if (parent / "backend/pyproject.toml").is_file():
             return parent
     raise ValueError("Outside the checkout, define DOCVERNIA_ROOT with an absolute path")
 

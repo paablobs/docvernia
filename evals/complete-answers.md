@@ -1,16 +1,16 @@
-# Task 10.4 — Less restrictive prompt (2026-12-31)
+# Less restrictive prompt (2026-12-31)
 
 **Decision:** not adopted. The product keeps "Use one short factual sentence and the smallest
 supporting set of exact included chunk_ids."
 
 The variant replaced that instruction with "Answer every part of the question completely but
 concisely, using the smallest supporting set of exact included chunk_ids." One wording was tried,
-once, on the same 14 development questions, models and index as [10.3](larger-chunks.md). The
+once, on the same 14 development questions, models and index as [the chunk-size comparison](larger-chunks.md). The
 reserved split was not run.
 
-| Metric | Current prompt (10.3) | Variant |
+| Metric | Current prompt | Variant |
 | --- | ---: | ---: |
-| Correct and supported answers (assistant's reading) | 9/10 | 9/10 |
+| Correct and supported answers (read by an AI assistant) | 9/10 | 9/10 |
 | Questions with an omitted fact | 0/10 | 1/10 |
 | Answers with an unsupported claim | 1 | 1 |
 | False abstentions | 0/10 | 0/10 |
@@ -30,6 +30,6 @@ Both fail qdev-06, whose second fact (415 `UNSUPPORTED_MEDIA_TYPE`) is not in th
 - The variant says that the documentation does not specify the code. That is false, but it
   tells the reader something is missing, so it is arguably less harmful.
 
-The omissions that motivated this task, qdev-05 and qdev-08, had already been fixed by the larger
+The omissions that motivated this test, qdev-05 and qdev-08, had already been fixed by the larger
 chunks. One case is not enough to change the prompt against the rule; the inventing of a missing
 fact remains a known failure.

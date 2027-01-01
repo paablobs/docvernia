@@ -1,4 +1,4 @@
-"""05.3: CORS/Host/Origin before any work, and privacy of the official process."""
+"""Loopback HTTP: CORS/Host/Origin before any work, and privacy of the official process."""
 
 import asyncio
 import json

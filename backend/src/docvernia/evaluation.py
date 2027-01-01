@@ -1,4 +1,4 @@
-"""08.2: fixture logic by default; real inference requires an explicit opt-in.
+"""Evaluation runner: fixture logic by default; real inference requires an explicit opt-in.
 
 Gold stays in this module, never in the answering path. Reports contain private
 question/source text: exclusive creation, mode0600, atomic per-case checkpoints.
@@ -41,7 +41,7 @@ class Evidence(BaseModel):
     quote: str = Field(min_length=1)
 
 
-# Canonical abstention text(s) of earlier product versions. The frozen 08.4 dataset records the
+# Canonical abstention text(s) of earlier product versions. The frozen Spanish dataset records the
 # Spanish text the evaluated product returned; it stays valid input and is not rewritten.
 LEGACY_INSUFFICIENT_MESSAGES = ("No encontré información suficiente en la documentación indexada",)
 
@@ -525,7 +525,7 @@ def main(argv=None) -> int:
         "--dataset",
         choices=("questions", "quality"),
         default="questions",
-        help="quality: 10.1 set with evidence coverage; only with --real",
+        help="quality: question set with evidence coverage; only with --real",
     )
     parser.add_argument("--allow-reserved", action="store_true")
     parser.add_argument("--limit", type=int, choices=range(1, 11), default=None)

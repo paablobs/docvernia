@@ -1,4 +1,4 @@
-"""10.1: did the text that supports the answer reach the model?
+"""Evidence coverage: did the text that supports the answer reach the model?
 
 Gold never enters the answering path: observations are scored after each case. Coverage is
 measured on source positions, not chunk IDs, so it survives a change of chunk size.

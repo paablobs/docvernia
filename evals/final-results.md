@@ -1,11 +1,8 @@
-# 08.4 — Reserved evaluation: real results and limits
+# Frozen evaluation: real results and limits
 
-**Status: 08.4 closed after the user's global confirmation received on
-2026-11-15 UTC: «Revisado 08.4 todo ok» ("08.4 reviewed, all OK"). 09.1 has not been
-started.** The scope and the details not provided are recorded in [the review sheet](human-review.md).
-This page and the pre-review were written by the assistant: they are not a human
-signature nor an approval of general quality. Metrics and failures intact.
-This page describes the 08.4 run on the **Spanish** corpus and dataset, now kept under
+The per-case observations below were written by an AI assistant; they are not a human review
+nor an approval of general quality.
+This page describes the single reserved run on the **Spanish** corpus and dataset, now kept under
 [`frozen/`](frozen/). The questions, reference answers and model outputs quoted below are in
 Spanish and are shown as recorded, with English glosses where useful. The English re-run of
 the (new) English dataset is in [english-results.md](english-results.md).
@@ -15,17 +12,17 @@ the (new) English dataset is in [english-results.md](english-results.md).
 2026-11-15, 16:04:22.915138–16:09:46.853246 UTC. Ten cases `eval-01`…`eval-10`,
 in order, without `--limit`, without selecting the best attempt nor repeating after observing
 outputs. There are seven answerable and three without evidence; labels/references
-frozen from 08.1. The set is small, public, related to families already
+frozen beforehand. The set is small, public, related to families already
 seen and with indexed demo questions/answers: **it is not a blind holdout**.
 
-Command run from `/tmp`, with `DOCVERNIA_ROOT=/home/pablo/docvernia`,
+Command (paths shortened to the checkout root), with
 `UV_PYTHON_DOWNLOADS=never` and `RETRIEVAL_TOP_K=4`:
 
 ```bash
-/home/pablo/.local/bin/uv run --project /home/pablo/docvernia/backend \
+uv run --project backend \
   --locked --offline python -m docvernia.evaluation \
   --real --split evaluation --allow-reserved \
-  --output /home/pablo/docvernia/evals/reports/08.4-final-evaluation.json
+  --output evals/reports/final-evaluation.json
 ```
 
 **A record of what was run, not an invitation to repeat it to improve the result.**
@@ -45,7 +42,6 @@ reports of private documentation. No rows or errors were removed.
 Recompute without network, GPU, HTTP server, Ollama nor index rebuild:
 
 ```bash
-cd /home/pablo/docvernia
 uv run --project backend --locked --offline python evals/verify_final.py
 ```
 
@@ -65,7 +61,7 @@ instant of inference. Its output says `human_review: NOT_VERIFIED`. It rejects `
 - Productive code run: commit `3b1b09b`; `git_dirty` records the start of
   progress, not algorithm adjustments. Seven hashes of executed sources in the JSON
   correspond to the code of that run; backend, frontend, configuration, prompts,
-  chunking, dataset and corpus were not changed in 08.4. **After the run, those seven
+  chunking, dataset and corpus were not changed for it. **After the run, those seven
   modules and the prompt's default-language word (Spanish→English) and abstention message were
   translated to English.** The recorded hashes are therefore compared by
   `verify_final.py` with the blobs of those files at the pinned commit
@@ -110,18 +106,16 @@ instant of inference. Its output says `human_review: NOT_VERIFIED`. It rejects `
 | Latency of the error | 44193.317 ms | N=1, not discarded from the aggregate |
 | Maximum estimated budget | 4033/4096 | Includes reserves/output; not a universal token measurement |
 
-Indicative targets of the plan: hit@4 >=80 % **met 7/7**; zero invented IDs
+Indicative targets: hit@4 >=80 % **met 7/7**; zero invented IDs
 **accepted** met 0/8; abstention >=80 % **NOT met 2/3** (with three cases
 3/3 was needed). The content of intermediate rejected attempts is not known from the report;
 it is not claimed that the model never invented an ID.
 
-## Assistant's per-case pre-review — NOT human
+## Per-case review by an AI assistant — NOT human
 
 The observations separate agreement with the reference, completeness and support of
 the citations actually returned. The gold was not changed nor was the system adjusted
-using these outputs. The user's global confirmation did not provide a per-case
-breakdown; this table remains identified as the assistant's observations, not as
-individual human verdicts.
+using these outputs.
 
 | Case | Assistant's observation | Sources actually used |
 | --- | --- | --- |
@@ -154,27 +148,12 @@ The citation `07-operations.md:47–51` contains (gloss: "method/route/status, n
 The citation 44–49 supports DELETE, **not the SLA**. `06-limits.md:43–48` declares SLA among
 the unsupported topics. Both IDs are real: a valid citation does not prove the claim.
 They are not rescued by removing sentences/citations, replacing answers or repeating
-questions. The historical 04.4 and development 08.3 failures are not resolved either.
+questions. The failures in [the evidence policy](../docs/evidence-policy.md) and [tuning](tuning.md) are not resolved either.
 
-## Verification and closure by user confirmation
+## Verification
 
-The offline checker and software checks were run; baseline, thirteen
-rejected negative mutations, three rejected Python optimization modes and a
-relocated-roots test are recorded in PROGRESS 35. The static review found
-that the first draft only checked budget <=4096, optionally. The
-checker was fixed: it now requires and reconstructs the exact admission/budget
-for the ten contexts, including the case with an error; the original values
-match. The report was not modified nor was the model queried again. A code inspection by
-a subagent, if done, is not equivalent to human review nor semantic approval.
-No implementation defect was detected that would justify altering the run;
-rejecting an invalid output is a recorded operational failure, not a reason to
-relax validation or tune against the evaluation.
-
-The user communicated «Revisado 08.4 todo ok»; it is recorded as a global statement
-of review and acceptance of the report to close 08.4, not as invented individual
-observations nor an independent authentication by the assistant.
-[The human sheet](human-review.md) distinguishes confirmation, associated material and
-per-row verdicts not communicated. The technical verifier still indicates
-`human_review: NOT_VERIFIED`: it does not verify people nor change with this closure.
-The missed abstention and the falsehoods remain; general quality is not declared
-nor is 09.1 started, which requires separate authorization.
+`verify_final.py` requires and reconstructs the exact admission and budget of the ten contexts,
+including the case with an error, and the recorded values match. The report was not modified and
+the model was not queried again. Rejecting an invalid output is a recorded operational failure, not
+a reason to relax validation or tune against the evaluation. `human_review: NOT_VERIFIED` means
+that the verifier does not check entailment nor any review by a person.

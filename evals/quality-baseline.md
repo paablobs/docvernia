@@ -1,4 +1,4 @@
-# Task 10.1 — Evidence baseline (2026-12-31)
+# Evidence baseline (2026-12-31)
 
 Did the text that supports each answer reach the model? The set is
 [`quality-questions.jsonl`](quality-questions.jsonl): 28 questions, 14 per split (10 answerable
@@ -14,9 +14,9 @@ Coverage is measured on source positions, so results remain comparable if chunk 
 ## Run
 
 One development run, no retries or tuning; the reserved split was not run. Ollama 0.40.13,
-Qwen3.5-9B Q4_K_M (text only, local name `diario`) and `embeddinggemma-2:270m` with retrieval
-prompts; top-k 4, chunks 350/400/50, context 4096, output 512, temperature 0. These models come
-from the private `.env`; they are not the code defaults. The working tree was uncommitted.
+Qwen3.5-9B Q4_K_M (text only) and `embeddinggemma-2:270m` with retrieval
+prompts; top-k 4, chunks 350/400/50, context 4096, output 512, temperature 0. These models are
+not the code defaults. The working tree was uncommitted.
 Dataset SHA256 `4bfb9ff7…`; private report SHA256 `c0ab1a1b…`.
 
 ```bash
@@ -36,7 +36,7 @@ uv run --locked --offline --project backend python -m docvernia.evaluation \
 | Errors | 1 (`LLM_INVALID_RESPONSE`, qdev-12) |
 | Latency p50 / p95 | 7.8 s / 11.1 s |
 
-## Reading of the answers (assistant's, not a human review)
+## Reading of the answers (by an AI assistant, not a human review)
 
 | Case | Facts admitted | Answer |
 | --- | ---: | --- |
@@ -67,6 +67,6 @@ Offline diagnostic with real retrieval and `build_context`, but no answers gener
 | 8192 | 8 | 8.0 | 18/21 | 8/10 |
 
 Only two fragments fit at 4096, but in this run the two that were dropped held no missing fact.
-**Raising the context alone (10.2 as written) would add no evidence here; it has to be combined
-with a higher top-k.** Neither has been measured on real answers, and more fragments could also
+**Raising the context alone would add no evidence here; it has to be combined
+with a higher top-k.** [The next comparison](context-8192.md) measured that on real answers. More fragments could also
 distract the model. Ten questions are a small sample.

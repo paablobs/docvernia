@@ -1,4 +1,4 @@
-"""08.2 logic and same-call capture; sockets blocked by conftest, no real GPU."""
+"""Runner logic and same-call capture; sockets blocked by conftest, no real GPU."""
 
 import copy
 import json

@@ -1,5 +1,5 @@
 {
-  "purpose": "04.4 development ONLY. Contaminated indexed demo answers; no held-out evaluation. Threshold experiment rejected, no active score gate.",
+  "purpose": "Evidence-policy development ONLY. Contaminated indexed demo answers; no held-out evaluation. Threshold experiment rejected, no active score gate.",
   "date": "2026-11-05T20:52:59.260787+00:00",
   "ollama_version": "0.40.13",
   "embedding_model": "embeddinggemma:latest",

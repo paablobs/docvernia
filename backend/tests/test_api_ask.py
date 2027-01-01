@@ -1,4 +1,4 @@
-"""05.2: HTTP adapter + real AnswerService/SDK, fake transports/no sockets."""
+"""POST /ask: HTTP adapter + real AnswerService/SDK, fake transports/no sockets."""
 
 import json
 import subprocess

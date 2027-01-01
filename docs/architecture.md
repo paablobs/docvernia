@@ -1,9 +1,8 @@
 # Docvernia architecture
 
-Contract of the local prototype, checked against the code in task **09.2**.
+Contract of the local prototype.
 It is not a promise of security or semantic quality. For operations and requirements,
-see the [README](../README.md); for dated evidence, [PROGRESS](../PROGRESS.md).
-This document does not change the product's design or configuration.
+see the [README](../README.md).
 
 ## Layers and flow
 
@@ -142,8 +141,8 @@ expose the sources actually cited, not all candidates. A model/index error is re
 an error, not as an abstention or a successful empty answer.
 
 **Semantic boundary:** neither these contracts nor a valid citation check entailment,
-full injection resistance or truthfulness. The real FAILs remain in
-[04.4 evidence](evidence-04.4.md) and the [08.4 evaluation](../evals/final-results.md).
+full injection resistance or truthfulness. Observed failures are in
+[the evidence policy](evidence-policy.md) and the [frozen evaluation](../evals/final-results.md).
 
 ## Interfaces
 
@@ -201,8 +200,8 @@ dependency locks do not pin the downloaded weights nor certify hardware.
 
 [CI](ci.md) runs checks without models, with fixtures/synthetic vectors. The
 MCP/stdio test through the SDK demonstrates the protocol, not an interactive host
-session. [The MCP guide](mcp-connection.md) keeps that limitation. The clean copy of
-checks 09.1 is not the future full RAG verification 09.4.
+session. [The MCP guide](mcp-connection.md) keeps that limitation. The
+[clean-installation verification](clean-install.md) covers the full RAG path with real models.
 
 [Runner](../evals/runner.md): offline fixtures separate from real inference;
 internal observations from a single call capture candidates/admitted context
@@ -210,8 +209,3 @@ without sending gold to the model or doing a second retrieval. Private reports w
 provenance/identity/fingerprints and exclusive 0600 files. Mechanical metrics do not
 measure factuality: admitted citations != citations that support the answer; error !=
 abstention. The reserved split was consumed once; do not tune after observing it.
-
-Real state and decisions: [plan](../DOCVERNIA_CODEX_PLAN.md) and
-[progress](../PROGRESS.md). There is no promise of a finished v1, a validated
-interactive host, observed remote CI, a certified full clean installation or sufficient
-quality just because this documentation or the tests are consistent.

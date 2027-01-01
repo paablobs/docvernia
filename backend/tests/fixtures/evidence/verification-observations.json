@@ -1,5 +1,5 @@
 {
-  "purpose": "04.4 development observations, NOT all passing and NOT held-out evaluation. Retain both semantic failures. Fixed-fragment injections bypass retrieval.",
+  "purpose": "Evidence-policy development observations, NOT all passing and NOT held-out evaluation. Retain both semantic failures. Fixed-fragment injections bypass retrieval.",
   "date": "2026-11-05T20:59:07.926255+00:00",
   "ollama_version": "0.40.13",
   "model": "qwen3:4b",

@@ -96,7 +96,7 @@ def ai_lock(root: Path) -> Iterator[None]:
     """Only inside index_lock: serialize cooperating AI work per INDEX_DIR.
 
     Order index → AI, never recursive. It does not protect external Ollama clients.
-    API/ask/MCP must integrate it into their tasks, not acquire it again when nesting.
+    API/ask/MCP must integrate it into their operations, not acquire it again when nesting.
     """
     _directory(root)
     fd = None

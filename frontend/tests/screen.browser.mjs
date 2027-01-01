@@ -60,7 +60,7 @@ async function connect(url) {
   return { send, events, close: () => ws.close() }
 }
 
-test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, not API)', { timeout: 60000 }, async (t) => {
+test('browser screen, answers and source safety (synthetic handlers, not API)', { timeout: 60000 }, async (t) => {
   assert.equal(typeof WebSocket, 'function', 'Browser checks require a Node runtime with global WebSocket (Node 22.13+).')
   const executable = process.env.CHROMIUM_BIN ||
     ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find(existsSync)
@@ -79,7 +79,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
     await send('Runtime.enable')
     await send('Network.enable')
     await send('Page.bringToFront')
-    await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.unexpectedFetches = []; window.fetch = (...args) => { window.unexpectedFetches.push(String(args[0])); throw new Error('No fetch in 06.1'); };` })
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.unexpectedFetches = []; window.fetch = (...args) => { window.unexpectedFetches.push(String(args[0])); throw new Error('No fetch expected'); };` })
     async function evaluate(expression) {
       const response = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
       assert.ok(!response.exceptionDetails, JSON.stringify(response.exceptionDetails))
@@ -267,7 +267,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       await until('!document.querySelector("textarea").disabled')
     }
 
-    await t.test('06.2 numbered chunks with duplicate path open CORRECT raw snippets by keyboard', async () => {
+    await t.test('numbered chunks with duplicate path open CORRECT raw snippets by keyboard', async () => {
       await navigate()
       const value = answer()
       await submitAnswer(value)
@@ -291,7 +291,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       assert.equal(await evaluate('document.querySelector("textarea").value'), ' Requirements? 🦉 ')
     })
 
-    await t.test('06.2 malicious Markdown, metadata, links and images never execute or auto-fetch', async () => {
+    await t.test('malicious Markdown, metadata, links and images never execute or auto-fetch', async () => {
       await navigate()
       const value = answer('# Title\n\n**Emphasis** and `rm -rf fake`\n\n- One\n- Two\n\n' +
         '[External](https://example.com/docs) [JS](javascript:alert(1)) [File](file:///etc/passwd) ' +
@@ -318,7 +318,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       assert.equal(await evaluate('document.querySelectorAll(".sources details")[0].dataset.sourceId'), value.sources[0].chunk_id)
     })
 
-    await t.test('06.2 insufficient result has no citations; edit/start/error discard stale response', async () => {
+    await t.test('insufficient result has no citations; edit/start/error discard stale response', async () => {
       await navigate()
       const value = { ...answer(), status: 'insufficient_evidence', sources: [],
         answer: 'I could not find enough information in the indexed documentation' }
@@ -346,7 +346,7 @@ test('06.1/06.2 browser screen, answers and source safety (synthetic handlers, n
       assert.equal(await evaluate('document.querySelector("textarea").value'), original)
     })
 
-    await t.test('06.2 malformed response is atomic, generic, recoverable and preserves question', async () => {
+    await t.test('malformed response is atomic, generic, recoverable and preserves question', async () => {
       await navigate()
       const value = answer('SECRET_BAD_RESPONSE')
       value.sources[1].chunk_id = value.sources[0].chunk_id

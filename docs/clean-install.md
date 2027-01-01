@@ -1,4 +1,4 @@
-# Clean-installation verification (09.4)
+# Clean-installation verification
 
 ## What "clean" means
 
@@ -75,14 +75,14 @@ promise of a global product deadline. An interruption may leave staging or an un
 activation in the temporary directory: keep evidence/inspect, **do not**
 reindex automatically nor declare success by inference.
 
-## Evidence and continuity
+## Evidence
 
 The harness prints the **local** temporary location, not a personal path needed
 to reproduce. The folder is kept with private permissions: `report.json`
 (checkpoints/state), `probe.json` if the probe finishes, `ask-checkpoint.json`, logs
 of install/CLI/API/MCP/checks and the freshly installed copy. The original index
 is not the target of any operation; no data is deleted automatically. If there is an
-interruption, read the progress and the artifacts of that run first.
+interruption, read the artifacts of that run first.
 
 Before publishing, only public fields are selected (commit, overlay/hash,
 lock hashes, versions/digests, steps/times, answer/sources from the fictitious corpus,
@@ -123,55 +123,12 @@ offline; all archived inputs/locks remained identical.
 Checks: Ruff 52 files, **1171 pytest PASS** in 112.76s, **337 existing legacy Chroma config
 warnings visible**, ESLint, **70 Node PASS/0 skips**, typecheck and Vite 8.3.5 build/178 modules.
 
-The same limits apply as for the earlier run below: not an evaluation, not a holdout, no
-GPU/UI/interactive-host/remote-CI certification.
+This is not an evaluation nor a holdout, and does not certify GPU, UI or an interactive host.
+The defaults were 350/400/50 chunks at the time, hence 84 chunks instead of the current 41.
 
-### Earlier result, 15 November 2026 (Spanish corpus, historical)
+### Earlier result, 15 November 2026 (Spanish corpus)
 
-
-Corrected run **19:08:28.098296–19:48:53.282171 UTC**, base `e9329da` and overlay
-`scripts/verify_clean.py` SHA256
-`870e6171baa5b85168d56f3a9e72b5a21bdb588c43ce7c4f2b7c8eba10c0d412`.
-Cancelling the supervision session did not stop the runner: **the same run** was
-inspected and resumed, without launching another or repeating `/ask`.
-
-| Phase | Result | Seconds |
-| --- | --- | ---: |
-| Install locked backend | PASS | 0.165 |
-| Install locked frontend | PASS | 2.773 |
-| Doctor | PASS | 0.666 |
-| Index | PASS, 10 documents / 87 chunks / measured dimension 768 / 0 errors | 2133.720 |
-| Ask, HTTP restart and MCP | PASS | 158.170 |
-| Checks in the fresh copy | PASS | 129.460 |
-
-Freshly created environments, with package caches allowed. Python 3.12.3,
-uv 0.13.6, Node 24.11.1/npm 11.6.2, Ollama 0.40.13; digests of both models unchanged.
-New generation `gen_bd8408c7a17644b695a4c34b1d5fd095`, the only one in that copy.
-
-A single `/ask` POST: HTTP 200, `answered`, "Brisal 0.4 necesita Python 3.12 y
-SQLite >= 3.35" (the answer is in Spanish because the corpus and question were),
-`elapsed_ms=89973`; exact source `09-demo-questions.md`,
-"Preguntas respondibles" (answerable questions), lines 8–12. It is the public reference
-table, not a blind test nor an invented installation citation. After closing the first
-process, another API process recovered the same full document and 4 vector hits; an
-independent MCP client initialized, listed 3 tools/10 documents, read the original text
-and searched 4 real hits. IDs/texts/lines validated against the 87 chunks regenerated
-offline; ACTIVE was kept and all archived inputs/locks remained identical.
-
-Checks: Ruff 52 files, **1165 pytest PASS** in 119.02s, **337 existing legacy Chroma
-config warnings visible**, ESLint, **70 Node PASS/0 skips**, typecheck and
-Vite 8.3.5 build/178 modules. The **17 harness unit tests** and Ruff on its two
-scripts also passed outside that copy; they are not presented as inference.
-
-First attempt: it was stopped during indexing, before `/ask`, to fix confirmed
-harness findings (TIME_WAIT port and checkpoint on errors).
-The `failed` report/staging/logs were kept; there were partial embeddings, not a
-discarded LLM answer. That copy was not reused nor was the active run's overlay
-modified. The original index was not rebuilt: its ACTIVE and two
-manifests keep the earlier hashes; that does not claim an audit of every byte
-of all of Chroma's operational files.
-
-This task does not rerun the reserved split, does not modify the metrics or
-failures of [08.4](../evals/final-results.md), does not repair the optional capture helper
-nor certify UI, GPU, interactive MCP host, remote CI, universal security or
-exhaustive licenses. The already-known public question is not a holdout.
+A run on the original Spanish corpus also passed: 10 documents / 87 chunks, indexing in
+2133.720 s, one `/ask` with `elapsed_ms=89973`, and 1165 pytest. A first attempt was stopped
+during indexing, before `/ask`, to fix the harness. Both are in
+[the frozen record](../evals/frozen/clean-install-evidence-es.json).

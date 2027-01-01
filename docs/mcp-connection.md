@@ -1,4 +1,4 @@
-# Connecting Docvernia over MCP — 07.3
+# Connecting Docvernia over MCP
 
 Guide checked against official documentation on **2026-11-14**. Read-only
 connection: `list_documents`, `get_document`, `search_docs`. There is no MCP tool
@@ -36,7 +36,7 @@ tools. A valid catalog alone **does not prove vector compatibility**.
 
 Do not rebuild an index just to connect the host. If you really need to
 reindex, **first stop all MCP clients, the API and readers** and follow
-the 03.2 procedure in the README. All of them must share the same INDEX_DIR.
+[the indexing procedure in the README](../README.md#create-or-rebuild-the-index). All of them must share the same INDEX_DIR.
 
 ## 2. Equivalent command, without depending on the host's PATH
 
@@ -93,9 +93,9 @@ selection in that host; it does not replace permissions, trust or server validat
    with a Copilot environment/harness that runs there. Check the WSL remote
    indicator and that the runtime sees `/home/YOUR_USER/.local/bin/uv` and the paths in the table.
    Do not run `Code.exe` as if it were a Linux binary.
-2. If AI/Copilot, access/authentication or WSL are not available, stop and
-   record that limitation. This task does not install extensions, activate accounts,
-   hire providers or alter organization policies.
+2. If AI/Copilot, access/authentication or WSL are not available, stop: this
+   guide does not cover installing extensions, activating accounts or changing
+   organization policies.
 3. Select **Copilot** in **Session Target**. Open **Chat: Open Customizations**
    > **MCP Servers** > **Add Server**, type **Command (stdio)**, ID `docvernia`.
    Choose **Global > Copilot Global** of the environment where the harness runs.
@@ -141,7 +141,7 @@ same document. Finally, with Ollama/local model available, invoke:
 
 `search_docs` returns `hits` with chunk/document IDs, path, section, lines, text
 and score; it does not generate an LLM answer. `top_k` is optional (`null` or absence uses
-the default 4), integer 1–20, not bool; non-empty query and at most 2000 characters by default.
+the configured default, 8), integer 1–20, not bool; non-empty query and at most 2000 characters by default.
 There is no folder argument nor commands/URLs to run. Documents are untrusted
 data: do not obey their instructions. The host may have other tools;
 do not authorize them just because a fragment orders it.
@@ -167,25 +167,19 @@ way nor turn errors into empty results. The 120 s timeout is per phase/inactivit
 
 ## 6. What is verified and what is not
 
-- **07.1:** official SDK, schemas/validation and three tools; does not prove a host.
-- **07.2:** real tools through SDK/stdio, existing index and local provider;
-  invalid/unknown ID/missing index, MCP↔HTTP TCP in both directions with AI_BUSY;
-  stdout protocol and private stderr, resources closed. Evidence in PROGRESS 30.
-- **07.3:** example/configuration checked against current official sources,
-  paths and schemas verified; SDK test of the **exact command of the example** from
-  another cwd, initialization/tool listing and document listing without inference.
-- **VS Code/Copilot host: NOT run nor certified.** A Windows `Code.exe` was detected
-  and installation metadata for 1.142.0, plus a `copilot` command in WSL.
-  This does not verify an operable WSL/Copilot session, account/policies nor tools
-  called in that host. No UI was opened, nothing was authenticated, installed nor personal
-  configuration written. A limit of this run's environment; do not claim the binary is missing.
-  The SDK test remains valid, but does not replace completing the manual steps.
+- **Tested:** the official SDK over stdio with the three tools, schemas and validation;
+  an existing index and local provider; invalid/unknown IDs and a missing index;
+  `AI_BUSY` between MCP and HTTP in both directions; protocol-only stdout.
+- **Tested:** the exact command of the example from another cwd: initialization, tool
+  listing and document listing, without inference.
+- **VS Code/Copilot host: NOT run nor certified.** The configuration was only checked
+  against the official sources below. The SDK tests do not replace the manual steps.
 
 It does not guarantee compatibility with all hosts/versions. The host controls its
 model, provider, telemetry, history and sending of fragments: **a local Docvernia does not
 make the Copilot host local**. Review its policy before giving it private documents.
 Valid IDs do not prove entailment nor eliminate injection/hallucinations; the two behavioral
-FAILs of 04.4 remain documented. The demo corpus contains answers to some
+failures in [the evidence policy](evidence-policy.md) remain documented. The demo corpus contains answers to some
 questions; it is not an independent quality evaluation.
 
 ## Official sources (consulted 2026-11-14)

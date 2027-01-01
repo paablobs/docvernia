@@ -1,4 +1,4 @@
-# Automatic checks — 09.1
+# Automatic checks
 
 The [checks.yml](../.github/workflows/checks.yml) workflow runs one job on
 `ubuntu-24.04` on every `push`, `pull_request` or manual `workflow_dispatch` run.
@@ -39,8 +39,7 @@ the project build. No global packages are installed in the developer's environme
 - Actions pinned to a full SHA (reference tag in comments); when updating
   them, check provenance and inputs, do not replace with `@main`.
 - Only `contents: read`, no configured secrets or provider keys.
-  GitHub supplies its ephemeral read token for the private-repository
-  checkout/setup; `persist-credentials: false` avoids leaving it available to the
+  GitHub supplies its ephemeral read token for checkout/setup; `persist-credentials: false` avoids leaving it available to the
   check commands. There is no need to create a PAT.
 - It does not use `pull_request_target`, `workflow_run`, self-hosted runners, Actions
   dependency caches, services, submodules or artifact uploads.
@@ -50,14 +49,6 @@ the project build. No global packages are installed in the developer's environme
   clean CI checkout. Fixtures are not equivalent to validating RAG semantic quality.
 - It does not include the optional browser tests that need Chromium, nor claim
   compatibility with every Python/Node patch version or operating system.
-
-## Evidence and state
-
-The commands above and the local validations are recorded in
-[PROGRESS.md](../PROGRESS.md). A successful local run does **not** prove that
-GitHub ran the workflow. On closing 09.1, remote CI remains **NOT
-OBSERVED**: no push was made and `workflow_dispatch` was not run. The 09.2 task for
-README/architecture and the 09.4 clean RAG installation are not part of 09.1.
 
 Official references consulted for the action pins and inputs:
 [checkout](https://github.com/actions/checkout),

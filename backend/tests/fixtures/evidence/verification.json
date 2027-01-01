@@ -1,5 +1,5 @@
 {
-  "purpose": "04.4 observed development regressions; not held-out evaluation, no quality guarantee",
+  "purpose": "Evidence-policy observed development regressions; not held-out evaluation, no quality guarantee",
   "cases": [
     {"id": "real-supported", "mode": "pipeline", "query": "¿Qué Python y SQLite necesita Brisal 0.4?", "expected": "answered", "required_facts": ["3.12", "3.35"]},
     {"id": "real-supported-env", "mode": "pipeline", "query": "If BRISAL_PORT=7311 and TOML says 7310, which port wins?", "expected": "answered", "required_facts": ["7311"]},
